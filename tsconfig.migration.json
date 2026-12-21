@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "target": "es2021",
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "strict": false,
+    "strictPropertyInitialization": false,
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": [
+    "data-source.ts",
+    "data-source2.ts",
+    "src/migrations/**/*.ts"
+  ]
+}

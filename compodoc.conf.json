@@ -1,0 +1,15 @@
+{
+  "tsconfig": "apps/myfrontend/tsconfig.app.json",
+  "output": "docs/compodoc-frontend",
+  "theme": "postmark",
+  "exportFormat": "html",
+  "disableSourceCode": false,
+  "disableGraph": false,
+  "disableCoverage": true,
+  "disablePrivate": true,
+  "disableProtected": true,
+  "disableInternal": true,
+  "hideGenerator": true,
+  "serve": false,
+  "silent": false
+}

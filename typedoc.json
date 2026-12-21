@@ -1,0 +1,19 @@
+{
+  "entryPoints": [
+    "apps/ecommerce-enterprise/backend/src",
+    "apps/ecommerce-enterprise/backend/services",
+    "libs"
+  ],
+  "entryPointStrategy": "expand",
+  "out": "docs/typedoc",
+  "excludeNotDocumented": false,
+  "excludeInternal": true,
+  "excludePrivate": true,
+  "excludeProtected": true,
+  "includeVersion": true,
+  "readme": "ECOMMERCE-README.md",
+  "tsconfig": "tsconfig.base.json",
+  "skipErrorChecking": true,
+  "disableSources": true,
+  "intentionallyNotExported": ["AuthenticatedRequest"]
+}
