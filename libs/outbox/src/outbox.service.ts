@@ -216,6 +216,33 @@ export class OutboxService {
   }
 
   /**
+   * Cuenta pendientes por canal (para métricas SLO de la cola del Outbox).
+   */
+  async contarPendientesPorCanal(): Promise<Array<{ canal: string; total: number }>> {
+    return this.repo
+      .createQueryBuilder('m')
+      .select('m.canal', 'canal')
+      .addSelect('COUNT(*)', 'total')
+      .where('m.publicado = :publicado', { publicado: false })
+      .andWhere('m."deadLettered" = :deadLettered', { deadLettered: false })
+      .groupBy('m.canal')
+      .getRawMany();
+  }
+
+  /**
+   * Cuenta mensajes en DLQ por canal (para métricas SLO).
+   */
+  async contarDeadLetteredPorCanal(): Promise<Array<{ canal: string; total: number }>> {
+    return this.repo
+      .createQueryBuilder('m')
+      .select('m.canal', 'canal')
+      .addSelect('COUNT(*)', 'total')
+      .where('m."deadLettered" = :deadLettered', { deadLettered: true })
+      .groupBy('m.canal')
+      .getRawMany();
+  }
+
+  /**
    * Reintenta un mensaje de la DLQ: resetea intentos y lo marca como no dead-lettered.
    */
   async reintentarDeadLettered(id: string): Promise<boolean> {
