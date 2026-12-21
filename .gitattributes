@@ -1,0 +1,30 @@
+# ── Finales de línea ─────────────────────────────────────────────
+# LF como estándar del repositorio (checkout consistente en Linux y Windows)
+* text=auto eol=lf
+
+# Scripts de Windows: mantener CRLF para que cmd.exe los interprete bien
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# ── Binarios (sin conversión de líneas ni diffs) ─────────────────
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.zip binary
+*.gz binary
+*.7z binary
+*.tar binary
+*.tgz binary
+*.sql.gz binary
+
+# No mostrar diffs de archivos de entorno (precaución anti-fuga de secretos)
+.env* -diff

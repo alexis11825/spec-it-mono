@@ -1,0 +1,62 @@
+# Dependencies
+node_modules
+
+# Angular
+.angular
+
+# Environment & secrets — SOLO .env.example se versiona (sin valores reales)
+.env
+.env.*
+!.env.example
+# Copias de seguridad de credenciales (NUNCA versionar)
+.env-*
+.envBACKUP
+.envBACKUP.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# Ajustes locales de agentes/IDE con credenciales (NUNCA versionar)
+.qwen/
+settings.local.json
+set/
+setin/
+
+# Build output
+dist
+tmp
+output.json
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Backups y volcados de base de datos (NUNCA versionar)
+backups/
+
+# Nx
+.nx
+
+# Coverage
+coverage
+
+# Misc
+*.tgz
+
+# Documentos subidos (papeles de órdenes: manifiestos, comprobantes…)
+uploads/
