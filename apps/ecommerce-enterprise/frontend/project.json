@@ -1,0 +1,104 @@
+{
+  "name": "ecommerce-frontend",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "prefix": "app",
+  "sourceRoot": "apps/ecommerce-enterprise/frontend/src",
+  "tags": [],
+  "targets": {
+    "build": {
+      "executor": "@angular/build:application",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/ecommerce-enterprise/frontend",
+        "browser": "apps/ecommerce-enterprise/frontend/src/main.ts",
+        "polyfills": [],
+        "tsConfig": "apps/ecommerce-enterprise/frontend/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "apps/ecommerce-enterprise/frontend/public"
+          }
+        ],
+        "styles": ["apps/ecommerce-enterprise/frontend/src/styles.scss"],
+        "server": "apps/ecommerce-enterprise/frontend/src/main.server.ts",
+        "ssr": {
+          "entry": "apps/ecommerce-enterprise/frontend/src/server.ts"
+        },
+        "outputMode": "server"
+      },
+      "configurations": {
+        "production": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "500kb",
+              "maximumError": "1mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "4kb",
+              "maximumError": "8kb"
+            }
+          ],
+          "outputHashing": "all",
+          "fileReplacements": [
+            {
+              "replace": "apps/ecommerce-enterprise/frontend/src/environments/environment.ts",
+              "with": "apps/ecommerce-enterprise/frontend/src/environments/environment.prod.ts"
+            }
+          ]
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        }
+      },
+      "defaultConfiguration": "production"
+    },
+    "serve": {
+      "continuous": true,
+      "executor": "@angular/build:dev-server",
+      "configurations": {
+        "production": {
+          "buildTarget": "ecommerce-frontend:build:production"
+        },
+        "development": {
+          "buildTarget": "ecommerce-frontend:build:development"
+        }
+      },
+      "defaultConfiguration": "development",
+      "options": {
+        "proxyConfig": "apps/ecommerce-enterprise/frontend/proxy.conf.json"
+      }
+    },
+    "extract-i18n": {
+      "executor": "@angular/build:extract-i18n",
+      "options": {
+        "buildTarget": "ecommerce-frontend:build"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "apps/ecommerce-enterprise/frontend/jest.config.ts",
+        "tsConfig": "apps/ecommerce-enterprise/frontend/tsconfig.spec.json"
+      }
+    },
+    "serve-static": {
+      "continuous": true,
+      "executor": "@nx/web:file-server",
+      "options": {
+        "buildTarget": "ecommerce-frontend:build",
+        "staticFilePath": "dist/apps/ecommerce-enterprise/frontend/browser",
+        "spa": true
+      }
+    }
+  }
+}
