@@ -1,0 +1,8 @@
+En el checkout tengo un problema: Primero sale el QR, me redirige a EnZona, y hago el pago,
+pero se queda el código QR en pantalla, y no retorna a la tienda, confirmado que EnZona rebajó de la tarjeta,
+entonces el usuario regresó manualmente a la tienda, y los cambios de EnZona no se reflejaron, la orden quedó
+en borrador, sin embargo, cuando le digo que revise http://localhost:4200/checkout/success?orden=214
+no se ve actualizado nada y da fallida; dice "El pago no se pudo completar". ¿Cómo puedo activar esta orden?
+
+
+estoy aqui qwen --resume 3899692f-b8fa-44d5-8502-53f5ac9260dc

@@ -1,0 +1,1264 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>spec-it-mono documentation</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+        <link rel="stylesheet" href="../styles/postmark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">spec-it-mono documentation</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search"><input type="text" placeholder="Type to search"></div>            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content component">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Components</li>
+  <li class="breadcrumb-item"
+  >
+  UserEditComponent</li>
+</ol>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" class="nav-link"
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+        <li class="nav-item">
+            <a href="#tree" class="nav-link"
+                role="tab" id="tree-tab" data-bs-toggle="tab" data-link="dom-tree">DOM Tree</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info"><p class="comment">
+    <h3>File</h3>
+</p>
+<p class="comment">
+    <code>apps/myfrontend/src/pages/user-management/user-edit.component.ts</code>
+</p>
+
+
+
+
+    <p class="comment">
+        <h3>Implements</h3>
+    </p>
+    <p class="comment">
+                <code>OnInit</code>
+    </p>
+
+
+<section data-compodoc="block-metadata">
+    <h3>Metadata</h3>
+    <table class="table table-sm table-hover metadata">
+        <tbody>
+
+
+
+
+
+
+
+
+
+
+
+
+            <tr>
+                <td class="col-md-3">selector</td>
+                <td class="col-md-9"><code>app-user-edit</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">standalone</td>
+                <td class="col-md-9"><code>true</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">imports</td>
+                <td class="col-md-9">
+                            <code>CommonModule</code>
+                            <code>RouterModule</code>
+                            <code>ReactiveFormsModule</code>
+                                <code><a href="../components/RoleAssignmentComponent.html" target="_self" >RoleAssignmentComponent</a></code>
+                </td>
+            </tr>
+
+
+
+            <tr>
+                <td class="col-md-3">template</td>
+                <td class="col-md-9"><pre class="line-numbers"><code class="language-html">&lt;div class&#x3D;&quot;max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8&quot;&gt;
+  &lt;div class&#x3D;&quot;bg-white dark:bg-gray-800 shadow rounded-lg p-6&quot;&gt;
+    &lt;div class&#x3D;&quot;mb-6&quot;&gt;
+      &lt;h1 class&#x3D;&quot;text-2xl font-bold text-gray-900 dark:text-white&quot;&gt;Editar Usuario&lt;/h1&gt;
+      &lt;p class&#x3D;&quot;mt-1 text-sm text-gray-500 dark:text-gray-400&quot;&gt;
+        Actualiza la información del usuario
+      &lt;/p&gt;
+    &lt;/div&gt;
+
+    &lt;form [formGroup]&#x3D;&quot;userForm&quot; (ngSubmit)&#x3D;&quot;onSubmit()&quot; class&#x3D;&quot;space-y-6&quot;&gt;
+      &lt;!-- Nombre y Apellido --&gt;
+      &lt;div class&#x3D;&quot;grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6&quot;&gt;
+        &lt;div class&#x3D;&quot;sm:col-span-3&quot;&gt;
+          &lt;label for&#x3D;&quot;firstName&quot; class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300&quot;&gt;Nombre&lt;/label&gt;
+          &lt;div class&#x3D;&quot;mt-1&quot;&gt;
+            &lt;input
+              type&#x3D;&quot;text&quot;
+              id&#x3D;&quot;firstName&quot;
+              formControlName&#x3D;&quot;firstName&quot;
+              class&#x3D;&quot;block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white&quot;&gt;
+          &lt;/div&gt;
+          @if (userForm.get(&#x27;firstName&#x27;)?.invalid &amp;&amp; userForm.get(&#x27;firstName&#x27;)?.touched) {
+            &lt;div class&#x3D;&quot;text-red-500 text-xs mt-1&quot;&gt;
+              @if (userForm.get(&#x27;firstName&#x27;)?.errors?.[&#x27;required&#x27;]) {
+                &lt;span&gt;El nombre es obligatorio&lt;/span&gt;
+              }
+              @if (userForm.get(&#x27;firstName&#x27;)?.errors?.[&#x27;minlength&#x27;]) {
+                &lt;span&gt;El nombre debe tener al menos 2 caracteres&lt;/span&gt;
+              }
+              @if (userForm.get(&#x27;firstName&#x27;)?.errors?.[&#x27;maxlength&#x27;]) {
+                &lt;span&gt;El nombre no debe exceder los 50 caracteres&lt;/span&gt;
+              }
+            &lt;/div&gt;
+          }
+        &lt;/div&gt;
+
+        &lt;div class&#x3D;&quot;sm:col-span-3&quot;&gt;
+          &lt;label for&#x3D;&quot;lastName&quot; class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300&quot;&gt;Apellido&lt;/label&gt;
+          &lt;div class&#x3D;&quot;mt-1&quot;&gt;
+            &lt;input
+              type&#x3D;&quot;text&quot;
+              id&#x3D;&quot;lastName&quot;
+              formControlName&#x3D;&quot;lastName&quot;
+              class&#x3D;&quot;block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white&quot;&gt;
+          &lt;/div&gt;
+          @if (userForm.get(&#x27;lastName&#x27;)?.invalid &amp;&amp; userForm.get(&#x27;lastName&#x27;)?.touched) {
+            &lt;div class&#x3D;&quot;text-red-500 text-xs mt-1&quot;&gt;
+              @if (userForm.get(&#x27;lastName&#x27;)?.errors?.[&#x27;required&#x27;]) {
+                &lt;span&gt;El apellido es obligatorio&lt;/span&gt;
+              }
+              @if (userForm.get(&#x27;lastName&#x27;)?.errors?.[&#x27;minlength&#x27;]) {
+                &lt;span&gt;El apellido debe tener al menos 2 caracteres&lt;/span&gt;
+              }
+              @if (userForm.get(&#x27;lastName&#x27;)?.errors?.[&#x27;maxlength&#x27;]) {
+                &lt;span&gt;El apellido no debe exceder los 50 caracteres&lt;/span&gt;
+              }
+            &lt;/div&gt;
+          }
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;!-- Email --&gt;
+      &lt;div&gt;
+        &lt;label for&#x3D;&quot;email&quot; class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300&quot;&gt;Email&lt;/label&gt;
+        &lt;div class&#x3D;&quot;mt-1&quot;&gt;
+          &lt;input
+            type&#x3D;&quot;email&quot;
+            id&#x3D;&quot;email&quot;
+            formControlName&#x3D;&quot;email&quot;
+            class&#x3D;&quot;block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white&quot;&gt;
+        &lt;/div&gt;
+        @if (userForm.get(&#x27;email&#x27;)?.invalid &amp;&amp; userForm.get(&#x27;email&#x27;)?.touched) {
+          &lt;div class&#x3D;&quot;text-red-500 text-xs mt-1&quot;&gt;
+            @if (userForm.get(&#x27;email&#x27;)?.errors?.[&#x27;required&#x27;]) {
+              &lt;span&gt;El email es obligatorio&lt;/span&gt;
+            }
+            @if (userForm.get(&#x27;email&#x27;)?.errors?.[&#x27;email&#x27;]) {
+              &lt;span&gt;Formato de email inválido&lt;/span&gt;
+            }
+          &lt;/div&gt;
+        }
+      &lt;/div&gt;
+
+      &lt;!-- Rol --&gt;
+      &lt;div&gt;
+        &lt;label class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300&quot;&gt;Rol&lt;/label&gt;
+        &lt;div class&#x3D;&quot;mt-1&quot;&gt;
+          &lt;app-role-assignment
+            [userId]&#x3D;&quot;userId.toString()&quot;
+            [currentRoleId]&#x3D;&quot;user?.roleId?.toString() || &#x27;&#x27;&quot;
+            (roleAssigned)&#x3D;&quot;onRoleAssigned($event)&quot;&gt;
+          &lt;/app-role-assignment&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;!-- Estado y Tema --&gt;
+      &lt;div class&#x3D;&quot;grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2&quot;&gt;
+        &lt;div&gt;
+          &lt;label class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300&quot;&gt;Estado&lt;/label&gt;
+          &lt;div class&#x3D;&quot;mt-1 space-y-2&quot;&gt;
+            &lt;div class&#x3D;&quot;flex items-center&quot;&gt;
+              &lt;input
+                type&#x3D;&quot;radio&quot;
+                id&#x3D;&quot;active&quot;
+                value&#x3D;&quot;true&quot;
+                formControlName&#x3D;&quot;isActive&quot;
+                class&#x3D;&quot;h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300&quot;&gt;
+              &lt;label for&#x3D;&quot;active&quot; class&#x3D;&quot;ml-3 block text-sm text-gray-700 dark:text-gray-300&quot;&gt;Activo&lt;/label&gt;
+            &lt;/div&gt;
+            &lt;div class&#x3D;&quot;flex items-center&quot;&gt;
+              &lt;input
+                type&#x3D;&quot;radio&quot;
+                id&#x3D;&quot;inactive&quot;
+                value&#x3D;&quot;false&quot;
+                formControlName&#x3D;&quot;isActive&quot;
+                class&#x3D;&quot;h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300&quot;&gt;
+              &lt;label for&#x3D;&quot;inactive&quot; class&#x3D;&quot;ml-3 block text-sm text-gray-700 dark:text-gray-300&quot;&gt;Inactivo&lt;/label&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div&gt;
+          &lt;label class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300&quot;&gt;Tema Preferido&lt;/label&gt;
+          &lt;div class&#x3D;&quot;mt-1 space-y-2&quot;&gt;
+            &lt;div class&#x3D;&quot;flex items-center&quot;&gt;
+              &lt;input
+                type&#x3D;&quot;radio&quot;
+                id&#x3D;&quot;light&quot;
+                value&#x3D;&quot;light&quot;
+                formControlName&#x3D;&quot;themePreference&quot;
+                class&#x3D;&quot;h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300&quot;&gt;
+              &lt;label for&#x3D;&quot;light&quot; class&#x3D;&quot;ml-3 block text-sm text-gray-700 dark:text-gray-300&quot;&gt;Claro&lt;/label&gt;
+            &lt;/div&gt;
+            &lt;div class&#x3D;&quot;flex items-center&quot;&gt;
+              &lt;input
+                type&#x3D;&quot;radio&quot;
+                id&#x3D;&quot;dark&quot;
+                value&#x3D;&quot;dark&quot;
+                formControlName&#x3D;&quot;themePreference&quot;
+                class&#x3D;&quot;h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300&quot;&gt;
+              &lt;label for&#x3D;&quot;dark&quot; class&#x3D;&quot;ml-3 block text-sm text-gray-700 dark:text-gray-300&quot;&gt;Oscuro&lt;/label&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;!-- Botones de acción --&gt;
+      &lt;div class&#x3D;&quot;flex justify-end space-x-3&quot;&gt;
+        &lt;button
+          type&#x3D;&quot;button&quot;
+          (click)&#x3D;&quot;cancel()&quot;
+          class&#x3D;&quot;bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600&quot;&gt;
+          Cancelar
+        &lt;/button&gt;
+        &lt;button
+          type&#x3D;&quot;submit&quot;
+          [disabled]&#x3D;&quot;userForm.invalid || isSubmitting&quot;
+          class&#x3D;&quot;inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50&quot;&gt;
+          @if (!isSubmitting) {
+            &lt;span&gt;Guardar Cambios&lt;/span&gt;
+          } @else {
+            &lt;span&gt;Guardando...&lt;/span&gt;
+          }
+        &lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/form&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+</code></pre></td>
+            </tr>
+
+
+
+
+
+
+
+
+
+        </tbody>
+    </table>
+</section>
+
+    <section data-compodoc="block-index">
+    <h3 id="index">Index</h3>
+    <table class="table table-sm table-bordered index-table">
+        <tbody>
+                <tr>
+                    <td class="col-md-4">
+                        <h6><b>Properties</b></h6>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <ul class="index-list">
+                            <li>
+                                <a href="#isSubmitting" >isSubmitting</a>
+                            </li>
+                            <li>
+                                <a href="#user" >user</a>
+                            </li>
+                            <li>
+                                <a href="#userForm" >userForm</a>
+                            </li>
+                            <li>
+                                <a href="#userId" >userId</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="col-md-4">
+                        <h6><b>Methods</b></h6>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <ul class="index-list">
+                            <li>
+                                <a href="#cancel" >cancel</a>
+                            </li>
+                            <li>
+                                <a href="#loadUser" >loadUser</a>
+                            </li>
+                            <li>
+                                <a href="#ngOnInit" >ngOnInit</a>
+                            </li>
+                            <li>
+                                <a href="#onRoleAssigned" >onRoleAssigned</a>
+                            </li>
+                            <li>
+                                <a href="#onSubmit" >onSubmit</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+
+
+
+
+
+        </tbody>
+    </table>
+</section>
+
+    <section data-compodoc="block-constructor">
+    <h3 id="constructor">Constructor</h3>
+        <table class="table table-sm table-bordered">
+            <tbody>
+                <tr>
+                    <td class="col-md-4">
+<code>constructor(formBuilder: FormBuilder, route: ActivatedRoute, router: Router, http: HttpClient)</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="198" class="link-to-prism">apps/myfrontend/src/pages/user-management/user-edit.component.ts:198</a></div>
+                            </td>
+                        </tr>
+
+                <tr>
+                    <td class="col-md-4">
+                            <div>
+                                    <b>Parameters :</b>
+                                    <table class="params">
+                                        <thead>
+                                            <tr>
+                                                <td>Name</td>
+                                                    <td>Type</td>
+                                                <td>Optional</td>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                                <tr>
+                                                        <td>formBuilder</td>
+                                                  
+                                                        <td>
+                                                                    <code>FormBuilder</code>
+                                                        </td>
+                                                  
+                                                    <td>
+                                                            No
+                                                    </td>
+                                                    
+                                                </tr>
+                                                <tr>
+                                                        <td>route</td>
+                                                  
+                                                        <td>
+                                                                    <code>ActivatedRoute</code>
+                                                        </td>
+                                                  
+                                                    <td>
+                                                            No
+                                                    </td>
+                                                    
+                                                </tr>
+                                                <tr>
+                                                        <td>router</td>
+                                                  
+                                                        <td>
+                                                                    <code>Router</code>
+                                                        </td>
+                                                  
+                                                    <td>
+                                                            No
+                                                    </td>
+                                                    
+                                                </tr>
+                                                <tr>
+                                                        <td>http</td>
+                                                  
+                                                        <td>
+                                                                    <code>HttpClient</code>
+                                                        </td>
+                                                  
+                                                    <td>
+                                                            No
+                                                    </td>
+                                                    
+                                                </tr>
+                                        </tbody>
+                                    </table>
+                            </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+</section>
+
+
+
+
+
+    <section data-compodoc="block-methods">
+    
+    <h3 id="methods">
+        Methods
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="cancel"></a>
+                    <span class="name">
+                        <span ><b>cancel</b></span>
+                        <a href="#cancel"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>cancel()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="270"
+                                    class="link-to-prism">apps/myfrontend/src/pages/user-management/user-edit.component.ts:270</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="loadUser"></a>
+                    <span class="name">
+                        <span ><b>loadUser</b></span>
+                        <a href="#loadUser"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>loadUser()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="222"
+                                    class="link-to-prism">apps/myfrontend/src/pages/user-management/user-edit.component.ts:222</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="ngOnInit"></a>
+                    <span class="name">
+                        <span ><b>ngOnInit</b></span>
+                        <a href="#ngOnInit"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>ngOnInit()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="218"
+                                    class="link-to-prism">apps/myfrontend/src/pages/user-management/user-edit.component.ts:218</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="onRoleAssigned"></a>
+                    <span class="name">
+                        <span ><b>onRoleAssigned</b></span>
+                        <a href="#onRoleAssigned"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>onRoleAssigned(roleId: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="265"
+                                    class="link-to-prism">apps/myfrontend/src/pages/user-management/user-edit.component.ts:265</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>roleId</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="onSubmit"></a>
+                    <span class="name">
+                        <span ><b>onSubmit</b></span>
+                        <a href="#onSubmit"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>onSubmit()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="243"
+                                    class="link-to-prism">apps/myfrontend/src/pages/user-management/user-edit.component.ts:243</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+    <section data-compodoc="block-properties">
+    
+    <h3 id="inputs">
+        Properties
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="isSubmitting"></a>
+                    <span class="name">
+                        <span ><b>isSubmitting</b></span>
+                        <a href="#isSubmitting"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>false</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="197" class="link-to-prism">apps/myfrontend/src/pages/user-management/user-edit.component.ts:197</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="user"></a>
+                    <span class="name">
+                        <span ><b>user</b></span>
+                        <a href="#user"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>User | null</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>null</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="198" class="link-to-prism">apps/myfrontend/src/pages/user-management/user-edit.component.ts:198</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="userForm"></a>
+                    <span class="name">
+                        <span ><b>userForm</b></span>
+                        <a href="#userForm"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>FormGroup</code>
+
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="195" class="link-to-prism">apps/myfrontend/src/pages/user-management/user-edit.component.ts:195</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="userId"></a>
+                    <span class="name">
+                        <span ><b>userId</b></span>
+                        <a href="#userId"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="196" class="link-to-prism">apps/myfrontend/src/pages/user-management/user-edit.component.ts:196</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+</section>
+
+</div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import { Component, OnInit } from &#x27;@angular/core&#x27;;
+import { CommonModule } from &#x27;@angular/common&#x27;;
+import { RouterModule, ActivatedRoute, Router } from &#x27;@angular/router&#x27;;
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from &#x27;@angular/forms&#x27;;
+import { HttpClient } from &#x27;@angular/common/http&#x27;;
+import { RoleAssignmentComponent } from &#x27;../../components/role-assignment/role-assignment.component&#x27;;
+
+interface User {
+  id: number;
+  email: string;
+  firstName: string;
+  lastName: string;
+  roleId: number;
+  isActive: boolean;
+  themePreference: string;
+  profilePicture?: string;
+}
+
+@Component({
+  selector: &#x27;app-user-edit&#x27;,
+  standalone: true,
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, RoleAssignmentComponent],
+  template: &#x60;
+    &lt;div class&#x3D;&quot;max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8&quot;&gt;
+      &lt;div class&#x3D;&quot;bg-white dark:bg-gray-800 shadow rounded-lg p-6&quot;&gt;
+        &lt;div class&#x3D;&quot;mb-6&quot;&gt;
+          &lt;h1 class&#x3D;&quot;text-2xl font-bold text-gray-900 dark:text-white&quot;&gt;Editar Usuario&lt;/h1&gt;
+          &lt;p class&#x3D;&quot;mt-1 text-sm text-gray-500 dark:text-gray-400&quot;&gt;
+            Actualiza la información del usuario
+          &lt;/p&gt;
+        &lt;/div&gt;
+
+        &lt;form [formGroup]&#x3D;&quot;userForm&quot; (ngSubmit)&#x3D;&quot;onSubmit()&quot; class&#x3D;&quot;space-y-6&quot;&gt;
+          &lt;!-- Nombre y Apellido --&gt;
+          &lt;div class&#x3D;&quot;grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6&quot;&gt;
+            &lt;div class&#x3D;&quot;sm:col-span-3&quot;&gt;
+              &lt;label for&#x3D;&quot;firstName&quot; class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300&quot;&gt;Nombre&lt;/label&gt;
+              &lt;div class&#x3D;&quot;mt-1&quot;&gt;
+                &lt;input 
+                  type&#x3D;&quot;text&quot; 
+                  id&#x3D;&quot;firstName&quot; 
+                  formControlName&#x3D;&quot;firstName&quot;
+                  class&#x3D;&quot;block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white&quot;&gt;
+              &lt;/div&gt;
+              @if (userForm.get(&#x27;firstName&#x27;)?.invalid &amp;&amp; userForm.get(&#x27;firstName&#x27;)?.touched) {
+                &lt;div class&#x3D;&quot;text-red-500 text-xs mt-1&quot;&gt;
+                  @if (userForm.get(&#x27;firstName&#x27;)?.errors?.[&#x27;required&#x27;]) {
+                    &lt;span&gt;El nombre es obligatorio&lt;/span&gt;
+                  }
+                  @if (userForm.get(&#x27;firstName&#x27;)?.errors?.[&#x27;minlength&#x27;]) {
+                    &lt;span&gt;El nombre debe tener al menos 2 caracteres&lt;/span&gt;
+                  }
+                  @if (userForm.get(&#x27;firstName&#x27;)?.errors?.[&#x27;maxlength&#x27;]) {
+                    &lt;span&gt;El nombre no debe exceder los 50 caracteres&lt;/span&gt;
+                  }
+                &lt;/div&gt;
+              }
+            &lt;/div&gt;
+
+            &lt;div class&#x3D;&quot;sm:col-span-3&quot;&gt;
+              &lt;label for&#x3D;&quot;lastName&quot; class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300&quot;&gt;Apellido&lt;/label&gt;
+              &lt;div class&#x3D;&quot;mt-1&quot;&gt;
+                &lt;input 
+                  type&#x3D;&quot;text&quot; 
+                  id&#x3D;&quot;lastName&quot; 
+                  formControlName&#x3D;&quot;lastName&quot;
+                  class&#x3D;&quot;block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white&quot;&gt;
+              &lt;/div&gt;
+              @if (userForm.get(&#x27;lastName&#x27;)?.invalid &amp;&amp; userForm.get(&#x27;lastName&#x27;)?.touched) {
+                &lt;div class&#x3D;&quot;text-red-500 text-xs mt-1&quot;&gt;
+                  @if (userForm.get(&#x27;lastName&#x27;)?.errors?.[&#x27;required&#x27;]) {
+                    &lt;span&gt;El apellido es obligatorio&lt;/span&gt;
+                  }
+                  @if (userForm.get(&#x27;lastName&#x27;)?.errors?.[&#x27;minlength&#x27;]) {
+                    &lt;span&gt;El apellido debe tener al menos 2 caracteres&lt;/span&gt;
+                  }
+                  @if (userForm.get(&#x27;lastName&#x27;)?.errors?.[&#x27;maxlength&#x27;]) {
+                    &lt;span&gt;El apellido no debe exceder los 50 caracteres&lt;/span&gt;
+                  }
+                &lt;/div&gt;
+              }
+            &lt;/div&gt;
+          &lt;/div&gt;
+
+          &lt;!-- Email --&gt;
+          &lt;div&gt;
+            &lt;label for&#x3D;&quot;email&quot; class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300&quot;&gt;Email&lt;/label&gt;
+            &lt;div class&#x3D;&quot;mt-1&quot;&gt;
+              &lt;input 
+                type&#x3D;&quot;email&quot; 
+                id&#x3D;&quot;email&quot; 
+                formControlName&#x3D;&quot;email&quot;
+                class&#x3D;&quot;block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white&quot;&gt;
+            &lt;/div&gt;
+            @if (userForm.get(&#x27;email&#x27;)?.invalid &amp;&amp; userForm.get(&#x27;email&#x27;)?.touched) {
+              &lt;div class&#x3D;&quot;text-red-500 text-xs mt-1&quot;&gt;
+                @if (userForm.get(&#x27;email&#x27;)?.errors?.[&#x27;required&#x27;]) {
+                  &lt;span&gt;El email es obligatorio&lt;/span&gt;
+                }
+                @if (userForm.get(&#x27;email&#x27;)?.errors?.[&#x27;email&#x27;]) {
+                  &lt;span&gt;Formato de email inválido&lt;/span&gt;
+                }
+              &lt;/div&gt;
+            }
+          &lt;/div&gt;
+
+          &lt;!-- Rol --&gt;
+          &lt;div&gt;
+            &lt;label class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300&quot;&gt;Rol&lt;/label&gt;
+            &lt;div class&#x3D;&quot;mt-1&quot;&gt;
+              &lt;app-role-assignment
+                [userId]&#x3D;&quot;userId.toString()&quot;
+                [currentRoleId]&#x3D;&quot;user?.roleId?.toString() || &#x27;&#x27;&quot;
+                (roleAssigned)&#x3D;&quot;onRoleAssigned($event)&quot;&gt;
+              &lt;/app-role-assignment&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+
+          &lt;!-- Estado y Tema --&gt;
+          &lt;div class&#x3D;&quot;grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2&quot;&gt;
+            &lt;div&gt;
+              &lt;label class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300&quot;&gt;Estado&lt;/label&gt;
+              &lt;div class&#x3D;&quot;mt-1 space-y-2&quot;&gt;
+                &lt;div class&#x3D;&quot;flex items-center&quot;&gt;
+                  &lt;input 
+                    type&#x3D;&quot;radio&quot; 
+                    id&#x3D;&quot;active&quot; 
+                    value&#x3D;&quot;true&quot; 
+                    formControlName&#x3D;&quot;isActive&quot;
+                    class&#x3D;&quot;h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300&quot;&gt;
+                  &lt;label for&#x3D;&quot;active&quot; class&#x3D;&quot;ml-3 block text-sm text-gray-700 dark:text-gray-300&quot;&gt;Activo&lt;/label&gt;
+                &lt;/div&gt;
+                &lt;div class&#x3D;&quot;flex items-center&quot;&gt;
+                  &lt;input 
+                    type&#x3D;&quot;radio&quot; 
+                    id&#x3D;&quot;inactive&quot; 
+                    value&#x3D;&quot;false&quot; 
+                    formControlName&#x3D;&quot;isActive&quot;
+                    class&#x3D;&quot;h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300&quot;&gt;
+                  &lt;label for&#x3D;&quot;inactive&quot; class&#x3D;&quot;ml-3 block text-sm text-gray-700 dark:text-gray-300&quot;&gt;Inactivo&lt;/label&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;div&gt;
+              &lt;label class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300&quot;&gt;Tema Preferido&lt;/label&gt;
+              &lt;div class&#x3D;&quot;mt-1 space-y-2&quot;&gt;
+                &lt;div class&#x3D;&quot;flex items-center&quot;&gt;
+                  &lt;input 
+                    type&#x3D;&quot;radio&quot; 
+                    id&#x3D;&quot;light&quot; 
+                    value&#x3D;&quot;light&quot; 
+                    formControlName&#x3D;&quot;themePreference&quot;
+                    class&#x3D;&quot;h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300&quot;&gt;
+                  &lt;label for&#x3D;&quot;light&quot; class&#x3D;&quot;ml-3 block text-sm text-gray-700 dark:text-gray-300&quot;&gt;Claro&lt;/label&gt;
+                &lt;/div&gt;
+                &lt;div class&#x3D;&quot;flex items-center&quot;&gt;
+                  &lt;input 
+                    type&#x3D;&quot;radio&quot; 
+                    id&#x3D;&quot;dark&quot; 
+                    value&#x3D;&quot;dark&quot; 
+                    formControlName&#x3D;&quot;themePreference&quot;
+                    class&#x3D;&quot;h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300&quot;&gt;
+                  &lt;label for&#x3D;&quot;dark&quot; class&#x3D;&quot;ml-3 block text-sm text-gray-700 dark:text-gray-300&quot;&gt;Oscuro&lt;/label&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+
+          &lt;!-- Botones de acción --&gt;
+          &lt;div class&#x3D;&quot;flex justify-end space-x-3&quot;&gt;
+            &lt;button 
+              type&#x3D;&quot;button&quot; 
+              (click)&#x3D;&quot;cancel()&quot;
+              class&#x3D;&quot;bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600&quot;&gt;
+              Cancelar
+            &lt;/button&gt;
+            &lt;button 
+              type&#x3D;&quot;submit&quot; 
+              [disabled]&#x3D;&quot;userForm.invalid || isSubmitting&quot;
+              class&#x3D;&quot;inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50&quot;&gt;
+              @if (!isSubmitting) {
+                &lt;span&gt;Guardar Cambios&lt;/span&gt;
+              } @else {
+                &lt;span&gt;Guardando...&lt;/span&gt;
+              }
+            &lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/form&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &#x60;
+})
+export class UserEditComponent implements OnInit {
+  userForm: FormGroup;
+  userId: number;
+  isSubmitting: boolean &#x3D; false;
+  user: User | null &#x3D; null;
+
+  constructor(
+    private formBuilder: FormBuilder,
+    private route: ActivatedRoute,
+    private router: Router,
+    private http: HttpClient
+  ) {
+    this.userId &#x3D; parseInt(this.route.snapshot.paramMap.get(&#x27;id&#x27;) || &#x27;0&#x27;, 10);
+    
+    this.userForm &#x3D; this.formBuilder.group({
+      firstName: [&#x27;&#x27;, [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
+      lastName: [&#x27;&#x27;, [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
+      email: [&#x27;&#x27;, [Validators.required, Validators.email]],
+      roleId: [1, Validators.required],
+      isActive: [true, Validators.required],
+      themePreference: [&#x27;light&#x27;, Validators.required]
+    });
+  }
+
+  ngOnInit(): void {
+    this.loadUser();
+  }
+
+  loadUser(): void {
+    this.http.get&lt;User&gt;(&#x60;/api/users/${this.userId}&#x60;)
+      .subscribe({
+        next: (user) &#x3D;&gt; {
+          this.user &#x3D; user;
+          this.userForm.patchValue({
+            firstName: user.firstName,
+            lastName: user.lastName,
+            email: user.email,
+            roleId: user.roleId,
+            isActive: user.isActive,
+            themePreference: user.themePreference
+          });
+        },
+        error: (error) &#x3D;&gt; {
+          console.error(&#x27;Error al cargar el usuario:&#x27;, error);
+          this.router.navigate([&#x27;/user-management&#x27;]);
+        }
+      });
+  }
+
+  onSubmit(): void {
+    if (this.userForm.valid) {
+      this.isSubmitting &#x3D; true;
+
+      const updatedData &#x3D; { ...this.userForm.value };
+      updatedData.isActive &#x3D; updatedData.isActive &#x3D;&#x3D;&#x3D; &#x27;true&#x27; || updatedData.isActive &#x3D;&#x3D;&#x3D; true;
+
+      this.http.put(&#x60;/api/users/${this.userId}&#x60;, updatedData)
+        .subscribe({
+          next: (response) &#x3D;&gt; {
+            console.log(&#x27;Usuario actualizado:&#x27;, response);
+            this.isSubmitting &#x3D; false;
+            this.router.navigate([&#x27;/user-management&#x27;]);
+          },
+          error: (error) &#x3D;&gt; {
+            console.error(&#x27;Error al actualizar el usuario:&#x27;, error);
+            this.isSubmitting &#x3D; false;
+          }
+        });
+    }
+  }
+
+  onRoleAssigned(roleId: string): void {
+    // Actualizar el rol en el formulario
+    this.userForm.patchValue({ roleId: parseInt(roleId, 10) });
+  }
+
+  cancel(): void {
+    this.router.navigate([&#x27;/user-management&#x27;]);
+  }
+}</code></pre>
+    </div>
+
+
+
+    <div class="tab-pane fade " id="tree">
+        <div id="tree-container"></div>
+        <div class="tree-legend">
+            <div class="title">
+                <b>Legend</b>
+            </div>
+            <div>
+                <div class="color htmlelement"></div><span>Html element</span>
+            </div>
+            <div>
+                <div class="color component"></div><span>Component</span>
+            </div>
+            <div>
+                <div class="color directive"></div><span>Html element with directive</span>
+            </div>
+        </div>
+    </div>
+
+    
+</div>
+
+<script src="../js/libs/vis-network.min.js"></script>
+<script src="../js/libs/htmlparser.js"></script>
+<script src="../js/libs/deep-iterator.js"></script>
+<script>
+        var COMPONENT_TEMPLATE = '<div><div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">  <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">    <div class="mb-6">      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Editar Usuario</h1>      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">        Actualiza la información del usuario      </p>    </div>    <form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="space-y-6">      <!-- Nombre y Apellido -->      <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">        <div class="sm:col-span-3">          <label for="firstName" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Nombre</label>          <div class="mt-1">            <input              type="text"              id="firstName"              formControlName="firstName"              class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white">          </div>          @if (userForm.get(\'firstName\')?.invalid && userForm.get(\'firstName\')?.touched) {            <div class="text-red-500 text-xs mt-1">              @if (userForm.get(\'firstName\')?.errors?.[\'required\']) {                <span>El nombre es obligatorio</span>              }              @if (userForm.get(\'firstName\')?.errors?.[\'minlength\']) {                <span>El nombre debe tener al menos 2 caracteres</span>              }              @if (userForm.get(\'firstName\')?.errors?.[\'maxlength\']) {                <span>El nombre no debe exceder los 50 caracteres</span>              }            </div>          }        </div>        <div class="sm:col-span-3">          <label for="lastName" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Apellido</label>          <div class="mt-1">            <input              type="text"              id="lastName"              formControlName="lastName"              class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white">          </div>          @if (userForm.get(\'lastName\')?.invalid && userForm.get(\'lastName\')?.touched) {            <div class="text-red-500 text-xs mt-1">              @if (userForm.get(\'lastName\')?.errors?.[\'required\']) {                <span>El apellido es obligatorio</span>              }              @if (userForm.get(\'lastName\')?.errors?.[\'minlength\']) {                <span>El apellido debe tener al menos 2 caracteres</span>              }              @if (userForm.get(\'lastName\')?.errors?.[\'maxlength\']) {                <span>El apellido no debe exceder los 50 caracteres</span>              }            </div>          }        </div>      </div>      <!-- Email -->      <div>        <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Email</label>        <div class="mt-1">          <input            type="email"            id="email"            formControlName="email"            class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white">        </div>        @if (userForm.get(\'email\')?.invalid && userForm.get(\'email\')?.touched) {          <div class="text-red-500 text-xs mt-1">            @if (userForm.get(\'email\')?.errors?.[\'required\']) {              <span>El email es obligatorio</span>            }            @if (userForm.get(\'email\')?.errors?.[\'email\']) {              <span>Formato de email inválido</span>            }          </div>        }      </div>      <!-- Rol -->      <div>        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Rol</label>        <div class="mt-1">          <app-role-assignment            [userId]="userId.toString()"            [currentRoleId]="user?.roleId?.toString() || \'\'"            (roleAssigned)="onRoleAssigned($event)">          </app-role-assignment>        </div>      </div>      <!-- Estado y Tema -->      <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">        <div>          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Estado</label>          <div class="mt-1 space-y-2">            <div class="flex items-center">              <input                type="radio"                id="active"                value="true"                formControlName="isActive"                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300">              <label for="active" class="ml-3 block text-sm text-gray-700 dark:text-gray-300">Activo</label>            </div>            <div class="flex items-center">              <input                type="radio"                id="inactive"                value="false"                formControlName="isActive"                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300">              <label for="inactive" class="ml-3 block text-sm text-gray-700 dark:text-gray-300">Inactivo</label>            </div>          </div>        </div>        <div>          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Tema Preferido</label>          <div class="mt-1 space-y-2">            <div class="flex items-center">              <input                type="radio"                id="light"                value="light"                formControlName="themePreference"                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300">              <label for="light" class="ml-3 block text-sm text-gray-700 dark:text-gray-300">Claro</label>            </div>            <div class="flex items-center">              <input                type="radio"                id="dark"                value="dark"                formControlName="themePreference"                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300">              <label for="dark" class="ml-3 block text-sm text-gray-700 dark:text-gray-300">Oscuro</label>            </div>          </div>        </div>      </div>      <!-- Botones de acción -->      <div class="flex justify-end space-x-3">        <button          type="button"          (click)="cancel()"          class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600">          Cancelar        </button>        <button          type="submit"          [disabled]="userForm.invalid || isSubmitting"          class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50">          @if (!isSubmitting) {            <span>Guardar Cambios</span>          } @else {            <span>Guardando...</span>          }        </button>      </div>    </form>  </div></div></div>'
+    var COMPONENTS = [{'name': 'App', 'selector': 'app-root'},{'name': 'DashboardCardsComponent', 'selector': 'app-dashboard-cards'},{'name': 'DashboardComponent', 'selector': 'app-dashboard'},{'name': 'EmailTemplateManagementComponent', 'selector': 'app-email-template-management'},{'name': 'FooterComponent', 'selector': 'app-footer'},{'name': 'ForgotPasswordComponent', 'selector': 'app-forgot-password'},{'name': 'LoaderComponent', 'selector': 'app-loader'},{'name': 'LoginComponent', 'selector': 'app-login'},{'name': 'LogoutComponent', 'selector': 'app-logout'},{'name': 'NavbarComponent', 'selector': 'app-navbar'},{'name': 'PasswordChangeComponent', 'selector': 'app-password-change'},{'name': 'PasswordResetComponent', 'selector': 'app-password-reset'},{'name': 'PermissionManagementComponent', 'selector': 'app-permission-management'},{'name': 'RegisterComponent', 'selector': 'app-register'},{'name': 'ResetPasswordComponent', 'selector': 'app-reset-password'},{'name': 'RoleAssignmentComponent', 'selector': 'app-role-assignment'},{'name': 'RoleCreateComponent', 'selector': 'app-role-create'},{'name': 'RoleDetailsComponent', 'selector': 'app-role-details'},{'name': 'RoleDetailsViewComponent', 'selector': 'app-role-details-view'},{'name': 'RoleManagementComponent', 'selector': 'app-role-management'},{'name': 'SessionManagementComponent', 'selector': 'app-session-management'},{'name': 'SettingsComponent', 'selector': 'app-settings'},{'name': 'StatsComponent', 'selector': 'app-stats'},{'name': 'ThemeDebugComponent', 'selector': 'app-theme-debug'},{'name': 'ThemeDebugFullComponent', 'selector': 'app-theme-debug-full'},{'name': 'ThemeToggleComponent', 'selector': 'app-theme-toggle'},{'name': 'ThemeToggleDebugComponent', 'selector': 'app-theme-toggle-debug'},{'name': 'ThemeToggleTestComponent', 'selector': 'app-theme-toggle-test'},{'name': 'ToastrComponent', 'selector': 'app-toastr'},{'name': 'TokenRefreshComponent', 'selector': 'app-token-refresh'},{'name': 'UserCreateComponent', 'selector': 'app-user-create'},{'name': 'UserEditComponent', 'selector': 'app-user-edit'},{'name': 'UserListComponent', 'selector': 'app-user-list'},{'name': 'UserManagementComponent', 'selector': 'app-user-management'},{'name': 'UserProfileComponent', 'selector': 'app-user-profile'},{'name': 'UserProfileEditComponent', 'selector': 'app-user-profile-edit'},{'name': 'UserProfileViewComponent', 'selector': 'app-user-profile-view'},{'name': 'UserStatusToggleComponent', 'selector': 'app-user-status-toggle'}];
+    var DIRECTIVES = [];
+    var ACTUAL_COMPONENT = {'name': 'UserEditComponent'};
+</script>
+<script src="../js/tree.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'component';
+            var COMPODOC_CURRENT_PAGE_URL = 'UserEditComponent.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+       <script nomodule src="../js/menu-wc_es5.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

@@ -1,0 +1,182 @@
+# Dataset simulado SEED-Q4-2026
+
+Juego de datos **ficticio** para el informe comercial del cuarto trimestre de 2026 de
+`ecommerce-enterprise`: **octubre** (primer mes del trimestre, indicadores flojos) y
+**noviembre** (segundo mes, recuperación por gestión de la Dirección Comercial).
+
+No proviene de la base `ecommerce` ni de ventas reales. Se carga en una base dedicada
+(`ecommerce_sim_q4_2026`) para no contaminar los datos del proyecto.
+
+## Contenido
+
+| Archivo | Qué es |
+|---|---|
+| `01_ddl.sql` | Esquema de las 16 tablas (mismas columnas y tipos que las entidades TypeORM). |
+| `02_seed.sql` | Datos generados: 1.667 pedidos, 2.957 líneas, 1.528 pagos, 779 usuarios. |
+| `03_verificacion.sql` | Consultas que recalculan los KPIs del informe para comprobar el dataset. |
+| `04_limpieza.sql` | Elimina la base de simulación. |
+| `generate_seed.py` | Generador determinista (semilla `20261213`). Regenera `02_seed.sql`, los CSV y `kpis_q4_2026.json`. |
+| `generate_docx.py` | Construye el informe `.docx` a partir de `kpis_q4_2026.json`. |
+| `kpis_q4_2026.json` | KPIs calculados; es la única fuente de cifras del informe. |
+| `csv/*.csv` | Las mismas tablas en CSV (por si se cargan por otra vía). |
+| `resumen_dataset.md` | Resumen legible de la comparativa. |
+
+## Carga
+
+```bash
+createdb -U postgres ecommerce_sim_q4_2026
+psql -U postgres -d ecommerce_sim_q4_2026 -f 01_ddl.sql
+psql -U postgres -d ecommerce_sim_q4_2026 -f 02_seed.sql
+psql -U postgres -d ecommerce_sim_q4_2026 -f 03_verificacion.sql
+```
+
+La aplicación puede apuntarse a esta base con `DB_NAME=ecommerce_sim_q4_2026`, pero las
+credenciales de los usuarios son de relleno (`password_hash` sintético): solo sirve para
+leer y analizar, no para iniciar sesión.
+
+## Regenerar
+
+```bash
+python generate_seed.py     # reescribe 02_seed.sql, csv/, kpis_q4_2026.json
+python generate_docx.py     # reescribe ../Informe_Comercial_Q4_2026_CEO.docx
+```
+
+El generador es determinista: la misma semilla produce exactamente el mismo dataset.
+
+## Qué cubre el dataset
+
+- **Pedidos**: 11 meses (ene–nov 2026). Foco del informe: octubre y noviembre.
+- **Estados**: `delivered`, `shipped`, `paid`, `confirmed`, `refunded`, `cancelled`.
+- **Causas de cancelación** registradas en `orders.notas`: pago rechazado (error 4082),
+  sin stock, desistimiento y pedido duplicado.
+- **Pagos**: `completed`, `failed`, `refunded`, `pending_verification`; marcas de tiempo de
+  webhook y reembolso en `metadata`.
+- **Logística**: envío a domicilio y recogida en tienda, guía (`tracking_number`),
+  `shipped_at`/`delivered_at`, retrasos deliberados en octubre.
+- **Comercial**: 5 cupones (solo 3 activos en noviembre), envío gratis por umbral,
+  10 provincias, 4 zonas de envío y 6 localidades con tarifa propia.
+- **Stock**: 28 SKU con mínimos; 3 agotados a cierre de octubre, repuestos en noviembre.
+- **Embudo**: 19.504 eventos `visit`/`cart`/`checkout`/`purchase` de octubre y noviembre.
+- **Conciliación**: pedidos cobrados sin fila en `payments` y pagos QR estáticos sin asignar.
+
+## Definiciones aplicadas
+
+- **Ingresos** = suma de `orders.total` con `status <> 'cancelled'`.
+- **Pedidos válidos** = pedidos con `status <> 'cancelled'`.
+- **Ticket medio válido** = ingresos / pedidos válidos.
+- **Margen** = ingreso de mercancía − descuentos − `cost_price × cantidad` (el envío se
+  informa aparte).
+- **Tasa de cancelación** = cancelados / total de pedidos del mes.
+- **Éxito de pagos** = `completed` / intentos del mes.
+- **SLA de entrega** = 7 días desde la creación del pedido.
+
+## Verificación realizada
+
+El 2026-12-14 se cargó el dataset en PostgreSQL 15 y se ejecutó `03_verificacion.sql`.
+Los resultados coinciden con `kpis_q4_2026.json`:
+
+| Indicador | Octubre | Noviembre |
+|---|---:|---:|
+| Pedidos totales | 214 | 268 |
+| Pedidos válidos | 158 | 236 |
+| Ingresos (CUP) | 2.174.800,00 | 3.315.232,00 |
+| Ticket medio válido (CUP) | 13.764,56 | 14.047,59 |
+| Tasa de cancelación | 26,2 % | 11,9 % |
+| Éxito de pagos | 72,7 % | 87,5 % |
+| Margen sobre mercancía | 30,1 % | 28,5 % |
+| Entregas ≤ 7 días | 59,0 % | 87,8 % |
+
+## Aviso
+
+Dataset sintético con semilla fija. Los importes, clientes y productos son inventados y no
+representan actividad comercial real.
+
+› Ran 2 commands · Thought for 12.9s · click to expand
+✓ Shell cd /d d:\spec-it-mono\informe-comercial-q4-2026\datos && del Informe_Comercial_Q4_2026.docx 2>nul & dir /b *.docx 2>nul & echo limpio (Remove stale docx from 
+datos folder)
+limpio
+✓ ToolSearch select:record_artifact
+Reviewed 1 tool(s)
+✓ RecordArtifact Recording artifact Informe_Comercial_Q4_2026_CEO.docx
+Recorded artifact "Informe_Comercial_Q4_2026_CEO.docx".
+status: available
+workspacePath: informe-comercial-q4-2026/Informe_Comercial_Q4_2026_CEO.docx
+resolvedPath: D:\spec-it-mono\informe-comercial-q4-2026\Informe_Comercial_Q4_2026_CEO.docx
+
+› Ran cd /d d:\spec-it-mono\informe-comercial-q4-2026 && python -c "import zipfile,os; z=zipfile.ZipFile('Informe_Comercial_Q4_2026_CEO.docx'); [print(f'{n:45s} {z.g…
+
+◆︎ Listo. Entregué el juego de datos y el informe, ambos verificados contra PostgreSQL.
+
+1. Dataset simulado SEED-Q4-2026
+
+Trimestre elegido: Q4 2026 — octubre (mes 1, flojo) y noviembre (mes 2, recuperado), con enero–septiembre como histórico de contexto.
+
+
+┌──────────────────────────────────────┬───────────────┐
+│ Tabla                                │         Filas │
+├──────────────────────────────────────┼───────────────┤
+│ users                                │           779 │
+├──────────────────────────────────────┼───────────────┤
+│ orders / order_items                 │ 1.667 / 2.957 │
+├──────────────────────────────────────┼───────────────┤
+│ payments                             │         1.528 │
+├──────────────────────────────────────┼───────────────┤
+│ coupon_usages                        │            75 │
+├──────────────────────────────────────┼───────────────┤
+│ order_status_history                 │         5.514 │
+├──────────────────────────────────────┼───────────────┤
+│ funnel_events                        │        19.504 │
+├──────────────────────────────────────┼───────────────┤
+│ inventory_items / stock_reservations │      28 / 870 │
+├──────────────────────────────────────┼───────────────┤
+│ static_qr_payments                   │           297 │
+└──────────────────────────────────────┴───────────────┘
+
+
+Cubre todas las condiciones: cancelaciones por pago rechazado, sin stock, desistimiento y duplicados; reembolsos; pending_verification; QR estático sin asignar; pedidos cobrados sin registro de pago; cupones; envío gratis por umbral; 10 provincias, 4 zonas y 6 localidades; 28 SKU con agotados y mínimos.
+
+2. Informe .docx para el CEO
+
+informe-comercial-q4-2026/Informe_Comercial_Q4_2026_CEO.docx — 13 secciones, 14 tablas, tono directivo, trato de usted y cierre firmado.
+
+
+┌────────────────────────┬──────────────────┬──────────────────┬───────────┐
+│ Indicador              │          Octubre │        Noviembre │ Variación │
+├────────────────────────┼──────────────────┼──────────────────┼───────────┤
+│ Ingresos               │ 2.174.800,00 CUP │ 3.315.232,00 CUP │   +52,4 % │
+├────────────────────────┼──────────────────┼──────────────────┼───────────┤
+│ Pedidos válidos        │              158 │              236 │   +49,4 % │
+├────────────────────────┼──────────────────┼──────────────────┼───────────┤
+│ Ticket medio válido    │        13.764,56 │        14.047,59 │    +2,1 % │
+├────────────────────────┼──────────────────┼──────────────────┼───────────┤
+│ Tasa de cancelación    │           26,2 % │           11,9 % │  −14,3 pp │
+├────────────────────────┼──────────────────┼──────────────────┼───────────┤
+│ Éxito de pagos         │           72,7 % │           87,5 % │  +14,8 pp │
+├────────────────────────┼──────────────────┼──────────────────┼───────────┤
+│ Entregas ≤ 7 días      │           59,0 % │           87,8 % │  +28,8 pp │
+├────────────────────────┼──────────────────┼──────────────────┼───────────┤
+│ Clientes nuevos        │               41 │               66 │   +61,0 % │
+├────────────────────────┼──────────────────┼──────────────────┼───────────┤
+│ Margen sobre mercancía │           30,1 % │           28,5 % │   −1,6 pp │
+└────────────────────────┴──────────────────┴──────────────────┴───────────┘
+
+El informe explica por qué está así cada indicador: puente de ingresos cuantificado (volumen +548.781, menos cancelaciones +524.854, ticket +66.797), las seis palancas de gestión de noviembre, y también lo que empeoró y por qué (margen relativo por 90.846 CUP de cupones; checkout→compra −4,8 pp por tráfico menos maduro; retención de la cohorte de octubre 26,8 %).
+
+3. Verificación
+
+Cargué el dataset en ecommerce_sim_q4_2026 (base aparte, no toqué ecommerce) y ejecuté 03_verificacion.sql: los recuentos y KPIs coinciden con kpis_q4_2026.json, que es la única fuente de cifras del documento. El .docx lo validé estructuralmente (8 partes OOXML bien formadas, 619 párrafos, 14 tablas).
+
+Dos avisos honestos: no tengo Word ni LibreOffice en esta máquina, así que no pude verlo renderizado — ábralo y le ajusto lo que haga falta (tipografía, saltos de página, anchos). Y el generador es determinista: python generate_seed.py reproduce el mismo dataset bit a bit.
+
+4. Archivos
+
+informe-comercial-q4-2026/
+├── Informe_Comercial_Q4_2026_CEO.docx
+└── datos/
+    ├── README.md              cómo cargar, definiciones y verificación
+    ├── 01_ddl.sql 02_seed.sql 03_verificacion.sql 04_limpieza.sql
+    ├── generate_seed.py       generador (semilla 20261213)
+    ├── generate_docx.py       construye el .docx desde el JSON
+    ├── kpis_q4_2026.json      KPIs calculados
+    ├── resumen_dataset.md
+    └── csv/                   16 tablas en CSV

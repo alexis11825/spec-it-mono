@@ -1,0 +1,253 @@
+openapi: 3.0.0
+info:
+  title: API de Autenticación para Web User Dashboard
+  description: Contrato de la API para la autenticación de usuarios (login, logout, register)
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000/api
+    description: Servidor local de desarrollo
+
+paths:
+  /auth/register:
+    post:
+      summary: Registrar un nuevo usuario
+      description: Permite a un nuevo usuario crear una cuenta en el sistema
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRegistration'
+      responses:
+        '201':
+          description: Usuario registrado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          description: Solicitud inválida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflicto - Email ya existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/login:
+    post:
+      summary: Iniciar sesión
+      description: Permite a un usuario autenticarse y obtener tokens de acceso
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserLogin'
+      responses:
+        '200':
+          description: Inicio de sesión exitoso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          description: Credenciales inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Credenciales no válidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/logout:
+    post:
+      summary: Cerrar sesión
+      description: Cierra la sesión del usuario actual
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken:
+                  type: string
+                  description: Refresh token necesario para cerrar sesión
+      responses:
+        '200':
+          description: Cierre de sesión exitoso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Sesión cerrada exitosamente"
+        '401':
+          description: No autorizado - Token inválido o expirado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/refresh:
+    post:
+      summary: Renovar token de acceso
+      description: Renueva el token de acceso usando un refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken:
+                  type: string
+                  description: Refresh token para renovar el acceso
+      responses:
+        '200':
+          description: Token renovado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefreshTokenResponse'
+        '401':
+          description: Refresh token inválido o expirado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    UserRegistration:
+      type: object
+      required:
+        - email
+        - password
+        - firstName
+        - lastName
+      properties:
+        email:
+          type: string
+          format: email
+          description: Correo electrónico del usuario
+          example: "usuario@ejemplo.com"
+        password:
+          type: string
+          format: password
+          minLength: 8
+          description: Contraseña con requisitos de complejidad
+          example: "Password123!"
+        firstName:
+          type: string
+          maxLength: 50
+          description: Nombre del usuario
+          example: "Juan"
+        lastName:
+          type: string
+          maxLength: 50
+          description: Apellido del usuario
+          example: "Pérez"
+
+    UserLogin:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          description: Correo electrónico del usuario
+          example: "usuario@ejemplo.com"
+        password:
+          type: string
+          format: password
+          description: Contraseña del usuario
+          example: "Password123!"
+
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: number
+          description: ID único del usuario
+          example: 1
+        email:
+          type: string
+          format: email
+          description: Correo electrónico del usuario
+          example: "usuario@ejemplo.com"
+        firstName:
+          type: string
+          description: Nombre del usuario
+          example: "Juan"
+        lastName:
+          type: string
+          description: Apellido del usuario
+          example: "Pérez"
+        isActive:
+          type: boolean
+          description: Estado de la cuenta del usuario
+          example: true
+        themePreference:
+          type: string
+          description: Preferencia de tema del usuario
+          example: "light"
+
+    LoginResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          description: Token JWT de acceso
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        refreshToken:
+          type: string
+          description: Refresh token para renovar el acceso
+          example: "def50200d8d..."
+        user:
+          $ref: '#/components/schemas/UserResponse'
+
+    RefreshTokenResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          description: Nuevo token JWT de acceso
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Mensaje de error descriptivo
+          example: "Credenciales inválidas"
+        error:
+          type: string
+          description: Tipo de error
+          example: "Unauthorized"
+        statusCode:
+          type: number
+          description: Código de estado HTTP
+          example: 401

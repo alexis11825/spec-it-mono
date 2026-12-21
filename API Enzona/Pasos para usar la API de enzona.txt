@@ -1,0 +1,64 @@
+  ✦ Pasos para integrar y usar la API de EnZona en el proyecto `ecommerce‑enterprise`
+
+     1. Configura las credenciales
+        - Añade las variables de entorno en el archivo .env (o en el .env del payment‑service):
+
+     1      ENZONA_API_KEY=xxxxxxxxxxxx
+     2      ENZONA_API_SECRET=yyyyyyyyyyyy
+     3      ENZONA_BASE_URL=https://api.enzona.io/v1   # por defecto
+        - El código del SDK (libs/enzona-sdk/enzona.service.ts) ya lanza Error si alguna de estas variables falta (ver
+          memoria feedback_18_23_status.md).
+
+     2. Instancia el cliente EnZona
+        - En payment-service, importa el módulo EnzonaModule (ya creado) y solicita el servicio:
+
+     1      import { EnzonaService } from '@your-org/enzona-sdk';
+     2      @Injectable()
+     3      export class PaymentService {
+     4        constructor(private readonly enzona: EnzonaService) {}
+     5        …
+     6      }
+
+     3. Crea un pago (POST /payments)
+        - Usa el método createPayment del EnzonaService pasando los datos requeridos (monto, moneda, orderId, cliente).
+
+        - El método devuelve paymentId y checkoutUrl. Redirige al usuario a esa URL para que complete el pago.
+
+     4. Escucha el webhook de EnZona
+        - En payment-service ya existe un controlador WebhookController que recibe POST /webhooks.
+        - Asegúrate de que la ruta pública esté registrada en EnZona (ver tabla Register webhook en
+          ENZONA_API_REFERENCE.md).
+        - El controlador valida la firma (si la implementas) y publica el evento payment.completed en Redis
+          (RedisService.publish('payment.completed', payload)).
+
+     5. Obtén el estado de un pago (GET /payments/{paymentId})
+        - Llama a EnzonaService.getPaymentStatus(paymentId).
+        - Usa la respuesta para actualizar el estado interno de la orden (por ejemplo, marcarla como paid).
+
+     6. Captura o reembolsa pagos (opcional)
+        - Capture: EnzonaService.capturePayment(paymentId, amount?).
+        - Refund: EnzonaService.refundPayment(paymentId, amount).
+
+     7. Manejo de errores comunes
+        - 400 → datos inválidos → revisa el cuerpo enviado.
+        - 401 → credenciales incorrectas o faltantes → verifica .env.
+        - 409 → intento de captura/refund en estado no permitido → revisa lógica de flujo.
+        - 500 → error interno del gateway → re‑intenta con back‑off exponencial.
+
+     8. Pruebas locales
+        - Ejecuta nx test payment-service para validar que los DTOs y los mocks del SDK funcionan.
+        - Usa los ejemplos de ENZONA_API_REFERENCE.md (sección Example Usage).
+
+     9. Documentación Swagger
+        - El micro‑servicio ya incluye los endpoints /payments/* y /webhooks en su main.ts con Swagger (memoria
+          swagger_backend_integration).
+        - Accede a http://localhost:3003/docs para ver la UI y probar los endpoints manualmente.
+
+     10. Despliegue
+         - Cuando despliegues, asegúrate de que las variables de entorno (ENZONA_*) estén definidas en el entorno de
+           producción (Docker‑Compose, Kubernetes secrets, etc.).
+         - Verifica que el endpoint público del webhook sea accesible desde internet y que el certificado TLS sea
+           válido.
+
+    Con estos pasos ya tienes todo lo necesario para usar la API de EnZona dentro del proyecto, aprovechando el código
+     existente y manteniendo la arquitectura basada en eventos y micro‑servicios.

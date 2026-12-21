@@ -1,0 +1,1898 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>spec-it-mono documentation</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+        <link rel="stylesheet" href="../styles/postmark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">spec-it-mono documentation</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search"><input type="text" placeholder="Type to search"></div>            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content component">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Components</li>
+  <li class="breadcrumb-item"
+  >
+  UserListComponent</li>
+</ol>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" class="nav-link"
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+        <li class="nav-item">
+            <a href="#tree" class="nav-link"
+                role="tab" id="tree-tab" data-bs-toggle="tab" data-link="dom-tree">DOM Tree</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info"><p class="comment">
+    <h3>File</h3>
+</p>
+<p class="comment">
+    <code>apps/myfrontend/src/pages/user-management/user-list.component.ts</code>
+</p>
+
+
+
+
+    <p class="comment">
+        <h3>Implements</h3>
+    </p>
+    <p class="comment">
+                <code>OnInit</code>
+    </p>
+
+
+<section data-compodoc="block-metadata">
+    <h3>Metadata</h3>
+    <table class="table table-sm table-hover metadata">
+        <tbody>
+
+
+
+
+
+
+
+
+
+
+
+
+            <tr>
+                <td class="col-md-3">selector</td>
+                <td class="col-md-9"><code>app-user-list</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">standalone</td>
+                <td class="col-md-9"><code>true</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">imports</td>
+                <td class="col-md-9">
+                            <code>CommonModule</code>
+                            <code>RouterModule</code>
+                            <code>FormsModule</code>
+                                <code><a href="../components/UserStatusToggleComponent.html" target="_self" >UserStatusToggleComponent</a></code>
+                </td>
+            </tr>
+
+
+
+            <tr>
+                <td class="col-md-3">template</td>
+                <td class="col-md-9"><pre class="line-numbers"><code class="language-html">&lt;div class&#x3D;&quot;max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8&quot;&gt;
+  &lt;div class&#x3D;&quot;flex justify-between items-center mb-6&quot;&gt;
+    &lt;h1 class&#x3D;&quot;text-2xl font-bold text-gray-900 dark:text-white&quot;&gt;Gestión de Usuarios&lt;/h1&gt;
+    &lt;button
+      routerLink&#x3D;&quot;/user-management/create&quot;
+      class&#x3D;&quot;bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded inline-flex items-center&quot;&gt;
+      &lt;svg class&#x3D;&quot;w-4 h-4 mr-2&quot; fill&#x3D;&quot;none&quot; stroke&#x3D;&quot;currentColor&quot; viewBox&#x3D;&quot;0 0 24 24&quot; xmlns&#x3D;&quot;http://www.w3.org/2000/svg&quot;&gt;
+        &lt;path stroke-linecap&#x3D;&quot;round&quot; stroke-linejoin&#x3D;&quot;round&quot; stroke-width&#x3D;&quot;2&quot; d&#x3D;&quot;M12 6v6m0 0v6m0-6h6m-6 0H6&quot;&gt;&lt;/path&gt;
+      &lt;/svg&gt;
+      Nuevo Usuario
+    &lt;/button&gt;
+  &lt;/div&gt;
+
+  &lt;!-- Filtros y búsqueda --&gt;
+  &lt;div class&#x3D;&quot;bg-white dark:bg-gray-800 shadow rounded-lg p-4 mb-6&quot;&gt;
+    &lt;div class&#x3D;&quot;grid grid-cols-1 md:grid-cols-4 gap-4&quot;&gt;
+      &lt;div&gt;
+        &lt;label for&#x3D;&quot;search&quot; class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1&quot;&gt;Buscar&lt;/label&gt;
+        &lt;input
+          type&#x3D;&quot;text&quot;
+          id&#x3D;&quot;search&quot;
+          [(ngModel)]&#x3D;&quot;searchTerm&quot;
+          (input)&#x3D;&quot;onSearchChange()&quot;
+          class&#x3D;&quot;w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white&quot;
+          placeholder&#x3D;&quot;Buscar por nombre o email&quot;&gt;
+      &lt;/div&gt;
+      &lt;div&gt;
+        &lt;label for&#x3D;&quot;role&quot; class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1&quot;&gt;Rol&lt;/label&gt;
+        &lt;select
+          id&#x3D;&quot;role&quot;
+          [(ngModel)]&#x3D;&quot;selectedRole&quot;
+          (change)&#x3D;&quot;onFilterChange()&quot;
+          class&#x3D;&quot;w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white&quot;&gt;
+          &lt;option value&#x3D;&quot;&quot;&gt;Todos los roles&lt;/option&gt;
+          &lt;option value&#x3D;&quot;1&quot;&gt;Estándar&lt;/option&gt;
+          &lt;option value&#x3D;&quot;2&quot;&gt;Avanzado&lt;/option&gt;
+          &lt;option value&#x3D;&quot;3&quot;&gt;Administrador&lt;/option&gt;
+        &lt;/select&gt;
+      &lt;/div&gt;
+      &lt;div&gt;
+        &lt;label for&#x3D;&quot;status&quot; class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1&quot;&gt;Estado&lt;/label&gt;
+        &lt;select
+          id&#x3D;&quot;status&quot;
+          [(ngModel)]&#x3D;&quot;selectedStatus&quot;
+          (change)&#x3D;&quot;onFilterChange()&quot;
+          class&#x3D;&quot;w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white&quot;&gt;
+          &lt;option value&#x3D;&quot;&quot;&gt;Todos los estados&lt;/option&gt;
+          &lt;option value&#x3D;&quot;active&quot;&gt;Activo&lt;/option&gt;
+          &lt;option value&#x3D;&quot;inactive&quot;&gt;Inactivo&lt;/option&gt;
+        &lt;/select&gt;
+      &lt;/div&gt;
+      &lt;div class&#x3D;&quot;flex items-end&quot;&gt;
+        &lt;button
+          (click)&#x3D;&quot;resetFilters()&quot;
+          class&#x3D;&quot;w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded&quot;&gt;
+          Limpiar filtros
+        &lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;!-- Lista de usuarios --&gt;
+  &lt;div class&#x3D;&quot;bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-md&quot;&gt;
+    &lt;ul class&#x3D;&quot;divide-y divide-gray-200 dark:divide-gray-700&quot;&gt;
+      @for (user of users; track user.id) {
+        &lt;li class&#x3D;&quot;hover:bg-gray-50 dark:hover:bg-gray-700&quot;&gt;
+        &lt;div class&#x3D;&quot;px-4 py-4 sm:px-6&quot;&gt;
+          &lt;div class&#x3D;&quot;flex items-center justify-between&quot;&gt;
+            &lt;div class&#x3D;&quot;flex items-center&quot;&gt;
+              &lt;div class&#x3D;&quot;flex-shrink-0 h-10 w-10 rounded-full bg-indigo-500 flex items-center justify-center text-white font-semibold&quot;&gt;
+                {{ user.firstName.charAt(0) }}{{ user.lastName.charAt(0) }}
+              &lt;/div&gt;
+              &lt;div class&#x3D;&quot;ml-4&quot;&gt;
+                &lt;p class&#x3D;&quot;text-sm font-medium text-indigo-600 dark:text-indigo-400 truncate&quot;&gt;
+                  {{ user.firstName }} {{ user.lastName }}
+                &lt;/p&gt;
+                &lt;p class&#x3D;&quot;text-sm text-gray-500 dark:text-gray-400 truncate&quot;&gt;
+                  {{ user.email }}
+                &lt;/p&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class&#x3D;&quot;flex items-center&quot;&gt;
+              &lt;div class&#x3D;&quot;flex flex-col items-end&quot;&gt;
+                &lt;p class&#x3D;&quot;text-sm text-gray-900 dark:text-white&quot;&gt;
+                  {{ getRoleName(user.roleId) }}
+                &lt;/p&gt;
+                &lt;app-user-status-toggle
+                  [user]&#x3D;&quot;user&quot;
+                  (statusChanged)&#x3D;&quot;onStatusChanged($event)&quot;&gt;
+                &lt;/app-user-status-toggle&gt;
+              &lt;/div&gt;
+              &lt;div class&#x3D;&quot;ml-4 flex space-x-2&quot;&gt;
+                &lt;button
+                  routerLink&#x3D;&quot;/user-management/edit/{{ user.id }}&quot;
+                  class&#x3D;&quot;inline-flex items-center px-3 py-1 border border-gray-300
+                    text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white
+                    hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600&quot;&gt;
+                  Editar
+                &lt;/button&gt;
+                &lt;button
+                  (click)&#x3D;&quot;deleteUser(user.id)&quot;
+                  class&#x3D;&quot;inline-flex items-center px-3 py-1 border border-transparent
+                    text-sm font-medium rounded-md shadow-sm text-white bg-red-600
+                    hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500&quot;&gt;
+                  Eliminar
+                &lt;/button&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      }
+    &lt;/ul&gt;
+
+    &lt;!-- Paginación --&gt;
+    &lt;div class&#x3D;&quot;bg-white dark:bg-gray-800 px-4 py-3 flex items-center justify-between border-t border-gray-200 dark:border-gray-700 sm:px-6&quot;&gt;
+      &lt;div class&#x3D;&quot;flex-1 flex justify-between sm:hidden&quot;&gt;
+        &lt;a href&#x3D;&quot;#&quot;
+           (click)&#x3D;&quot;changePage(currentPage - 1); $event.preventDefault()&quot;
+           [class.pointer-events-none]&#x3D;&quot;currentPage &#x3D;&#x3D;&#x3D; 1&quot;
+           class&#x3D;&quot;relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600&quot;
+           [class.opacity-50]&#x3D;&quot;currentPage &#x3D;&#x3D;&#x3D; 1&quot;&gt;
+          Anterior
+        &lt;/a&gt;
+        &lt;a href&#x3D;&quot;#&quot;
+           (click)&#x3D;&quot;changePage(currentPage + 1); $event.preventDefault()&quot;
+           [class.pointer-events-none]&#x3D;&quot;currentPage &#x3D;&#x3D;&#x3D; totalPages&quot;
+           class&#x3D;&quot;ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600&quot;
+           [class.opacity-50]&#x3D;&quot;currentPage &#x3D;&#x3D;&#x3D; totalPages&quot;&gt;
+          Siguiente
+        &lt;/a&gt;
+      &lt;/div&gt;
+      &lt;div class&#x3D;&quot;hidden sm:flex-1 sm:flex sm:items-center sm:justify-between&quot;&gt;
+        &lt;div&gt;
+          &lt;p class&#x3D;&quot;text-sm text-gray-700 dark:text-gray-300&quot;&gt;
+            Mostrando &lt;span class&#x3D;&quot;font-medium&quot;&gt;{{ (currentPage - 1) * itemsPerPage + 1 }}&lt;/span&gt; a
+            &lt;span class&#x3D;&quot;font-medium&quot;&gt;{{ getEndItemNumber() }}&lt;/span&gt; de
+            &lt;span class&#x3D;&quot;font-medium&quot;&gt;{{ totalItems }}&lt;/span&gt; resultados
+          &lt;/p&gt;
+        &lt;/div&gt;
+        &lt;div&gt;
+          &lt;nav class&#x3D;&quot;relative z-0 inline-flex rounded-md shadow-sm -space-x-px&quot; aria-label&#x3D;&quot;Pagination&quot;&gt;
+            &lt;a href&#x3D;&quot;#&quot;
+               (click)&#x3D;&quot;changePage(currentPage - 1); $event.preventDefault()&quot;
+               [class.pointer-events-none]&#x3D;&quot;currentPage &#x3D;&#x3D;&#x3D; 1&quot;
+               class&#x3D;&quot;relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600&quot;
+               [class.opacity-50]&#x3D;&quot;currentPage &#x3D;&#x3D;&#x3D; 1&quot;&gt;
+              &lt;span class&#x3D;&quot;sr-only&quot;&gt;Anterior&lt;/span&gt;
+              &lt;svg class&#x3D;&quot;h-5 w-5&quot; xmlns&#x3D;&quot;http://www.w3.org/2000/svg&quot; viewBox&#x3D;&quot;0 0 20 20&quot; fill&#x3D;&quot;currentColor&quot; aria-hidden&#x3D;&quot;true&quot;&gt;
+                &lt;path fill-rule&#x3D;&quot;evenodd&quot; d&#x3D;&quot;M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z&quot; clip-rule&#x3D;&quot;evenodd&quot; /&gt;
+              &lt;/svg&gt;
+            &lt;/a&gt;
+
+            @for (page of getPages(); track page) {
+              &lt;a href&#x3D;&quot;#&quot;
+                 (click)&#x3D;&quot;changePage(page); $event.preventDefault()&quot;
+                 [class.z-10]&#x3D;&quot;page &#x3D;&#x3D;&#x3D; currentPage&quot;
+                 [class.bg-indigo-50]&#x3D;&quot;page &#x3D;&#x3D;&#x3D; currentPage&quot;
+                 [class.text-indigo-600]&#x3D;&quot;page &#x3D;&#x3D;&#x3D; currentPage&quot;
+                 [class.dark:bg-gray-600]&#x3D;&quot;page &#x3D;&#x3D;&#x3D; currentPage&quot;
+                 [class.dark:text-white]&#x3D;&quot;page &#x3D;&#x3D;&#x3D; currentPage&quot;
+                 [class.bg-white]&#x3D;&quot;page !&#x3D;&#x3D; currentPage&quot;
+                 [class.text-gray-700]&#x3D;&quot;page !&#x3D;&#x3D; currentPage&quot;
+                 [class.dark:bg-gray-700]&#x3D;&quot;page !&#x3D;&#x3D; currentPage&quot;
+                 [class.dark:text-white]&#x3D;&quot;page !&#x3D;&#x3D; currentPage&quot;
+                 class&#x3D;&quot;relative inline-flex items-center px-4 py-2 border text-sm font-medium&quot;&gt;
+                 {{ page }}
+              &lt;/a&gt;
+            }
+
+            &lt;a href&#x3D;&quot;#&quot;
+               (click)&#x3D;&quot;changePage(currentPage + 1); $event.preventDefault()&quot;
+               [class.pointer-events-none]&#x3D;&quot;currentPage &#x3D;&#x3D;&#x3D; totalPages&quot;
+               class&#x3D;&quot;relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600&quot;
+               [class.opacity-50]&#x3D;&quot;currentPage &#x3D;&#x3D;&#x3D; totalPages&quot;&gt;
+              &lt;span class&#x3D;&quot;sr-only&quot;&gt;Siguiente&lt;/span&gt;
+              &lt;svg class&#x3D;&quot;h-5 w-5&quot; xmlns&#x3D;&quot;http://www.w3.org/2000/svg&quot; viewBox&#x3D;&quot;0 0 20 20&quot; fill&#x3D;&quot;currentColor&quot; aria-hidden&#x3D;&quot;true&quot;&gt;
+                &lt;path fill-rule&#x3D;&quot;evenodd&quot; d&#x3D;&quot;M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z&quot; clip-rule&#x3D;&quot;evenodd&quot; /&gt;
+              &lt;/svg&gt;
+            &lt;/a&gt;
+          &lt;/nav&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+</code></pre></td>
+            </tr>
+
+
+
+
+
+
+
+
+
+        </tbody>
+    </table>
+</section>
+
+    <section data-compodoc="block-index">
+    <h3 id="index">Index</h3>
+    <table class="table table-sm table-bordered index-table">
+        <tbody>
+                <tr>
+                    <td class="col-md-4">
+                        <h6><b>Properties</b></h6>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <ul class="index-list">
+                            <li>
+                                <a href="#currentPage" >currentPage</a>
+                            </li>
+                            <li>
+                                <a href="#itemsPerPage" >itemsPerPage</a>
+                            </li>
+                            <li>
+                                <a href="#searchTerm" >searchTerm</a>
+                            </li>
+                            <li>
+                                <a href="#selectedRole" >selectedRole</a>
+                            </li>
+                            <li>
+                                <a href="#selectedStatus" >selectedStatus</a>
+                            </li>
+                            <li>
+                                <a href="#totalItems" >totalItems</a>
+                            </li>
+                            <li>
+                                <a href="#totalPages" >totalPages</a>
+                            </li>
+                            <li>
+                                <a href="#users" >users</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="col-md-4">
+                        <h6><b>Methods</b></h6>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <ul class="index-list">
+                            <li>
+                                <a href="#changePage" >changePage</a>
+                            </li>
+                            <li>
+                                <a href="#deleteUser" >deleteUser</a>
+                            </li>
+                            <li>
+                                <a href="#getEndItemNumber" >getEndItemNumber</a>
+                            </li>
+                            <li>
+                                <a href="#getPages" >getPages</a>
+                            </li>
+                            <li>
+                                <a href="#getRoleName" >getRoleName</a>
+                            </li>
+                            <li>
+                                <a href="#loadUsers" >loadUsers</a>
+                            </li>
+                            <li>
+                                <a href="#ngOnInit" >ngOnInit</a>
+                            </li>
+                            <li>
+                                <a href="#onFilterChange" >onFilterChange</a>
+                            </li>
+                            <li>
+                                <a href="#onSearchChange" >onSearchChange</a>
+                            </li>
+                            <li>
+                                <a href="#onStatusChanged" >onStatusChanged</a>
+                            </li>
+                            <li>
+                                <a href="#resetFilters" >resetFilters</a>
+                            </li>
+                            <li>
+                                <a href="#toggleUserStatus" >toggleUserStatus</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+
+
+
+
+
+        </tbody>
+    </table>
+</section>
+
+    <section data-compodoc="block-constructor">
+    <h3 id="constructor">Constructor</h3>
+        <table class="table table-sm table-bordered">
+            <tbody>
+                <tr>
+                    <td class="col-md-4">
+<code>constructor(http: HttpClient, userDeleteService: <a href="../injectables/UserDeleteService.html" target="_self">UserDeleteService</a>)</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="231" class="link-to-prism">apps/myfrontend/src/pages/user-management/user-list.component.ts:231</a></div>
+                            </td>
+                        </tr>
+
+                <tr>
+                    <td class="col-md-4">
+                            <div>
+                                    <b>Parameters :</b>
+                                    <table class="params">
+                                        <thead>
+                                            <tr>
+                                                <td>Name</td>
+                                                    <td>Type</td>
+                                                <td>Optional</td>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                                <tr>
+                                                        <td>http</td>
+                                                  
+                                                        <td>
+                                                                    <code>HttpClient</code>
+                                                        </td>
+                                                  
+                                                    <td>
+                                                            No
+                                                    </td>
+                                                    
+                                                </tr>
+                                                <tr>
+                                                        <td>userDeleteService</td>
+                                                  
+                                                        <td>
+                                                                        <code><a href="../injectables/UserDeleteService.html" target="_self" >UserDeleteService</a></code>
+                                                        </td>
+                                                  
+                                                    <td>
+                                                            No
+                                                    </td>
+                                                    
+                                                </tr>
+                                        </tbody>
+                                    </table>
+                            </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+</section>
+
+
+
+
+
+    <section data-compodoc="block-methods">
+    
+    <h3 id="methods">
+        Methods
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="changePage"></a>
+                    <span class="name">
+                        <span ><b>changePage</b></span>
+                        <a href="#changePage"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>changePage(page: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="291"
+                                    class="link-to-prism">apps/myfrontend/src/pages/user-management/user-list.component.ts:291</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>page</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="deleteUser"></a>
+                    <span class="name">
+                        <span ><b>deleteUser</b></span>
+                        <a href="#deleteUser"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>deleteUser(userId: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="345"
+                                    class="link-to-prism">apps/myfrontend/src/pages/user-management/user-list.component.ts:345</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>userId</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="getEndItemNumber"></a>
+                    <span class="name">
+                        <span ><b>getEndItemNumber</b></span>
+                        <a href="#getEndItemNumber"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>getEndItemNumber()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="333"
+                                    class="link-to-prism">apps/myfrontend/src/pages/user-management/user-list.component.ts:333</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="getPages"></a>
+                    <span class="name">
+                        <span ><b>getPages</b></span>
+                        <a href="#getPages"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>getPages()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="298"
+                                    class="link-to-prism">apps/myfrontend/src/pages/user-management/user-list.component.ts:298</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>    <code>number[]</code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="getRoleName"></a>
+                    <span class="name">
+                        <span ><b>getRoleName</b></span>
+                        <a href="#getRoleName"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>getRoleName(roleId: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank">number</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="324"
+                                    class="link-to-prism">apps/myfrontend/src/pages/user-management/user-list.component.ts:324</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>roleId</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="loadUsers"></a>
+                    <span class="name">
+                        <span ><b>loadUsers</b></span>
+                        <a href="#loadUsers"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>loadUsers()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="242"
+                                    class="link-to-prism">apps/myfrontend/src/pages/user-management/user-list.component.ts:242</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="ngOnInit"></a>
+                    <span class="name">
+                        <span ><b>ngOnInit</b></span>
+                        <a href="#ngOnInit"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>ngOnInit()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="238"
+                                    class="link-to-prism">apps/myfrontend/src/pages/user-management/user-list.component.ts:238</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="onFilterChange"></a>
+                    <span class="name">
+                        <span ><b>onFilterChange</b></span>
+                        <a href="#onFilterChange"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>onFilterChange()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="278"
+                                    class="link-to-prism">apps/myfrontend/src/pages/user-management/user-list.component.ts:278</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="onSearchChange"></a>
+                    <span class="name">
+                        <span ><b>onSearchChange</b></span>
+                        <a href="#onSearchChange"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>onSearchChange()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="273"
+                                    class="link-to-prism">apps/myfrontend/src/pages/user-management/user-list.component.ts:273</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="onStatusChanged"></a>
+                    <span class="name">
+                        <span ><b>onStatusChanged</b></span>
+                        <a href="#onStatusChanged"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>onStatusChanged(updatedUser: <a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank">any</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="337"
+                                    class="link-to-prism">apps/myfrontend/src/pages/user-management/user-list.component.ts:337</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>updatedUser</td>
+                                            <td>
+                                                            <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >any</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="resetFilters"></a>
+                    <span class="name">
+                        <span ><b>resetFilters</b></span>
+                        <a href="#resetFilters"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>resetFilters()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="283"
+                                    class="link-to-prism">apps/myfrontend/src/pages/user-management/user-list.component.ts:283</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="toggleUserStatus"></a>
+                    <span class="name">
+                        <span ><b>toggleUserStatus</b></span>
+                        <a href="#toggleUserStatus"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>toggleUserStatus(user: <a href="../interfaces/User.html" target="_self">User</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="310"
+                                    class="link-to-prism">apps/myfrontend/src/pages/user-management/user-list.component.ts:310</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>user</td>
+                                            <td>
+                                                            <code><a href="../interfaces/User.html" target="_self" >User</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+    <section data-compodoc="block-properties">
+    
+    <h3 id="inputs">
+        Properties
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="currentPage"></a>
+                    <span class="name">
+                        <span ><b>currentPage</b></span>
+                        <a href="#currentPage"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>1</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="228" class="link-to-prism">apps/myfrontend/src/pages/user-management/user-list.component.ts:228</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="itemsPerPage"></a>
+                    <span class="name">
+                        <span ><b>itemsPerPage</b></span>
+                        <a href="#itemsPerPage"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>10</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="229" class="link-to-prism">apps/myfrontend/src/pages/user-management/user-list.component.ts:229</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="searchTerm"></a>
+                    <span class="name">
+                        <span ><b>searchTerm</b></span>
+                        <a href="#searchTerm"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>&#x27;&#x27;</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="225" class="link-to-prism">apps/myfrontend/src/pages/user-management/user-list.component.ts:225</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="selectedRole"></a>
+                    <span class="name">
+                        <span ><b>selectedRole</b></span>
+                        <a href="#selectedRole"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>&#x27;&#x27;</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="226" class="link-to-prism">apps/myfrontend/src/pages/user-management/user-list.component.ts:226</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="selectedStatus"></a>
+                    <span class="name">
+                        <span ><b>selectedStatus</b></span>
+                        <a href="#selectedStatus"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>&#x27;&#x27;</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="227" class="link-to-prism">apps/myfrontend/src/pages/user-management/user-list.component.ts:227</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="totalItems"></a>
+                    <span class="name">
+                        <span ><b>totalItems</b></span>
+                        <a href="#totalItems"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>0</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="230" class="link-to-prism">apps/myfrontend/src/pages/user-management/user-list.component.ts:230</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="totalPages"></a>
+                    <span class="name">
+                        <span ><b>totalPages</b></span>
+                        <a href="#totalPages"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>0</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="231" class="link-to-prism">apps/myfrontend/src/pages/user-management/user-list.component.ts:231</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="users"></a>
+                    <span class="name">
+                        <span ><b>users</b></span>
+                        <a href="#users"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>User[]</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>[]</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="224" class="link-to-prism">apps/myfrontend/src/pages/user-management/user-list.component.ts:224</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+</section>
+
+</div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import { Component, OnInit } from &#x27;@angular/core&#x27;;
+import { CommonModule } from &#x27;@angular/common&#x27;;
+import { RouterModule } from &#x27;@angular/router&#x27;;
+import { FormsModule } from &#x27;@angular/forms&#x27;;
+import { HttpClient } from &#x27;@angular/common/http&#x27;;
+import { UserStatusToggleComponent } from &#x27;../../components/user-status-toggle/user-status-toggle.component&#x27;;
+import { UserDeleteService } from &#x27;../../services/user-delete.service&#x27;;
+
+export interface User {
+  id: number;
+  email: string;
+  firstName: string;
+  lastName: string;
+  roleId: number;
+  isActive: boolean;
+  themePreference: string;
+  createdAt: string;
+  lastLogin?: string;
+}
+
+export interface UserApiResponse {
+  data: User[];
+  meta: {
+    total: number;
+    totalPages: number;
+    currentPage: number;
+    perPage: number;
+  };
+}
+
+@Component({
+  selector: &#x27;app-user-list&#x27;,
+  standalone: true,
+  imports: [CommonModule, RouterModule, FormsModule, UserStatusToggleComponent],
+  template: &#x60;
+    &lt;div class&#x3D;&quot;max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8&quot;&gt;
+      &lt;div class&#x3D;&quot;flex justify-between items-center mb-6&quot;&gt;
+        &lt;h1 class&#x3D;&quot;text-2xl font-bold text-gray-900 dark:text-white&quot;&gt;Gestión de Usuarios&lt;/h1&gt;
+        &lt;button
+          routerLink&#x3D;&quot;/user-management/create&quot;
+          class&#x3D;&quot;bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded inline-flex items-center&quot;&gt;
+          &lt;svg class&#x3D;&quot;w-4 h-4 mr-2&quot; fill&#x3D;&quot;none&quot; stroke&#x3D;&quot;currentColor&quot; viewBox&#x3D;&quot;0 0 24 24&quot; xmlns&#x3D;&quot;http://www.w3.org/2000/svg&quot;&gt;
+            &lt;path stroke-linecap&#x3D;&quot;round&quot; stroke-linejoin&#x3D;&quot;round&quot; stroke-width&#x3D;&quot;2&quot; d&#x3D;&quot;M12 6v6m0 0v6m0-6h6m-6 0H6&quot;&gt;&lt;/path&gt;
+          &lt;/svg&gt;
+          Nuevo Usuario
+        &lt;/button&gt;
+      &lt;/div&gt;
+
+      &lt;!-- Filtros y búsqueda --&gt;
+      &lt;div class&#x3D;&quot;bg-white dark:bg-gray-800 shadow rounded-lg p-4 mb-6&quot;&gt;
+        &lt;div class&#x3D;&quot;grid grid-cols-1 md:grid-cols-4 gap-4&quot;&gt;
+          &lt;div&gt;
+            &lt;label for&#x3D;&quot;search&quot; class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1&quot;&gt;Buscar&lt;/label&gt;
+            &lt;input
+              type&#x3D;&quot;text&quot;
+              id&#x3D;&quot;search&quot;
+              [(ngModel)]&#x3D;&quot;searchTerm&quot;
+              (input)&#x3D;&quot;onSearchChange()&quot;
+              class&#x3D;&quot;w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white&quot;
+              placeholder&#x3D;&quot;Buscar por nombre o email&quot;&gt;
+          &lt;/div&gt;
+          &lt;div&gt;
+            &lt;label for&#x3D;&quot;role&quot; class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1&quot;&gt;Rol&lt;/label&gt;
+            &lt;select
+              id&#x3D;&quot;role&quot;
+              [(ngModel)]&#x3D;&quot;selectedRole&quot;
+              (change)&#x3D;&quot;onFilterChange()&quot;
+              class&#x3D;&quot;w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white&quot;&gt;
+              &lt;option value&#x3D;&quot;&quot;&gt;Todos los roles&lt;/option&gt;
+              &lt;option value&#x3D;&quot;1&quot;&gt;Estándar&lt;/option&gt;
+              &lt;option value&#x3D;&quot;2&quot;&gt;Avanzado&lt;/option&gt;
+              &lt;option value&#x3D;&quot;3&quot;&gt;Administrador&lt;/option&gt;
+            &lt;/select&gt;
+          &lt;/div&gt;
+          &lt;div&gt;
+            &lt;label for&#x3D;&quot;status&quot; class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1&quot;&gt;Estado&lt;/label&gt;
+            &lt;select
+              id&#x3D;&quot;status&quot;
+              [(ngModel)]&#x3D;&quot;selectedStatus&quot;
+              (change)&#x3D;&quot;onFilterChange()&quot;
+              class&#x3D;&quot;w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white&quot;&gt;
+              &lt;option value&#x3D;&quot;&quot;&gt;Todos los estados&lt;/option&gt;
+              &lt;option value&#x3D;&quot;active&quot;&gt;Activo&lt;/option&gt;
+              &lt;option value&#x3D;&quot;inactive&quot;&gt;Inactivo&lt;/option&gt;
+            &lt;/select&gt;
+          &lt;/div&gt;
+          &lt;div class&#x3D;&quot;flex items-end&quot;&gt;
+            &lt;button
+              (click)&#x3D;&quot;resetFilters()&quot;
+              class&#x3D;&quot;w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded&quot;&gt;
+              Limpiar filtros
+            &lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;!-- Lista de usuarios --&gt;
+      &lt;div class&#x3D;&quot;bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-md&quot;&gt;
+        &lt;ul class&#x3D;&quot;divide-y divide-gray-200 dark:divide-gray-700&quot;&gt;
+          @for (user of users; track user.id) {
+            &lt;li class&#x3D;&quot;hover:bg-gray-50 dark:hover:bg-gray-700&quot;&gt;
+            &lt;div class&#x3D;&quot;px-4 py-4 sm:px-6&quot;&gt;
+              &lt;div class&#x3D;&quot;flex items-center justify-between&quot;&gt;
+                &lt;div class&#x3D;&quot;flex items-center&quot;&gt;
+                  &lt;div class&#x3D;&quot;flex-shrink-0 h-10 w-10 rounded-full bg-indigo-500 flex items-center justify-center text-white font-semibold&quot;&gt;
+                    {{ user.firstName.charAt(0) }}{{ user.lastName.charAt(0) }}
+                  &lt;/div&gt;
+                  &lt;div class&#x3D;&quot;ml-4&quot;&gt;
+                    &lt;p class&#x3D;&quot;text-sm font-medium text-indigo-600 dark:text-indigo-400 truncate&quot;&gt;
+                      {{ user.firstName }} {{ user.lastName }}
+                    &lt;/p&gt;
+                    &lt;p class&#x3D;&quot;text-sm text-gray-500 dark:text-gray-400 truncate&quot;&gt;
+                      {{ user.email }}
+                    &lt;/p&gt;
+                  &lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div class&#x3D;&quot;flex items-center&quot;&gt;
+                  &lt;div class&#x3D;&quot;flex flex-col items-end&quot;&gt;
+                    &lt;p class&#x3D;&quot;text-sm text-gray-900 dark:text-white&quot;&gt;
+                      {{ getRoleName(user.roleId) }}
+                    &lt;/p&gt;
+                    &lt;app-user-status-toggle
+                      [user]&#x3D;&quot;user&quot;
+                      (statusChanged)&#x3D;&quot;onStatusChanged($event)&quot;&gt;
+                    &lt;/app-user-status-toggle&gt;
+                  &lt;/div&gt;
+                  &lt;div class&#x3D;&quot;ml-4 flex space-x-2&quot;&gt;
+                    &lt;button
+                      routerLink&#x3D;&quot;/user-management/edit/{{ user.id }}&quot;
+                      class&#x3D;&quot;inline-flex items-center px-3 py-1 border border-gray-300
+                        text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white
+                        hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600&quot;&gt;
+                      Editar
+                    &lt;/button&gt;
+                    &lt;button
+                      (click)&#x3D;&quot;deleteUser(user.id)&quot;
+                      class&#x3D;&quot;inline-flex items-center px-3 py-1 border border-transparent
+                        text-sm font-medium rounded-md shadow-sm text-white bg-red-600
+                        hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500&quot;&gt;
+                      Eliminar
+                    &lt;/button&gt;
+                  &lt;/div&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          }
+        &lt;/ul&gt;
+
+        &lt;!-- Paginación --&gt;
+        &lt;div class&#x3D;&quot;bg-white dark:bg-gray-800 px-4 py-3 flex items-center justify-between border-t border-gray-200 dark:border-gray-700 sm:px-6&quot;&gt;
+          &lt;div class&#x3D;&quot;flex-1 flex justify-between sm:hidden&quot;&gt;
+            &lt;a href&#x3D;&quot;#&quot;
+               (click)&#x3D;&quot;changePage(currentPage - 1); $event.preventDefault()&quot;
+               [class.pointer-events-none]&#x3D;&quot;currentPage &#x3D;&#x3D;&#x3D; 1&quot;
+               class&#x3D;&quot;relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600&quot;
+               [class.opacity-50]&#x3D;&quot;currentPage &#x3D;&#x3D;&#x3D; 1&quot;&gt;
+              Anterior
+            &lt;/a&gt;
+            &lt;a href&#x3D;&quot;#&quot;
+               (click)&#x3D;&quot;changePage(currentPage + 1); $event.preventDefault()&quot;
+               [class.pointer-events-none]&#x3D;&quot;currentPage &#x3D;&#x3D;&#x3D; totalPages&quot;
+               class&#x3D;&quot;ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600&quot;
+               [class.opacity-50]&#x3D;&quot;currentPage &#x3D;&#x3D;&#x3D; totalPages&quot;&gt;
+              Siguiente
+            &lt;/a&gt;
+          &lt;/div&gt;
+          &lt;div class&#x3D;&quot;hidden sm:flex-1 sm:flex sm:items-center sm:justify-between&quot;&gt;
+            &lt;div&gt;
+              &lt;p class&#x3D;&quot;text-sm text-gray-700 dark:text-gray-300&quot;&gt;
+                Mostrando &lt;span class&#x3D;&quot;font-medium&quot;&gt;{{ (currentPage - 1) * itemsPerPage + 1 }}&lt;/span&gt; a
+                &lt;span class&#x3D;&quot;font-medium&quot;&gt;{{ getEndItemNumber() }}&lt;/span&gt; de
+                &lt;span class&#x3D;&quot;font-medium&quot;&gt;{{ totalItems }}&lt;/span&gt; resultados
+              &lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div&gt;
+              &lt;nav class&#x3D;&quot;relative z-0 inline-flex rounded-md shadow-sm -space-x-px&quot; aria-label&#x3D;&quot;Pagination&quot;&gt;
+                &lt;a href&#x3D;&quot;#&quot;
+                   (click)&#x3D;&quot;changePage(currentPage - 1); $event.preventDefault()&quot;
+                   [class.pointer-events-none]&#x3D;&quot;currentPage &#x3D;&#x3D;&#x3D; 1&quot;
+                   class&#x3D;&quot;relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600&quot;
+                   [class.opacity-50]&#x3D;&quot;currentPage &#x3D;&#x3D;&#x3D; 1&quot;&gt;
+                  &lt;span class&#x3D;&quot;sr-only&quot;&gt;Anterior&lt;/span&gt;
+                  &lt;svg class&#x3D;&quot;h-5 w-5&quot; xmlns&#x3D;&quot;http://www.w3.org/2000/svg&quot; viewBox&#x3D;&quot;0 0 20 20&quot; fill&#x3D;&quot;currentColor&quot; aria-hidden&#x3D;&quot;true&quot;&gt;
+                    &lt;path fill-rule&#x3D;&quot;evenodd&quot; d&#x3D;&quot;M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z&quot; clip-rule&#x3D;&quot;evenodd&quot; /&gt;
+                  &lt;/svg&gt;
+                &lt;/a&gt;
+
+                @for (page of getPages(); track page) {
+                  &lt;a href&#x3D;&quot;#&quot;
+                     (click)&#x3D;&quot;changePage(page); $event.preventDefault()&quot;
+                     [class.z-10]&#x3D;&quot;page &#x3D;&#x3D;&#x3D; currentPage&quot;
+                     [class.bg-indigo-50]&#x3D;&quot;page &#x3D;&#x3D;&#x3D; currentPage&quot;
+                     [class.text-indigo-600]&#x3D;&quot;page &#x3D;&#x3D;&#x3D; currentPage&quot;
+                     [class.dark:bg-gray-600]&#x3D;&quot;page &#x3D;&#x3D;&#x3D; currentPage&quot;
+                     [class.dark:text-white]&#x3D;&quot;page &#x3D;&#x3D;&#x3D; currentPage&quot;
+                     [class.bg-white]&#x3D;&quot;page !&#x3D;&#x3D; currentPage&quot;
+                     [class.text-gray-700]&#x3D;&quot;page !&#x3D;&#x3D; currentPage&quot;
+                     [class.dark:bg-gray-700]&#x3D;&quot;page !&#x3D;&#x3D; currentPage&quot;
+                     [class.dark:text-white]&#x3D;&quot;page !&#x3D;&#x3D; currentPage&quot;
+                     class&#x3D;&quot;relative inline-flex items-center px-4 py-2 border text-sm font-medium&quot;&gt;
+                     {{ page }}
+                  &lt;/a&gt;
+                }
+
+                &lt;a href&#x3D;&quot;#&quot;
+                   (click)&#x3D;&quot;changePage(currentPage + 1); $event.preventDefault()&quot;
+                   [class.pointer-events-none]&#x3D;&quot;currentPage &#x3D;&#x3D;&#x3D; totalPages&quot;
+                   class&#x3D;&quot;relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600&quot;
+                   [class.opacity-50]&#x3D;&quot;currentPage &#x3D;&#x3D;&#x3D; totalPages&quot;&gt;
+                  &lt;span class&#x3D;&quot;sr-only&quot;&gt;Siguiente&lt;/span&gt;
+                  &lt;svg class&#x3D;&quot;h-5 w-5&quot; xmlns&#x3D;&quot;http://www.w3.org/2000/svg&quot; viewBox&#x3D;&quot;0 0 20 20&quot; fill&#x3D;&quot;currentColor&quot; aria-hidden&#x3D;&quot;true&quot;&gt;
+                    &lt;path fill-rule&#x3D;&quot;evenodd&quot; d&#x3D;&quot;M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z&quot; clip-rule&#x3D;&quot;evenodd&quot; /&gt;
+                  &lt;/svg&gt;
+                &lt;/a&gt;
+              &lt;/nav&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &#x60;
+})
+export class UserListComponent implements OnInit {
+  users: User[] &#x3D; [];
+  searchTerm &#x3D; &#x27;&#x27;;
+  selectedRole &#x3D; &#x27;&#x27;;
+  selectedStatus &#x3D; &#x27;&#x27;;
+  currentPage &#x3D; 1;
+  itemsPerPage &#x3D; 10;
+  totalItems &#x3D; 0;
+  totalPages &#x3D; 0;
+
+  constructor(
+    private http: HttpClient,
+    private userDeleteService: UserDeleteService
+  ) {}
+
+  ngOnInit(): void {
+    this.loadUsers();
+  }
+
+  loadUsers(): void {
+    const params &#x3D; new URLSearchParams();
+    params.append(&#x27;page&#x27;, this.currentPage.toString());
+    params.append(&#x27;limit&#x27;, this.itemsPerPage.toString());
+
+    if (this.searchTerm) {
+      params.append(&#x27;search&#x27;, this.searchTerm);
+    }
+
+    if (this.selectedRole) {
+      params.append(&#x27;roleId&#x27;, this.selectedRole);
+    }
+
+    if (this.selectedStatus) {
+      params.append(&#x27;isActive&#x27;, this.selectedStatus &#x3D;&#x3D;&#x3D; &#x27;active&#x27; ? &#x27;true&#x27; : &#x27;false&#x27;);
+    }
+
+    this.http.get&lt;UserApiResponse&gt;(&#x60;/api/users?${params.toString()}&#x60;)
+      .subscribe({
+        next: (response) &#x3D;&gt; {
+          this.users &#x3D; response.data;
+          this.totalItems &#x3D; response.meta.total;
+          this.totalPages &#x3D; response.meta.totalPages;
+        },
+        error: (error) &#x3D;&gt; {
+          console.error(&#x27;Error al cargar usuarios:&#x27;, error);
+          // Manejar el error adecuadamente
+        }
+      });
+  }
+
+  onSearchChange(): void {
+    this.currentPage &#x3D; 1; // Resetear a la primera página al buscar
+    this.loadUsers();
+  }
+
+  onFilterChange(): void {
+    this.currentPage &#x3D; 1; // Resetear a la primera página al filtrar
+    this.loadUsers();
+  }
+
+  resetFilters(): void {
+    this.searchTerm &#x3D; &#x27;&#x27;;
+    this.selectedRole &#x3D; &#x27;&#x27;;
+    this.selectedStatus &#x3D; &#x27;&#x27;;
+    this.currentPage &#x3D; 1;
+    this.loadUsers();
+  }
+
+  changePage(page: number): void {
+    if (page &gt;&#x3D; 1 &amp;&amp; page &lt;&#x3D; this.totalPages) {
+      this.currentPage &#x3D; page;
+      this.loadUsers();
+    }
+  }
+
+  getPages(): number[] {
+    const pages &#x3D; [];
+    const startPage &#x3D; Math.max(1, this.currentPage - 2);
+    const endPage &#x3D; Math.min(this.totalPages, this.currentPage + 2);
+
+    for (let i &#x3D; startPage; i &lt;&#x3D; endPage; i++) {
+      pages.push(i);
+    }
+
+    return pages;
+  }
+
+  toggleUserStatus(user: User): void {
+    this.http.put(&#x60;/api/users/${user.id}/${user.isActive ? &#x27;deactivate&#x27; : &#x27;activate&#x27;}&#x60;, {})
+      .subscribe({
+        next: () &#x3D;&gt; {
+          user.isActive &#x3D; !user.isActive;
+          // Mensaje de éxito opcional para el usuario
+        },
+        error: (error) &#x3D;&gt; {
+          console.error(&#x27;Error al cambiar estado del usuario:&#x27;, error);
+          // Manejar el error adecuadamente
+        }
+      });
+  }
+
+  getRoleName(roleId: number): string {
+    switch(roleId) {
+      case 1: return &#x27;Estándar&#x27;;
+      case 2: return &#x27;Avanzado&#x27;;
+      case 3: return &#x27;Administrador&#x27;;
+      default: return &#x27;Desconocido&#x27;;
+    }
+  }
+
+  getEndItemNumber(): number {
+    return Math.min(this.currentPage * this.itemsPerPage, this.totalItems);
+  }
+
+  onStatusChanged(updatedUser: any): void {
+    // Actualizar el usuario en la lista con los nuevos datos
+    const index &#x3D; this.users.findIndex(u &#x3D;&gt; u.id &#x3D;&#x3D;&#x3D; updatedUser.id);
+    if (index !&#x3D;&#x3D; -1) {
+      this.users[index] &#x3D; updatedUser;
+    }
+  }
+
+  deleteUser(userId: number): void {
+    if (confirm(&#x27;¿Estás seguro de que deseas eliminar este usuario? Esta acción no se puede deshacer.&#x27;)) {
+      this.userDeleteService.deleteUser(userId.toString()).subscribe({
+        next: () &#x3D;&gt; {
+          // Eliminar el usuario de la lista local
+          this.users &#x3D; this.users.filter(u &#x3D;&gt; u.id !&#x3D;&#x3D; userId);
+          this.totalItems--;
+          // Recargar la lista si es necesario
+          if (this.users.length &#x3D;&#x3D;&#x3D; 0 &amp;&amp; this.currentPage &gt; 1) {
+            this.currentPage--;
+            this.loadUsers();
+          } else {
+            // Actualizar la paginación si se eliminó un usuario
+            this.totalPages &#x3D; Math.ceil(this.totalItems / this.itemsPerPage);
+          }
+        },
+        error: (error) &#x3D;&gt; {
+          console.error(&#x27;Error al eliminar usuario:&#x27;, error);
+          alert(&#x27;Ocurrió un error al intentar eliminar el usuario. Por favor, inténtalo de nuevo.&#x27;);
+        }
+      });
+    }
+  }
+}</code></pre>
+    </div>
+
+
+
+    <div class="tab-pane fade " id="tree">
+        <div id="tree-container"></div>
+        <div class="tree-legend">
+            <div class="title">
+                <b>Legend</b>
+            </div>
+            <div>
+                <div class="color htmlelement"></div><span>Html element</span>
+            </div>
+            <div>
+                <div class="color component"></div><span>Component</span>
+            </div>
+            <div>
+                <div class="color directive"></div><span>Html element with directive</span>
+            </div>
+        </div>
+    </div>
+
+    
+</div>
+
+<script src="../js/libs/vis-network.min.js"></script>
+<script src="../js/libs/htmlparser.js"></script>
+<script src="../js/libs/deep-iterator.js"></script>
+<script>
+        var COMPONENT_TEMPLATE = '<div><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">  <div class="flex justify-between items-center mb-6">    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Gestión de Usuarios</h1>    <button      routerLink="/user-management/create"      class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded inline-flex items-center">      <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>      </svg>      Nuevo Usuario    </button>  </div>  <!-- Filtros y búsqueda -->  <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-4 mb-6">    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">      <div>        <label for="search" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Buscar</label>        <input          type="text"          id="search"          [(ngModel)]="searchTerm"          (input)="onSearchChange()"          class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"          placeholder="Buscar por nombre o email">      </div>      <div>        <label for="role" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Rol</label>        <select          id="role"          [(ngModel)]="selectedRole"          (change)="onFilterChange()"          class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">          <option value="">Todos los roles</option>          <option value="1">Estándar</option>          <option value="2">Avanzado</option>          <option value="3">Administrador</option>        </select>      </div>      <div>        <label for="status" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Estado</label>        <select          id="status"          [(ngModel)]="selectedStatus"          (change)="onFilterChange()"          class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">          <option value="">Todos los estados</option>          <option value="active">Activo</option>          <option value="inactive">Inactivo</option>        </select>      </div>      <div class="flex items-end">        <button          (click)="resetFilters()"          class="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded">          Limpiar filtros        </button>      </div>    </div>  </div>  <!-- Lista de usuarios -->  <div class="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-md">    <ul class="divide-y divide-gray-200 dark:divide-gray-700">      @for (user of users; track user.id) {        <li class="hover:bg-gray-50 dark:hover:bg-gray-700">        <div class="px-4 py-4 sm:px-6">          <div class="flex items-center justify-between">            <div class="flex items-center">              <div class="flex-shrink-0 h-10 w-10 rounded-full bg-indigo-500 flex items-center justify-center text-white font-semibold">                {{ user.firstName.charAt(0) }}{{ user.lastName.charAt(0) }}              </div>              <div class="ml-4">                <p class="text-sm font-medium text-indigo-600 dark:text-indigo-400 truncate">                  {{ user.firstName }} {{ user.lastName }}                </p>                <p class="text-sm text-gray-500 dark:text-gray-400 truncate">                  {{ user.email }}                </p>              </div>            </div>            <div class="flex items-center">              <div class="flex flex-col items-end">                <p class="text-sm text-gray-900 dark:text-white">                  {{ getRoleName(user.roleId) }}                </p>                <app-user-status-toggle                  [user]="user"                  (statusChanged)="onStatusChanged($event)">                </app-user-status-toggle>              </div>              <div class="ml-4 flex space-x-2">                <button                  routerLink="/user-management/edit/{{ user.id }}"                  class="inline-flex items-center px-3 py-1 border border-gray-300                    text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white                    hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600">                  Editar                </button>                <button                  (click)="deleteUser(user.id)"                  class="inline-flex items-center px-3 py-1 border border-transparent                    text-sm font-medium rounded-md shadow-sm text-white bg-red-600                    hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">                  Eliminar                </button>              </div>            </div>          </div>        </div>      }    </ul>    <!-- Paginación -->    <div class="bg-white dark:bg-gray-800 px-4 py-3 flex items-center justify-between border-t border-gray-200 dark:border-gray-700 sm:px-6">      <div class="flex-1 flex justify-between sm:hidden">        <a href="#"           (click)="changePage(currentPage - 1); $event.preventDefault()"           [class.pointer-events-none]="currentPage === 1"           class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600"           [class.opacity-50]="currentPage === 1">          Anterior        </a>        <a href="#"           (click)="changePage(currentPage + 1); $event.preventDefault()"           [class.pointer-events-none]="currentPage === totalPages"           class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600"           [class.opacity-50]="currentPage === totalPages">          Siguiente        </a>      </div>      <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">        <div>          <p class="text-sm text-gray-700 dark:text-gray-300">            Mostrando <span class="font-medium">{{ (currentPage - 1) * itemsPerPage + 1 }}</span> a            <span class="font-medium">{{ getEndItemNumber() }}</span> de            <span class="font-medium">{{ totalItems }}</span> resultados          </p>        </div>        <div>          <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">            <a href="#"               (click)="changePage(currentPage - 1); $event.preventDefault()"               [class.pointer-events-none]="currentPage === 1"               class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600"               [class.opacity-50]="currentPage === 1">              <span class="sr-only">Anterior</span>              <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">                <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />              </svg>            </a>            @for (page of getPages(); track page) {              <a href="#"                 (click)="changePage(page); $event.preventDefault()"                 [class.z-10]="page === currentPage"                 [class.bg-indigo-50]="page === currentPage"                 [class.text-indigo-600]="page === currentPage"                 [class.dark:bg-gray-600]="page === currentPage"                 [class.dark:text-white]="page === currentPage"                 [class.bg-white]="page !== currentPage"                 [class.text-gray-700]="page !== currentPage"                 [class.dark:bg-gray-700]="page !== currentPage"                 [class.dark:text-white]="page !== currentPage"                 class="relative inline-flex items-center px-4 py-2 border text-sm font-medium">                 {{ page }}              </a>            }            <a href="#"               (click)="changePage(currentPage + 1); $event.preventDefault()"               [class.pointer-events-none]="currentPage === totalPages"               class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600"               [class.opacity-50]="currentPage === totalPages">              <span class="sr-only">Siguiente</span>              <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />              </svg>            </a>          </nav>        </div>      </div>    </div>  </div></div></div>'
+    var COMPONENTS = [{'name': 'App', 'selector': 'app-root'},{'name': 'DashboardCardsComponent', 'selector': 'app-dashboard-cards'},{'name': 'DashboardComponent', 'selector': 'app-dashboard'},{'name': 'EmailTemplateManagementComponent', 'selector': 'app-email-template-management'},{'name': 'FooterComponent', 'selector': 'app-footer'},{'name': 'ForgotPasswordComponent', 'selector': 'app-forgot-password'},{'name': 'LoaderComponent', 'selector': 'app-loader'},{'name': 'LoginComponent', 'selector': 'app-login'},{'name': 'LogoutComponent', 'selector': 'app-logout'},{'name': 'NavbarComponent', 'selector': 'app-navbar'},{'name': 'PasswordChangeComponent', 'selector': 'app-password-change'},{'name': 'PasswordResetComponent', 'selector': 'app-password-reset'},{'name': 'PermissionManagementComponent', 'selector': 'app-permission-management'},{'name': 'RegisterComponent', 'selector': 'app-register'},{'name': 'ResetPasswordComponent', 'selector': 'app-reset-password'},{'name': 'RoleAssignmentComponent', 'selector': 'app-role-assignment'},{'name': 'RoleCreateComponent', 'selector': 'app-role-create'},{'name': 'RoleDetailsComponent', 'selector': 'app-role-details'},{'name': 'RoleDetailsViewComponent', 'selector': 'app-role-details-view'},{'name': 'RoleManagementComponent', 'selector': 'app-role-management'},{'name': 'SessionManagementComponent', 'selector': 'app-session-management'},{'name': 'SettingsComponent', 'selector': 'app-settings'},{'name': 'StatsComponent', 'selector': 'app-stats'},{'name': 'ThemeDebugComponent', 'selector': 'app-theme-debug'},{'name': 'ThemeDebugFullComponent', 'selector': 'app-theme-debug-full'},{'name': 'ThemeToggleComponent', 'selector': 'app-theme-toggle'},{'name': 'ThemeToggleDebugComponent', 'selector': 'app-theme-toggle-debug'},{'name': 'ThemeToggleTestComponent', 'selector': 'app-theme-toggle-test'},{'name': 'ToastrComponent', 'selector': 'app-toastr'},{'name': 'TokenRefreshComponent', 'selector': 'app-token-refresh'},{'name': 'UserCreateComponent', 'selector': 'app-user-create'},{'name': 'UserEditComponent', 'selector': 'app-user-edit'},{'name': 'UserListComponent', 'selector': 'app-user-list'},{'name': 'UserManagementComponent', 'selector': 'app-user-management'},{'name': 'UserProfileComponent', 'selector': 'app-user-profile'},{'name': 'UserProfileEditComponent', 'selector': 'app-user-profile-edit'},{'name': 'UserProfileViewComponent', 'selector': 'app-user-profile-view'},{'name': 'UserStatusToggleComponent', 'selector': 'app-user-status-toggle'}];
+    var DIRECTIVES = [];
+    var ACTUAL_COMPONENT = {'name': 'UserListComponent'};
+</script>
+<script src="../js/tree.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'component';
+            var COMPODOC_CURRENT_PAGE_URL = 'UserListComponent.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+       <script nomodule src="../js/menu-wc_es5.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

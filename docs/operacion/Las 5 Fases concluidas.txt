@@ -1,0 +1,307 @@
+◆︎ Fase 1 cerrada. Resumen de lo que encontré y lo que cambié.
+
+Lo que ya estaba implementado
+
+
+┌─────────────┬───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ #           │ Estado real verificado                                                                                                                        │
+├─────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 1.2         │ OrdenSaga.pagoCompletado filtra estadoPago !== 'completed' y publicarEventoDePago publica payment.failed (no completed) cuando el estado      │
+│             │ verificado es failed. Tests ya existentes (orden.saga.spec.ts, payment.service.spec.ts).                                                      │
+├─────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 1.3         │ libs/service-auth ya existe: ServiceJwtGuard usa jwt.verify (no decode), es APP_GUARD global y está importado en los 5 microservicios. Sin    │
+│             │ test propio.                                                                                                                                  │
+├─────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 1.4         │ backend/src/main.ts ya aplica ValidationPipe con whitelist + forbidNonWhitelisted.                                                            │
+├─────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 1.5         │ OrderService.crear ignora discountAmount/discountPercent/freeShipping del cliente, valida el cupón y recalcula; el total se clampea a ≥ 0 y   │
+│ (cálculo)   │ los ítems están validados (@Min(0) precio, @Min(1) cantidad).                                                                                 │
+└─────────────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Cambios realizados
+1.1 — 403 real en `PATCH /users/:id`
+- users/rol-inmutable.guard.ts (nuevo): responde 403 si el body trae rol. Es guard y no validación de DTO a propósito: el ValidationPipe 
+global respondería 400 antes de que el handler pueda distinguir una escalada de un campo desconocido.
+- users.controller.ts: @UseGuards(RolInmutableGuard) en PATCH :id.
+- users/rol-inmutable.guard.spec.ts (6 tests) y backend-e2e/.../users-privilege.e2e-spec.ts (e2e real).
+
+1.5 — cupones
+- auth/optional-jwt-auth.guard.ts (nuevo): autenticación opcional; el carrito de invitado sigue pudiendo validar cupones.
+- coupon-proxy.controller.ts: el userId con el que se comprueba el límite por usuario sale del token, no de la query. Antes ?userId=otro 
+permitía saltarse el límite.
+- order-service/coupon.controller.ts: @Roles('admin') en listar/obtener/crear/actualizar/eliminar (defensa en profundidad, no solo en el 
+gateway).
+- Verificado además que crear orden toma userId de req.user (extraerUserId), no del DTO.
+
+1.6 — webhooks
+- payment.service.ts: firma inválida pasa de 500 a 401 en EnZona y Transfermovil (el 500 hacía que EnZona reintentara durante horas y 
+ensuciaba el monitoreo). La auditoría con signatureValid: false ya se registraba.
+- k8s/configmap.yaml: eliminado el bloque Secret con credenciales reales de EnZona en texto plano.
+- k8s/secrets.example.yaml (nuevo): plantilla con CHANGE_ME y el comando kubectl create secret / Sealed Secrets.
+
+1.3 — cobertura
+- libs/service-auth/jest.config.ts, tsconfig.spec.json, project.json y service-jwt.guard.spec.ts (11 tests: sin token, firma ajena, 
+expirado, sin sub, JWT_SECRET ausente, 403 por rol).
+
+Verificación
+
+- service-auth: 11/11 ✅
+- Guards nuevos + users.controller + coupon-proxy: 32/32 ✅
+- order-service (cupones, saga, orden): 98/98 ✅
+- payment-service: 96/96 ✅
+- e2e nuevo contra Postgres/Redis locales: 6/6 ✅ (403 al enviar rol, 403 mezclado con campos legítimos, rol sigue customer, PATCH normal 
+sigue en 200, sin token 401)
+- nx build OK en gateway, order-service y payment-service; nx lint 0 errores en los tres.
+- Suite completa del gateway: 1210 pasan, 2 fallan en inventory-service/src/app/__tests__/inventory-sync.service.spec.ts (dedup de Redis en 
+payment.refunded). No toqué ese servicio ni ese spec; son fallos preexistentes y ajenos a esta fase.
+
+Notas para el despliegue
+
+- 1.7 obliga a crear el Secret antes de aplicar los manifiestos: kubectl -n ecommerce create secret generic ecommerce-secrets .... Los 
+deployments solo referencian el nombre, así que sin el Secret los pods no arrancan.
+- Las mismas claves de EnZona siguen en texto plano en .env.production y .env.staging (no las toqué, según lo acordado). Como ya estuvieron 
+en un manifiesto versionado, conviene rotarlas.
+- El suite e2e del repo no se puede ejecutar con `nx e2e`: testMatch no cubre los ficheros *.e2e-spec.ts, globalSetup espera el gateway en 
+:3000 y 11 de los 12 specs tienen mal la ruta a AppModule (../../../../backend en vez de ../../../backend). Ejecuté el mío con una config temporal (ya borrada). Si quieres, lo arreglo en una fase aparte.
+
+-----------------------------------------------
+
+Cambios realizados por la Fase 2
+
+┌─────────────────────────────────────────────────────────────────────────────────┬────────┐
+│ Tarea                                                                           │ Estado │
+├─────────────────────────────────────────────────────────────────────────────────┼────────┤
+│ 2.1 Cerrar ventana de sobreventa (deducción atómica con lock pesimista + Redis) │ ✅     │
+├─────────────────────────────────────────────────────────────────────────────────┼────────┤
+│ 2.2 Cron de sync no sobreescribe reservas activas (stock_pendiente_odoo)        │ ✅     │
+├─────────────────────────────────────────────────────────────────────────────────┼────────┤
+│ 2.3 Outbox transaccional en todos los servicios (QueryRunner)                   │ ✅     │
+├─────────────────────────────────────────────────────────────────────────────────┼────────┤
+│ 2.4 Idempotencia E2E en creación de pago y webhook                              │ ✅     │
+├─────────────────────────────────────────────────────────────────────────────────┼────────┤
+│ 2.5 Política de reintentos, DLQ y script de reprocesamiento (outbox-dlq.ts)     │ ✅     │
+├─────────────────────────────────────────────────────────────────────────────────┼────────┤
+│ 2.6 Conciliación EnZona ↔ orden (conciliacion-enzona.ts)                        │ ✅     │
+└─────────────────────────────────────────────────────────────────────────────────┴────────┘
+
+Tests unitarios, tests de integración contra BD real, TypeScript (tsc --noEmit), ESLint y scripts operacionales pasaron limpios.
+
+-----------------------------------------------------------------
+
+◆︎ Fase 3 implementada y verificada. Resumen:
+
+3.1 — Suite completa + informe
+- Ejecutada nx run-many --target=test --all --coverage: 200 suites / 2.140 tests, 0 fallos (7 saltados preexistentes), 2m 42s.
+- Informe completo en ESTADO_PRUEBAS.md.
+- Hallazgo corregido: el target test del gateway ejecutaba también los 61 specs de los microservicios (duplicados) y su cobertura mezclaba ficheros ajenos → con 
+testPathIgnorePatterns/coveragePathIgnorePatterns bajó de 120 suites/210 s a 54 suites/62 s.
+- El único fallo del baseline (env-validator) era un artefacto de ENZONA_MOCK=true en la shell local; sin ella: 52/52 verde.
+
+3.2 — Umbrales en CI
+- coverageThreshold.global en los 11 proyectos (service-auth no tenía) y jest.preset.js ahora emite text-summary.
+- Política: objetivo 60 % global / 80 % en payment, order e inventory donde la cobertura medida lo alcanza; resto con ratchet al valor medido (ningún umbral se 
+bajó). El pipeline falla al incumplirse (jest exit ≠ 0 en el job test).
+- Brechas documentadas (no ocultas): inventory (44/20/40/45), payment (75/62/57/78), order branches 65/funcs 73, gateway branches 57, frontend branches 43, 
+service-auth funcs 50.
+
+3.3 — Rutas de dinero
+Las 6 rutas tienen test de servicio y de controlador. Añadí 7 tests a payment-service/.../app.controller.spec.ts: crear pago (mapeo snake_case + 400), webhook OK, webhook KO, reembolso, reembolso manual y mock-complete.
+
+3.4 — Contratos gateway ↔ servicios
+apps/ecommerce-enterprise/backend/src/app/contracts/gateway-contracts.spec.ts (12 tests, en verde): reenvía payloads por los proxies reales y los valida con los DTOs reales de cada servicio usando el mismo pipe del gateway. Un cambio de DTO que rompa lo que el gateway envía rompe CI.
+
+3.5 — Smoke E2E de staging
+- scripts/smoke-e2e.ts + yarn smoke:e2e (9 pasos: health → login → catálogo → stock → orden → pago → mock-complete → orden paid → stock descontado; cancela la 
+orden si falla).
+- Job smoke-staging en ci.yml tras deploy-staging (necesita secretos SMOKE_EMAIL/SMOKE_PASSWORD de un admin, porque mock-complete exige rol admin).
+- Verificado: compila sin errores, lint limpio y valida variables; no ejecutado contra staging desde aquí (sin acceso ni servicios locales arriba).
+
+- bg_acfa72af: verificación final de toda la suite → exit 0, 200 suites / 2.140 tests, 7 saltados, sin fallos ni umbrales incumplidos.
+
+El estado final entregado es el de la última ejecución (verde) y coincide con lo documentado en ESTADO_PRUEBAS.md.
+
+-----------------------------------------------------------------
+### Cambios realizados por la Fase 4
+
+- `prometheus.yml`: bloque `alerting` → `alertmanager:9093`, `api_version: v2`.
+- `alert_rules.yml`: reescrito con reglas de grabación SLO
+  (`slo:http_error_ratio5m`, `slo:http_latency_p95_5m`, `slo:outbox_pending`, …)
+  y alertas corregidas: `ServiceDown`, `HighErrorRate`, `CriticalErrorRate`,
+  `SlowResponses`, `VerySlowResponses`, `HighMemoryUsage` (con prefijo
+  `ecommerce_`), `OutboxBacklog`, `OutboxStalled`, `OutboxDeadLettered`,
+  `PostgresDown`, `RedisDown`.
+- `alertmanager-config.yml`: rutas por severidad (críticas con `repeat_interval`
+  de 1 h), inhibición `ServiceDown` sobre latencia/errores, receptor webhook con
+  `send_resolved`.
+- `docker-compose.staging.yml` / `docker-compose.prod.yml`: montaje de
+  `alert_rules.yml`, `command: --config.file=...` en Alertmanager, red
+  `ecommerce-network` en staging.
+- **Nuevo** `alerts.controller.ts` en notification-service:
+  - `POST /api/v1/alerts` (prefijo global), `@Public()` porque Alertmanager no
+    tiene JWT de usuario.
+  - Registra cada alerta en los logs JSON (`FIRING`/`RESOLVED`).
+  - Si `ALERT_EMAIL_TO` está definida, encola un email con `dedupKey`.
+  - Token compartido opcional `ALERTMANAGER_WEBHOOK_TOKEN`.
+  - Responde 200 aunque falle el SMTP (evita reintentos en bucle).
+- `k8s/observability.yaml`: Deployments + Services de Prometheus, Alertmanager
+  y Grafana; ConfigMaps generados desde los ficheros del repo.
+- `scripts/fire-test-alert.mjs` (`yarn alert:test`) + `docs/operacion/OBSERVABILIDAD.md`.
+
+### Verificación
+
+- Tests: `alerts.controller.spec.ts` (7 casos) + `alerts.webhook.spec.ts`
+  (supertest contra `POST /api/v1/alerts`: 200 con recuento y 401 con token).
+- Prueba en vivo pendiente de stack levantado:
+  ```bash
+  docker compose stop notification-service     # provoca ServiceDown (1-2 min)
+  curl -s localhost:9090/api/v1/alerts | jq '.data.alerts[]'
+  docker compose start notification-service
+  docker compose logs notification-service | grep alertmanager
+  ```
+
+---
+
+## 4.2 — SLO y panel
+
+- `libs/observability`: nuevos gauges `outbox_pending_messages{canal}` y
+  `outbox_dead_lettered_messages{canal}`.
+- `libs/outbox`: `contarPendientesPorCanal()` y `contarDeadLetteredPorCanal()`
+  (`GROUP BY canal` sobre `outbox_mensaje`).
+- order-service: `OutboxMetricsService` (`@Interval(15000)`) publica los gauges
+  y pone a 0 los canales que se vacían (permite que las alertas se resuelvan).
+- Grafana provisionado: datasource `prometheus` + dashboard
+  `ecommerce-slo.json` con **fila repetida por servicio** y los 3 indicadores
+  (p95, % errores 5xx, cola Outbox pendientes/DLQ).
+- `docs/operacion/SLO.md`: umbrales por servicio e infraestructura.
+
+Nota de diseño: el gauge de Outbox solo existe en `order-service` (productor de
+eventos); en las demás filas el panel aparece vacío por diseño.
+
+---
+
+## 4.3 — Runbooks
+
+| Documento | Escenario |
+|---|---|
+| `docs/operacion/RUNBOOKS.md` | Índice + reglas generales |
+| `RUNBOOK_ORDEN_ATASCADA.md` | Orden sin avanzar a `paid` |
+| `RUNBOOK_PAGO_SIN_CONFIRMAR.md` | Webhook perdido/rechazado |
+| `RUNBOOK_DLQ_MENSAJES.md` | DLQ del outbox y de inventario |
+| `RUNBOOK_STOCK_DESCUADRADO.md` | Stock local ≠ Odoo |
+
+Las queries se validaron contra la base real y se corrigieron columnas
+inexistentes que traían los borradores: `orders.payment_id`,
+`webhook_events.event_type`, `dlq_mensaje.resolved_at`,
+`inventory_items.odoo_managed` y el nombre de tabla `stock_reservation`
+(en el esquema es `stock_reservations`).
+
+---
+
+## 4.4 — Backup y restauración probados
+
+### Scripts
+
+- `scripts/restore-postgres.mjs` — multiplataforma (Windows/Linux, sin `gzip`
+  ni `bash`); crea la base desde cero, restaura y compara conteos.
+- `scripts/restore-postgres.sh` — equivalente para servidores Linux.
+- `yarn db:restore:test` (mjs) y `yarn db:restore:test:linux` (sh).
+
+Protección: el script **se niega** a restaurar sobre `DB_NAME` (la base de
+trabajo).
+
+### Prueba ejecutada el 2026-12-19
+
+```
+Dump:    backups/restore-test/ecommerce_20261219.sql.gz (136,7 KB)
+Destino: postgres@localhost:5432/ecommerce_restore_test (creada desde cero)
+psql exit=0 · líneas ERROR=0
+Tablas en public: 33
+users 8 · products 25 · orders 200 · order_items 162 · payments 73
+inventory_items 5 · outbox_mensaje 111 · migrations 25   → todos = origen ✔
+```
+
+Registrado en `docs/operacion/BACKUP_RESTORE.md` §5 junto con los comandos
+exactos. La base `ecommerce_restore_test` queda como evidencia
+(`dropdb ecommerce_restore_test` para limpiarla).
+
+---
+
+## 4.5 — Configuración por entorno
+
+### Problemas corregidos
+
+- `.env.production`: `FRONTEND_URL=http://localhost:4200` → `https://ecommerce.cu`.
+- `k8s/configmap.yaml`: mismo `localhost` en `FRONTEND_URL`.
+- `.env.staging`: `CORS_ORIGINS=http://localhost:4200` → `https://staging.ecommerce.cu`
+  y `FRONTEND_URL` explícita.
+- Compose: `DB_PASSWORD` caía a `postgres` por defecto (`:-postgres`) y
+  `CORS_ORIGINS`/`FRONTEND_URL` a localhost. Ahora staging y producción
+  re-declaran `DB_PASSWORD`, `CORS_ORIGINS` y `FRONTEND_URL` con `:?` (fail-fast).
+- Staging permitía `GRAFANA_ADMIN_PASSWORD=admin` por defecto → ahora `:?`.
+- `postgres-exporter` en staging apuntaba a la base `ecommerce` con
+  `DB_NAME=ecommerce_staging` → corregido a `${DB_NAME}`.
+
+### Validador de entorno
+
+`EnvValidatorService` ahora trata **staging igual que producción**:
+
+- exige `CORS_ORIGINS` y `FRONTEND_URL` (order y notification-service);
+- rechaza `localhost`, `127.0.0.1`, `0.0.0.0`, `::1` y `*.local` en
+  `*_SERVICE_URL` y `FRONTEND_URL`;
+- rechaza `CORS_ORIGINS="*"` y orígenes no públicos;
+- rechaza SSL inseguro (`*_REJECT_UNAUTHORIZED=false`) también en staging;
+- `ENZONA_MOCK` ya no exime de `PAYMENT_WEBHOOK_URL` en staging.
+
+### Preflight
+
+`scripts/validate-env.mjs` (sin dependencias) valida un `.env` antes de desplegar:
+
+```bash
+yarn env:check:staging
+yarn env:check:prod
+```
+
+Ejecutado hoy: 0 problemas de `localhost`; señala `DB_PASSWORD` vacía en staging
+y `DB_HOST`/`DB_USERNAME`/`DB_PASSWORD`/`REDIS_HOST` en producción (esperado:
+se inyectan al desplegar).
+
+---
+
+## Verificación ejecutada
+
+| Comprobación | Resultado |
+|---|---|
+| `yarn nx test env-validator` | **52/52** ✔ (incluye 8 casos nuevos de staging) |
+| `yarn nx test notification-service` | **75/75** ✔ (incluye receptor y supertest) |
+| `yarn nx test observability` | 6/6 ✔ |
+| `npx jest --config libs/outbox/jest.config.ts` | 7/7 ✔ (la lib no es proyecto Nx) |
+| `yarn nx run order-service:build` | `webpack compiled successfully` ✔ |
+| YAML/JSON (prometheus, reglas, alertmanager, k8s, compose, dashboard) | parsean ✔ |
+| Restauración PostgreSQL | 33 tablas, 0 errores, 8/8 conteos ✔ |
+| Preflight `.env.staging` / `.env.production` | sin localhost ✔ |
+----------------------------------------------------------------------------------------
+
+### Cambios realizados por la Fase 5
+
+┌─────┬────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ #   │ Status     │ What was done                                                                                                                            │
+├─────┼────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│     │            │ No `.md` reports existed in the root (root had 0 .md files) and no docs/informes/ existed. The reports were scattered in                 │
+│ 5.1 │ Done       │ apps/ecommerce-enterprise/ and docs/superpowers/. Moved them all into docs/informes/ with date prefixes                                  │
+│     │ (adapted)  │ (2026-12-10-auditoria-refactor-produccion.md, 2026-05-08-pendientes-produccion-ecommerce.md, 2026-06-28-spec-panel-admin.md,             │
+│     │            │ 2026-09-23-prompt-dashboard-upgrade.md, plus the dated superpowers plans). Root now has 1 `.md` (README.md) ≤ 10.                        │
+├─────┼────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│     │            │ docs/ now has arquitectura/ (glossary, API, Mermaid diagrams, stack guides), operacion/ (runbooks, DLQ, conciliación, backup,            │
+│ 5.2 │ Done       │ observability, SLO, security, incident response, migration guides), informes/, decisiones/; generated compodoc-frontend/ and typedoc/    │
+│     │            │ kept as generated output. Index created at docs/README.md.                                                                               │
+├─────┼────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 5.3 │ Done       │ Created 4 ADRs + index in docs/decisiones/: ADR-001 outbox transaccional, ADR-002 Redis Streams + DLQ, ADR-003 QR estático EnZona,       │
+│     │            │ ADR-004 conciliación EnZona.                                                                                                             │
+├─────┼────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│     │            │ Added README.md at the monorepo root linking to docs/README.md; added docs index links and canonical cross-references in                 │
+│ 5.4 │ Done       │ apps/ecommerce-enterprise/README.md (Outbox, Redis Streams, Observabilidad, Backup); fixed all moved-document paths and removed dead     │
+│     │            │ links to missing loose reports. 134 relative markdown links checked, 0 missing.                                                          │
+├─────┼────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 5.5 │ Partial    │ Removed the actual junk found: empty -p/ directory and 0-byte null file. The listed $null, $null), 💡, libs/libs.rar did not exist. Left │
+│     │            │  `Salva de env` untouched — it still contains a real Odoo API key and env values; recommend deleting it manually (it duplicates .env).   │
+└─────┴────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurum — Boutique Digital</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Barra superior dorada -->
+  <div class="barra-top">Envío gratuito en compras mayores a $5,000 · Atención personalizada</div>
+
+  <header class="cabecera">
+    <div class="cabecera-interno">
+      <h1 class="logo">Aurum</h1>
+      <nav class="cabecera-nav">
+        <button class="nav-link activo" data-fase="catalogo">Colección</button>
+        <button class="nav-link" data-fase="carrito">Carrito <span class="nav-count" id="navCount">0</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Línea de progreso dorada -->
+  <div class="progreso-barra">
+    <div class="progreso-paso activo" data-p="1"><span class="punto">1</span><span class="etiqueta">Colección</span></div>
+    <div class="progreso-linea" id="linea1"></div>
+    <div class="progreso-paso" data-p="2"><span class="punto">2</span><span class="etiqueta">Carrito</span></div>
+    <div class="progreso-linea" id="linea2"></div>
+    <div class="progreso-paso" data-p="3"><span class="punto">3</span><span class="etiqueta">Envío</span></div>
+    <div class="progreso-linea" id="linea3"></div>
+    <div class="progreso-paso" data-p="4"><span class="punto">4</span><span class="etiqueta">Pago</span></div>
+    <div class="progreso-linea" id="linea4"></div>
+    <div class="progreso-paso" data-p="5"><span class="punto">5</span><span class="etiqueta">Confirmación</span></div>
+  </div>
+
+  <main class="principal">
+    <!-- FASE 1: Catálogo -->
+    <section id="catalogo" class="fase activa">
+      <div class="hero-lujo">
+        <div class="hero-marco">
+          <h2 class="hero-titulo">Colección Exclusiva</h2>
+          <p class="hero-subtitulo">Accesorios premium para el profesional exigente</p>
+        </div>
+      </div>
+      <div class="filtro-row">
+        <button class="filtro-pill activo" data-cat="todos">Todos</button>
+        <button class="filtro-pill" data-cat="Monitores">Monitores</button>
+        <button class="filtro-pill" data-cat="Periféricos">Periféricos</button>
+        <button class="filtro-pill" data-cat="Audio">Audio</button>
+        <button class="filtro-pill" data-cat="Almacenamiento">Almacenamiento</button>
+        <button class="filtro-pill" data-cat="Mobiliario">Mobiliario</button>
+      </div>
+      <div class="productos-grid" id="productosGrid"></div>
+    </section>
+
+    <!-- FASE 2: Carrito -->
+    <section id="carrito" class="fase">
+      <h2 class="fase-titulo">Su Selección</h2>
+      <div id="carritoVacio" class="vacio-msg oculto">
+        <div class="vacio-diamante">◇</div>
+        <p>Su selección está vacía</p>
+        <button class="btn-dorado" id="btnVerColeccion">Ver colección</button>
+      </div>
+      <div id="carritoContenido" class="carrito-layout">
+        <div class="carrito-items" id="carritoItems"></div>
+        <div class="carrito-resumen">
+          <h3>Resumen</h3>
+          <div class="resumen-linea"><span>Subtotal</span><span id="resSubtotal">$0.00</span></div>
+          <div class="resumen-linea"><span>IVA (19%)</span><span id="resIva">$0.00</span></div>
+          <div class="resumen-linea"><span>Envío</span><span id="resEnvio">$0.00</span></div>
+          <div class="resumen-linea total"><span>Total</span><span id="resTotal">$0.00</span></div>
+          <button class="btn-dorado btn-grande" id="btnProceder">Proceder al pago</button>
+          <button class="btn-ghost" id="btnSeguirComprando">Continuar explorando</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FASE 3: Envío -->
+    <section id="envio" class="fase">
+      <h2 class="fase-titulo">Datos de Envío</h2>
+      <form id="formEnvio" class="form-lujo" novalidate>
+        <div class="campo-doble">
+          <div class="campo">
+            <label for="envNombre">Nombre completo</label>
+            <input type="text" id="envNombre" required autocomplete="name">
+            <span class="campo-error" id="errNombre"></span>
+          </div>
+          <div class="campo">
+            <label for="envEmail">Correo electrónico</label>
+            <input type="email" id="envEmail" required autocomplete="email">
+            <span class="campo-error" id="errEmail"></span>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="envTelefono">Teléfono</label>
+          <input type="tel" id="envTelefono" required autocomplete="tel">
+          <span class="campo-error" id="errTelefono"></span>
+        </div>
+        <div class="campo">
+          <label for="envDireccion">Dirección</label>
+          <input type="text" id="envDireccion" required autocomplete="street-address">
+          <span class="campo-error" id="errDireccion"></span>
+        </div>
+        <div class="campo-doble">
+          <div class="campo">
+            <label for="envCiudad">Ciudad</label>
+            <input type="text" id="envCiudad" required autocomplete="address-level2">
+            <span class="campo-error" id="errCiudad"></span>
+          </div>
+          <div class="campo">
+            <label for="envProvincia">Provincia</label>
+            <input type="text" id="envProvincia" required autocomplete="address-level1">
+            <span class="campo-error" id="errProvincia"></span>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="envCP">Código postal</label>
+          <input type="text" id="envCP" autocomplete="postal-code">
+        </div>
+        <div class="form-acciones">
+          <button type="button" class="btn-ghost" id="btnVolverCarrito">← Volver</button>
+          <button type="submit" class="btn-dorado">Continuar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- FASE 4: Pago -->
+    <section id="pago" class="fase">
+      <h2 class="fase-titulo">Método de Pago</h2>
+      <div class="pago-opciones">
+        <label class="opcion-pago activo">
+          <input type="radio" name="metodoPago" value="tarjeta" checked>
+          <div class="opcion-contenido">
+            <span class="opcion-icono">💳</span>
+            <span class="opcion-texto">Tarjeta de crédito</span>
+          </div>
+        </label>
+        <label class="opcion-pago">
+          <input type="radio" name="metodoPago" value="transferencia">
+          <div class="opcion-contenido">
+            <span class="opcion-icono">🏦</span>
+            <span class="opcion-texto">Transferencia bancaria</span>
+          </div>
+        </label>
+        <label class="opcion-pago">
+          <input type="radio" name="metodoPago" value="movil">
+          <div class="opcion-contenido">
+            <span class="opcion-icono">📱</span>
+            <span class="opcion-texto">Pago móvil</span>
+          </div>
+        </label>
+      </div>
+
+      <div id="formTarjeta" class="pago-form">
+        <div class="tarjeta-lujo">
+          <div class="tarjeta-logo">Aurum</div>
+          <div class="tarjeta-numero" id="prevNum">•••• •••• •••• ••••</div>
+          <div class="tarjeta-pie">
+            <span class="tarjeta-titular" id="prevTitular">NOMBRE</span>
+            <span class="tarjeta-venc" id="prevVenc">MM/AA</span>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="pagNum">Número de tarjeta</label>
+          <input type="text" id="pagNum" maxlength="19" placeholder="0000 0000 0000 0000" required>
+          <span class="campo-error" id="errNum"></span>
+        </div>
+        <div class="campo-doble">
+          <div class="campo">
+            <label for="pagVenc">Vencimiento</label>
+            <input type="text" id="pagVenc" maxlength="5" placeholder="MM/AA" required>
+            <span class="campo-error" id="errVenc"></span>
+          </div>
+          <div class="campo">
+            <label for="pagCvv">CVV</label>
+            <input type="password" id="pagCvv" maxlength="3" placeholder="•••" required>
+            <span class="campo-error" id="errCvv"></span>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="pagTitular">Nombre del titular</label>
+          <input type="text" id="pagTitular" required>
+          <span class="campo-error" id="errTitular"></span>
+        </div>
+      </div>
+
+      <div id="formTransferencia" class="pago-form oculto">
+        <div class="info-banco">
+          <h4>Datos para transferencia</h4>
+          <p><strong>Banco:</strong> Banco Nacional de Cuba</p>
+          <p><strong>Cuenta:</strong> 0000-0000-00-00000000</p>
+          <p><strong>Titular:</strong> Aurum Boutique S.A.</p>
+        </div>
+      </div>
+
+      <div id="formMovil" class="pago-form oculto">
+        <div class="campo">
+          <label for="pagTelMovil">Número de teléfono</label>
+          <input type="tel" id="pagTelMovil" placeholder="5XXX XXXX" required>
+          <span class="campo-error" id="errTelMovil"></span>
+        </div>
+        <div class="campo">
+          <label for="pagPin">PIN</label>
+          <input type="password" id="pagPin" maxlength="4" placeholder="••••" required>
+          <span class="campo-error" id="errPin"></span>
+        </div>
+      </div>
+
+      <div class="form-acciones">
+        <button class="btn-ghost" id="btnVolverEnvio">← Envío</button>
+        <button class="btn-dorado btn-grande" id="btnConfirmarPago">Confirmar pago</button>
+      </div>
+    </section>
+
+    <!-- FASE 5: Confirmación -->
+    <section id="confirmacion" class="fase">
+      <div class="exito-lujo">
+        <div class="sello-dorado">
+          <svg viewBox="0 0 100 100" class="sello-svg">
+            <circle cx="50" cy="50" r="48" fill="none" stroke="#c9a84c" stroke-width="2"/>
+            <path d="M30 52 L45 67 L70 38" fill="none" stroke="#c9a84c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="sello-check"/>
+          </svg>
+        </div>
+        <h2 class="exito-titulo">Pedido Confirmado</h2>
+        <p class="exito-orden">Orden <strong id="numOrden">#000000</strong></p>
+        <p class="exito-msg">Gracias por su compra. Recibirá un correo con los detalles.</p>
+      </div>
+
+      <div class="detalle-grid">
+        <div class="detalle-card">
+          <div class="detalle-header">Artículos</div>
+          <div id="confProductos"></div>
+        </div>
+        <div class="detalle-card">
+          <div class="detalle-header">Envío</div>
+          <div id="confEnvio"></div>
+        </div>
+        <div class="detalle-card">
+          <div class="detalle-header">Pago</div>
+          <div id="confPago"></div>
+        </div>
+      </div>
+
+      <div class="total-final">
+        <span>Total pagado</span>
+        <span id="confTotal">$0.00</span>
+      </div>
+
+      <div class="exito-acciones">
+        <button class="btn-dorado" id="btnVolverInicio">Volver a la colección</button>
+        <button class="btn-ghost" id="btnImprimir">Imprimir recibo</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+  <footer class="pie">
+    <div class="pie-interno">
+      <span class="pie-logo">Aurum</span>
+      <span>© 2026 Aurum Boutique Digital</span>
+    </div>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

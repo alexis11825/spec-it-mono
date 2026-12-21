@@ -1,0 +1,6 @@
+id,code,discount_percent,description,usage_limit,used_count,valid_from,valid_until,min_order_amount,free_shipping,per_user_limit,created_at
+1,REGRESO10,10.0,10 % de descuento · campaña de recuperación Q4,300,43,2026-11-01 00:00:00,2026-12-01 00:00:00,0,False,1,2026-10-28 00:00:00
+2,BIENVENIDO10,10.0,10 % para clientes nuevos,500,20,2026-11-01 00:00:00,2026-12-01 00:00:00,0,False,1,2026-10-28 00:00:00
+3,ENVIOGRATIS,0.0,Envío gratuito en el pedido,200,12,2026-11-01 00:00:00,2026-12-01 00:00:00,0,True,1,2026-10-28 00:00:00
+4,AHORRO20,20.0,"20 % de descuento especial (histórico, sin uso en Q4)",50,0,2026-01-01 00:00:00,2026-09-30 00:00:00,0,False,1,2026-01-02 00:00:00
+5,PRIMA5,5.0,"5 % para primeros clientes (histórico, sin uso en Q4)",200,0,2026-01-01 00:00:00,2026-09-30 00:00:00,0,False,1,2026-01-02 00:00:00

@@ -1,0 +1,204 @@
+ Now I have a comprehensive view of both projects. Let me compare them and create a list of what's in ecommercefront
+    that could be implemented in ecommerce-enterprise/frontend.
+
+    Key differences:
+
+    ecommercefront has that ecommerce-enterprise/frontend doesn't:
+
+     1. Feature: Product Detail - ecommercefront has ProductDetailComponent with full product page, star ratings,
+        reviews, quantity selector, stock indicator. Enterprise has no product detail page.
+
+     2. Feature: Checkout Success/Cancel - ecommercefront has CheckoutSuccessComponent and CheckoutCancelComponent for
+        payment flow feedback. Enterprise only has a single CheckoutComponent.
+
+     3. Feature: Account - Profile & Settings - ecommercefront has ProfileComponent (edit name) and SettingsComponent
+        (notification toggles, change password). Enterprise's AccountComponent only shows orders list.
+
+     4. Feature: Order Detail - ecommercefront has OrderDetailComponent showing full order details with items, tracking,
+        shipping address, payment method. Enterprise only has OrdersComponent (list view).
+
+     5. - ecommercefront has:
+        - BackButtonComponent - reusable back navigation
+        - BadgeComponent - color-coded badge/pill
+        - LoadingSpinnerComponent - loading spinner with sizes
+        - NotFoundComponent - empty/not-found state
+       Enterprise has none of these shared UI components (only Navbar, Footer, ProductCard).
+
+     6. Services - ecommercefront has:
+        - ApiService - generic HTTP wrapper with typed methods
+        - LoadingService - reference-counted loading indicator
+        - ToastrService - toast notification system
+       Enterprise has OdooHttpService (similar to ApiService) but lacks LoadingService and ToastrService.
+
+     7. - ecommercefront has:
+        - loadingInterceptor - auto loading indicator on HTTP requests
+       Enterprise only has auth and error interceptors.
+
+     8. Core Interfaces - ecommercefront has a dedicated core/interfaces/ directory with comprehensive interfaces:
+        IProduct, IProductReview, ICartItem, ICart, IUser, IAuthResponse, ILoginRequest, IRegisterRequest, IOrder,
+        IOrderItem, IAddress, IPaginatedResponse, ICatalogFilters. Enterprise has interfaces co-located in service files.
+
+     9. - ecommercefront has core/mocks/products.mock.ts with 12 products and categories. Enterprise has no mock data
+        (loads from API).
+
+     10. Environment Configuration - ecommercefront has environment.ts and environment.prod.ts with apiUrl,
+         enzonaPublicKey, enableSSR flag. Enterprise has no environment files (hardcoded /api).
+
+     11. Nginx Configuration - ecommercefront has nginx.conf for production deployment. Enterprise doesn't.
+
+     12. Path Aliases - ecommercefront uses @core/, @features/, @environments/, @shared/. Enterprise doesn't use path
+         aliases.
+
+     13. Feature Route Files - ecommercefront has dedicated route files per feature (account.routes.ts, auth.routes.ts,
+         checkout.routes.ts, orders.routes.ts). Enterprise has all routes in a single app.routes.ts.
+
+     14. Currency Pipe - Enterprise actually has CupCurrencyPipe but it's unused. ecommercefront uses Angular's built-in
+         currency pipe.
+
+     15. i18n preparation - ecommercefront has extract-i18n configured. Enterprise doesn't.
+
+    Now let me organize this into a clear options list.
+
+  ✦ Aquí va el análisis comparativo entre ambos proyectos:
+
+    ---
+
+    Comparación: ecommercefront vs ecommerce-enterprise/frontend
+
+    ✅ Lo que YA comparten ambos proyectos
+
+
+    ┌──────────────────────┬─────────────────┬──────────────────────┐
+    │ Funcionalidad        │ ecommercefront  │ enterprise/frontend  │
+    ├──────────────────────┼─────────────────┼──────────────────────┤
+    │ Product List         │ ✅              │ ✅                   │
+    ├──────────────────────┼─────────────────┼──────────────────────┤
+    │ Login / Register     │ ✅              │ ✅                   │
+    ├──────────────────────┼─────────────────┼──────────────────────┤
+    │ Cart                 │ ✅              │ ✅                   │
+    ├──────────────────────┼─────────────────┼──────────────────────┤
+    │ Checkout             │ ✅              │ ✅                   │
+    ├──────────────────────┼─────────────────┼──────────────────────┤
+    │ Account dashboard    │ ✅              │ ✅                   │
+    ├──────────────────────┼─────────────────┼──────────────────────┤
+    │ Orders list          │ ✅              │ ✅                   │
+    ├──────────────────────┼─────────────────┼──────────────────────┤
+    │ Navbar / Footer      │ ✅              │ ✅                   │
+    ├──────────────────────┼─────────────────┼──────────────────────┤
+    │ Auth Guard           │ ✅              │ ✅                   │
+    ├──────────────────────┼─────────────────┼──────────────────────┤
+    │ Auth Interceptor     │ ✅              │ ✅                   │
+    ├──────────────────────┼─────────────────┼──────────────────────┤
+    │ Error Interceptor    │ ✅              │ ✅                   │
+    ├──────────────────────┼─────────────────┼──────────────────────┤
+    │ HTTP wrapper service │ ✅ (ApiService) │ ✅ (OdooHttpService) │
+    ├──────────────────────┼─────────────────┼──────────────────────┤
+    │ SSR + Hydration      │ ✅              │ ✅                   │
+    ├──────────────────────┼─────────────────┼──────────────────────┤
+    │ Tailwind CSS         │ ✅              │ ✅                   │
+    └──────────────────────┴─────────────────┴──────────────────────┘
+
+    ---
+
+    📋 Lo que tiene ecommercefront y PODRÍA implementarse en ecommerce-enterprise/frontend
+
+
+    #: 1
+    Funcionalidad: Product Detail (ProductDetailComponent)
+    Descripción: Página completa de detalle de producto: imagen, rating con estrellas, reseñas, selector de cantidad,
+    indicador de stock, botón "Agregar al carrito". Enterprise no tiene vista de detalle — al hacer clic en un
+    producto no hay a dónde ir.
+    Impacto: 🔴 Alto
+    ────────────────────────────────────────
+    #: 2
+    Funcionalidad: Checkout Success / Cancel
+    Descripción: Páginas de confirmación y cancelación tras el pago. Enterprise solo tiene el checkout, no hay
+    feedback visual cuando EnZona completa o cancela el pago.
+    Impacto: 🔴 Alto
+    ────────────────────────────────────────
+    #: 3
+    Funcionalidad: Order Detail (OrderDetailComponent)
+    Descripción: Vista detallada de una orden: items, totales, dirección de envío, método de pago, tracking.
+    Enterprise solo lista órdenes pero no permite ver el detalle.
+    Impacto: 🟡 Medio
+    ────────────────────────────────────────
+    #: 4
+    Funcionalidad: Profile & Settings
+    Descripción: ProfileComponent para editar nombre y SettingsComponent para toggles de notificaciones y cambio de
+    contraseña. Enterprise solo muestra las órdenes en la cuenta.
+    Impacto: 🟡 Medio
+    ────────────────────────────────────────
+    #: 5
+    Funcionalidad: Componentes UI compartidos
+    Descripción: BackButtonComponent, BadgeComponent, LoadingSpinnerComponent, NotFoundComponent. Enterprise no tiene
+    componentes UI reutilizables más allá de ProductCardComponent.
+    Impacto: 🟡 Medio
+    ────────────────────────────────────────
+    #: 6
+    Funcionalidad: ToastrService (notificaciones toast)
+    Descripción: Sistema de notificaciones tipo toast (success, error, warning, info) con auto-dismiss. Enterprise no
+    tiene ningún mecanismo de notificación al usuario.
+    Impacto: 🟡 Medio
+    ────────────────────────────────────────
+    #: 7
+    Funcionalidad: LoadingService + loadingInterceptor
+    Descripción: Servicio de loading con reference counting y interceptor HTTP que muestra/oculta el indicador
+    automáticamente. Enterprise no tiene ningún indicador de carga global.
+    Impacto: 🟡 Medio
+    ────────────────────────────────────────
+    #: 8
+    Funcionalidad: Interfaces centralizadas
+    Descripción: Directorio core/interfaces/ con IProduct, IProductReview, IOrder, IAddress, IPaginatedResponse,
+    ICatalogFilters, etc. Enterprise tiene las interfaces dispersas dentro de cada servicio.
+    Impacto: 🟢 Bajo
+    ────────────────────────────────────────
+    #: 9
+    Funcionalidad: Archivos de entorno
+    Descripción: environment.ts / environment.prod.ts con apiUrl, enzonaPublicKey, enableSSR. Enterprise tiene las
+    URLs hardcodeadas (/api).
+    Impacto: 🟢 Bajo
+    ────────────────────────────────────────
+    #: 10
+    Funcionalidad: Datos mock
+    Descripción: products.mock.ts con 12 productos y categorías para desarrollo sin backend. Enterprise no tiene mocks
+     y depende del backend siempre.
+    Impacto: 🟢 Bajo
+    ────────────────────────────────────────
+    #: 11
+    Funcionalidad: Nginx conf para producción
+    Descripción: Configuración de nginx con gzip, headers de seguridad, cacheo de estáticos y proxy al backend.
+    Enterprise no tiene config de despliegue.
+    Impacto: 🟢 Bajo
+    ────────────────────────────────────────
+    #: 12
+    Funcionalidad: Path aliases (@core/, @features/, @shared/)
+    Descripción: Imports más limpios y legibles. Enterprise usa rutas relativas.
+    Impacto: 🟢 Bajo
+    ────────────────────────────────────────
+    #: 13
+    Funcionalidad: Archivos de rutas por feature
+    Descripción: Cada feature tiene su propio *.routes.ts (auth.routes.ts, checkout.routes.ts, etc.). Enterprise tiene
+     todo en un solo app.routes.ts.
+    Impacto: 🟢 Bajo
+
+    ---
+
+    ⚠️ Problemas de ecommercefront que NO se deberían replicar
+
+     - Interfaces duplicadas/contradictorias — IProduct vs Product del cart.service tienen shapes distintos.
+     - `loadingInterceptor` no registrado — existe pero no está en app.config.ts.
+     - Mock data duplicada — 12 productos en products.mock.ts (sin usar) + 6 en ProductService.
+     - `CartService.isInCart()` referenciado pero no existe en el servicio.
+
+    ---
+
+    🧹 Limpieza pendiente en  ecommerce-enterprise/frontend
+
+     - Eliminar app.ts, nx-welcome.ts, app.html, app.scss, app.spec.ts (restos del scaffold Nx).
+     - main.server.ts bootstrap el componente App obsoleto en vez de AppComponent.
+     - Activar CupCurrencyPipe (existe pero no se usa) o eliminarlo.
+     - Extraer estadoEnEspanol() duplicado en AccountComponent y OrdersComponent.
+
+    ---
+
+    ¿Cuáles de estas opciones te gustaría implementar? Puedo empezar con las de alto impacto o las que prefieras.

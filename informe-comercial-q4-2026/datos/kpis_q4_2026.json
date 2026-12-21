@@ -1,0 +1,3323 @@
+{
+  "meta": {
+    "dataset": "SEED-Q4-2026",
+    "semilla": 20261213,
+    "generado": "2026-12-01 09:00:00",
+    "moneda": "CUP",
+    "zona_horaria": "America/New_York (hora local del servidor)",
+    "rango": "2026-01-01 → 2026-11-30",
+    "foco": "2026-10-01 → 2026-11-30 (Q4 2026, meses 1 y 2)",
+    "tablas_16": true,
+    "total_pedidos": 1667,
+    "total_items": 2957,
+    "total_pagos": 1528,
+    "total_clientes": 776,
+    "total_eventos_embudo": 19504
+  },
+  "oct": {
+    "mes": "2026-10",
+    "etiqueta": "Octubre 2026",
+    "periodo": "2026-10-01 → 2026-10-31",
+    "pedidos_total": 214,
+    "pedidos_validos": 158,
+    "tasa_validos": 73.8,
+    "ingresos": 2174800.0,
+    "ticket_medio": 12913.16,
+    "unidades": 292,
+    "descuentos": 0.0,
+    "envio": 125550.0,
+    "cancelados": 56,
+    "tasa_cancelacion": 26.2,
+    "reembolsados": 11,
+    "tasa_reembolso": 5.1,
+    "ingresos_cancelados": 571460.0,
+    "ingresos_reembolsados": 117590.0,
+    "ticket_valido": 13764.56,
+    "valor_cancelado_estimado": 770815.19,
+    "margen": 627630.0,
+    "margen_pct": 30.1,
+    "ingreso_mercancia": 2084600.0,
+    "base_margen": 2084600.0,
+    "coste": 1456970.0,
+    "cobertura_coste_pct": 100.0,
+    "categorias": [
+      {
+        "categoria": "Computación",
+        "unidades": 41,
+        "ingresos": 1089300.0,
+        "coste": 838200.0,
+        "margen": 251100.0,
+        "margen_pct": 23.1,
+        "pedidos": 37
+      },
+      {
+        "categoria": "Accesorios",
+        "unidades": 123,
+        "ingresos": 329320.0,
+        "coste": 202130.0,
+        "margen": 127190.0,
+        "margen_pct": 38.6,
+        "pedidos": 98
+      },
+      {
+        "categoria": "Almacenamiento",
+        "unidades": 64,
+        "ingresos": 235730.0,
+        "coste": 146410.0,
+        "margen": 89320.0,
+        "margen_pct": 37.9,
+        "pedidos": 56
+      },
+      {
+        "categoria": "Oficina",
+        "unidades": 23,
+        "ingresos": 184420.0,
+        "coste": 118010.0,
+        "margen": 66410.0,
+        "margen_pct": 36.0,
+        "pedidos": 23
+      },
+      {
+        "categoria": "Redes",
+        "unidades": 18,
+        "ingresos": 135300.0,
+        "coste": 83850.0,
+        "margen": 51450.0,
+        "margen_pct": 38.0,
+        "pedidos": 17
+      },
+      {
+        "categoria": "Energía",
+        "unidades": 23,
+        "ingresos": 110530.0,
+        "coste": 68370.0,
+        "margen": 42160.0,
+        "margen_pct": 38.1,
+        "pedidos": 22
+      }
+    ],
+    "productos": [
+      {
+        "id": 1,
+        "nombre": "Laptop 14\" Core i5 8GB/512GB",
+        "categoria": "Computación",
+        "unidades": 10,
+        "ingresos": 385000.0,
+        "pedidos": 10
+      },
+      {
+        "id": 2,
+        "nombre": "Laptop 15.6\" Ryzen 5 16GB/512GB",
+        "categoria": "Computación",
+        "unidades": 6,
+        "ingresos": 252000.0,
+        "pedidos": 6
+      },
+      {
+        "id": 4,
+        "nombre": "Monitor 24\" FHD IPS",
+        "categoria": "Computación",
+        "unidades": 13,
+        "ingresos": 180700.0,
+        "pedidos": 13
+      },
+      {
+        "id": 3,
+        "nombre": "Mini PC N100 8GB/256GB",
+        "categoria": "Computación",
+        "unidades": 7,
+        "ingresos": 173600.0,
+        "pedidos": 7
+      },
+      {
+        "id": 5,
+        "nombre": "Monitor 27\" QHD",
+        "categoria": "Computación",
+        "unidades": 5,
+        "ingresos": 98000.0,
+        "pedidos": 5
+      },
+      {
+        "id": 22,
+        "nombre": "Silla ergonómica de oficina",
+        "categoria": "Oficina",
+        "unidades": 4,
+        "ingresos": 89600.0,
+        "pedidos": 4
+      },
+      {
+        "id": 13,
+        "nombre": "SSD NVMe 512GB",
+        "categoria": "Almacenamiento",
+        "unidades": 13,
+        "ingresos": 70200.0,
+        "pedidos": 12
+      },
+      {
+        "id": 6,
+        "nombre": "Teclado mecánico 87 teclas",
+        "categoria": "Accesorios",
+        "unidades": 16,
+        "ingresos": 68000.0,
+        "pedidos": 15
+      },
+      {
+        "id": 10,
+        "nombre": "Auriculares con cancelación de ruido",
+        "categoria": "Accesorios",
+        "unidades": 10,
+        "ingresos": 67500.0,
+        "pedidos": 10
+      },
+      {
+        "id": 18,
+        "nombre": "Router Wi-Fi 6 AX1800",
+        "categoria": "Redes",
+        "unidades": 6,
+        "ingresos": 67200.0,
+        "pedidos": 6
+      },
+      {
+        "id": 14,
+        "nombre": "SSD NVMe 1TB",
+        "categoria": "Almacenamiento",
+        "unidades": 7,
+        "ingresos": 62300.0,
+        "pedidos": 7
+      },
+      {
+        "id": 26,
+        "nombre": "UPS 1000VA",
+        "categoria": "Energía",
+        "unidades": 4,
+        "ingresos": 61600.0,
+        "pedidos": 4
+      },
+      {
+        "id": 23,
+        "nombre": "Escritorio ajustable 120 cm",
+        "categoria": "Oficina",
+        "unidades": 2,
+        "ingresos": 55800.0,
+        "pedidos": 2
+      },
+      {
+        "id": 15,
+        "nombre": "Disco duro externo 2TB",
+        "categoria": "Almacenamiento",
+        "unidades": 5,
+        "ingresos": 48750.0,
+        "pedidos": 4
+      },
+      {
+        "id": 19,
+        "nombre": "Repetidor Wi-Fi malla",
+        "categoria": "Redes",
+        "unidades": 7,
+        "ingresos": 44100.0,
+        "pedidos": 7
+      },
+      {
+        "id": 9,
+        "nombre": "Combo teclado + mouse",
+        "categoria": "Accesorios",
+        "unidades": 15,
+        "ingresos": 43350.0,
+        "pedidos": 15
+      },
+      {
+        "id": 7,
+        "nombre": "Teclado inalámbrico compacto",
+        "categoria": "Accesorios",
+        "unidades": 19,
+        "ingresos": 41420.0,
+        "pedidos": 17
+      },
+      {
+        "id": 8,
+        "nombre": "Mouse inalámbrico ergonómico",
+        "categoria": "Accesorios",
+        "unidades": 26,
+        "ingresos": 37700.0,
+        "pedidos": 25
+      },
+      {
+        "id": 17,
+        "nombre": "Tarjeta microSD 256GB",
+        "categoria": "Almacenamiento",
+        "unidades": 18,
+        "ingresos": 29700.0,
+        "pedidos": 17
+      },
+      {
+        "id": 11,
+        "nombre": "Webcam Full HD 1080p",
+        "categoria": "Accesorios",
+        "unidades": 8,
+        "ingresos": 28800.0,
+        "pedidos": 8
+      },
+      {
+        "id": 28,
+        "nombre": "Batería portátil 20 000 mAh",
+        "categoria": "Energía",
+        "unidades": 7,
+        "ingresos": 26250.0,
+        "pedidos": 7
+      },
+      {
+        "id": 16,
+        "nombre": "Memoria USB 128GB",
+        "categoria": "Almacenamiento",
+        "unidades": 21,
+        "ingresos": 24780.0,
+        "pedidos": 19
+      },
+      {
+        "id": 12,
+        "nombre": "Hub USB-C 7 en 1",
+        "categoria": "Accesorios",
+        "unidades": 10,
+        "ingresos": 24500.0,
+        "pedidos": 10
+      },
+      {
+        "id": 20,
+        "nombre": "Switch 8 puertos gigabit",
+        "categoria": "Redes",
+        "unidades": 5,
+        "ingresos": 24000.0,
+        "pedidos": 5
+      },
+      {
+        "id": 27,
+        "nombre": "Regleta con protección 6 tomas",
+        "categoria": "Energía",
+        "unidades": 12,
+        "ingresos": 22680.0,
+        "pedidos": 11
+      },
+      {
+        "id": 24,
+        "nombre": "Lámpara LED de escritorio",
+        "categoria": "Oficina",
+        "unidades": 8,
+        "ingresos": 21200.0,
+        "pedidos": 8
+      },
+      {
+        "id": 21,
+        "nombre": "Cable HDMI 2.1 (2 m)",
+        "categoria": "Accesorios",
+        "unidades": 19,
+        "ingresos": 18050.0,
+        "pedidos": 19
+      },
+      {
+        "id": 25,
+        "nombre": "Soporte para laptop",
+        "categoria": "Oficina",
+        "unidades": 9,
+        "ingresos": 17820.0,
+        "pedidos": 9
+      }
+    ],
+    "provincias": [
+      {
+        "provincia": "La Habana",
+        "pedidos": 47,
+        "ingresos": 646550.0
+      },
+      {
+        "provincia": "Matanzas",
+        "pedidos": 21,
+        "ingresos": 272770.0
+      },
+      {
+        "provincia": "Villa Clara",
+        "pedidos": 18,
+        "ingresos": 217990.0
+      },
+      {
+        "provincia": "Holguín",
+        "pedidos": 14,
+        "ingresos": 216050.0
+      },
+      {
+        "provincia": "Camagüey",
+        "pedidos": 13,
+        "ingresos": 196060.0
+      },
+      {
+        "provincia": "Santiago de Cuba",
+        "pedidos": 14,
+        "ingresos": 193810.0
+      },
+      {
+        "provincia": "Cienfuegos",
+        "pedidos": 12,
+        "ingresos": 187990.0
+      },
+      {
+        "provincia": "Isla de la Juventud",
+        "pedidos": 9,
+        "ingresos": 131680.0
+      },
+      {
+        "provincia": "Pinar del Río",
+        "pedidos": 7,
+        "ingresos": 56700.0
+      },
+      {
+        "provincia": "Sancti Spíritus",
+        "pedidos": 3,
+        "ingresos": 55200.0
+      }
+    ],
+    "metodos_pago": [
+      {
+        "metodo": "enzona_wallet",
+        "intentos": 101,
+        "validos": 78,
+        "cancelados": 23,
+        "ingresos": 1197860.0
+      },
+      {
+        "metodo": "enzona_qr",
+        "intentos": 55,
+        "validos": 37,
+        "cancelados": 18,
+        "ingresos": 423620.0
+      },
+      {
+        "metodo": "enzona_qr_statico",
+        "intentos": 38,
+        "validos": 32,
+        "cancelados": 6,
+        "ingresos": 379750.0
+      },
+      {
+        "metodo": "transfermovil",
+        "intentos": 20,
+        "validos": 11,
+        "cancelados": 9,
+        "ingresos": 173570.0
+      }
+    ],
+    "pagos": {
+      "intentos": 187,
+      "completados": 136,
+      "fallidos": 34,
+      "reembolsados": 11,
+      "pendientes_verificacion": 6,
+      "exito_pct": 72.7,
+      "monto_completado": 1913400.0,
+      "monto_fallido": 351320.0,
+      "monto_reembolsado": 117590.0,
+      "confirmacion_mediana_min": 9.0,
+      "reembolso_mediana_dias": 5,
+      "pedidos_sin_pago": 5
+    },
+    "clientes": {
+      "compradores": 125,
+      "nuevos": 41,
+      "recurrentes": 54,
+      "reactivados": 30,
+      "pct_recurrentes": 67.2,
+      "pedidos_por_cliente": 1.26,
+      "recompra_pct": 76.0,
+      "top_clientes": [
+        {
+          "nombre": "Efraín Rodríguez",
+          "provincia": "Matanzas",
+          "pedidos": 2,
+          "ingresos": 100500.0
+        },
+        {
+          "nombre": "Jorge Ramírez",
+          "provincia": "Villa Clara",
+          "pedidos": 2,
+          "ingresos": 66740.0
+        },
+        {
+          "nombre": "Ileana Iglesias",
+          "provincia": "Cienfuegos",
+          "pedidos": 2,
+          "ingresos": 66290.0
+        },
+        {
+          "nombre": "Osvaldo Ramírez",
+          "provincia": "Isla de la Juventud",
+          "pedidos": 2,
+          "ingresos": 63670.0
+        },
+        {
+          "nombre": "Yaimara Sánchez",
+          "provincia": "La Habana",
+          "pedidos": 1,
+          "ingresos": 61600.0
+        }
+      ]
+    },
+    "cupones": {
+      "usos": 0,
+      "pedidos_con_cupon": 0,
+      "pct_pedidos_con_cupon": 0.0,
+      "descuento_total": 0.0,
+      "ticket_con_cupon": null,
+      "ticket_sin_cupon": 13764.56,
+      "pedidos_envio_gratis": 77,
+      "pct_envio_gratis": 36.0
+    },
+    "envios": {
+      "sla_dias": 7,
+      "domicilio": 191,
+      "recogida": 23,
+      "enviados": 116,
+      "entregados": 100,
+      "tasa_entrega": 63.3,
+      "dias_mediana": 6.38,
+      "a_tiempo_pct": 59.0,
+      "con_tracking": 79,
+      "pct_tracking": 36.9,
+      "pct_tracking_envios": 68.1,
+      "ingreso_envio": 125550.0
+    },
+    "stock": null,
+    "qr": {
+      "total": 44,
+      "sin_asignar": 14,
+      "asignados": 30,
+      "monto_sin_asignar": 62850.0
+    },
+    "serie_diaria": [
+      {
+        "dia": "2026-10-01",
+        "pedidos": 10,
+        "validos": 5,
+        "ingresos": 36890.0
+      },
+      {
+        "dia": "2026-10-02",
+        "pedidos": 3,
+        "validos": 3,
+        "ingresos": 62810.0
+      },
+      {
+        "dia": "2026-10-03",
+        "pedidos": 2,
+        "validos": 1,
+        "ingresos": 4750.0
+      },
+      {
+        "dia": "2026-10-04",
+        "pedidos": 2,
+        "validos": 2,
+        "ingresos": 18150.0
+      },
+      {
+        "dia": "2026-10-05",
+        "pedidos": 5,
+        "validos": 3,
+        "ingresos": 81950.0
+      },
+      {
+        "dia": "2026-10-06",
+        "pedidos": 5,
+        "validos": 4,
+        "ingresos": 26870.0
+      },
+      {
+        "dia": "2026-10-07",
+        "pedidos": 8,
+        "validos": 5,
+        "ingresos": 55280.0
+      },
+      {
+        "dia": "2026-10-08",
+        "pedidos": 8,
+        "validos": 5,
+        "ingresos": 26860.0
+      },
+      {
+        "dia": "2026-10-09",
+        "pedidos": 5,
+        "validos": 4,
+        "ingresos": 159650.0
+      },
+      {
+        "dia": "2026-10-10",
+        "pedidos": 1,
+        "validos": 1,
+        "ingresos": 2900.0
+      },
+      {
+        "dia": "2026-10-11",
+        "pedidos": 1,
+        "validos": 0,
+        "ingresos": 0.0
+      },
+      {
+        "dia": "2026-10-12",
+        "pedidos": 8,
+        "validos": 5,
+        "ingresos": 74050.0
+      },
+      {
+        "dia": "2026-10-13",
+        "pedidos": 3,
+        "validos": 2,
+        "ingresos": 41330.0
+      },
+      {
+        "dia": "2026-10-14",
+        "pedidos": 10,
+        "validos": 7,
+        "ingresos": 82330.0
+      },
+      {
+        "dia": "2026-10-15",
+        "pedidos": 12,
+        "validos": 9,
+        "ingresos": 137790.0
+      },
+      {
+        "dia": "2026-10-16",
+        "pedidos": 16,
+        "validos": 14,
+        "ingresos": 154750.0
+      },
+      {
+        "dia": "2026-10-17",
+        "pedidos": 8,
+        "validos": 5,
+        "ingresos": 127770.0
+      },
+      {
+        "dia": "2026-10-18",
+        "pedidos": 8,
+        "validos": 7,
+        "ingresos": 73520.0
+      },
+      {
+        "dia": "2026-10-19",
+        "pedidos": 12,
+        "validos": 8,
+        "ingresos": 113880.0
+      },
+      {
+        "dia": "2026-10-20",
+        "pedidos": 12,
+        "validos": 12,
+        "ingresos": 167290.0
+      },
+      {
+        "dia": "2026-10-21",
+        "pedidos": 7,
+        "validos": 4,
+        "ingresos": 56790.0
+      },
+      {
+        "dia": "2026-10-22",
+        "pedidos": 7,
+        "validos": 7,
+        "ingresos": 56920.0
+      },
+      {
+        "dia": "2026-10-23",
+        "pedidos": 9,
+        "validos": 6,
+        "ingresos": 87820.0
+      },
+      {
+        "dia": "2026-10-24",
+        "pedidos": 3,
+        "validos": 3,
+        "ingresos": 26030.0
+      },
+      {
+        "dia": "2026-10-25",
+        "pedidos": 2,
+        "validos": 2,
+        "ingresos": 4900.0
+      },
+      {
+        "dia": "2026-10-26",
+        "pedidos": 4,
+        "validos": 2,
+        "ingresos": 47430.0
+      },
+      {
+        "dia": "2026-10-27",
+        "pedidos": 8,
+        "validos": 6,
+        "ingresos": 70570.0
+      },
+      {
+        "dia": "2026-10-28",
+        "pedidos": 7,
+        "validos": 6,
+        "ingresos": 70420.0
+      },
+      {
+        "dia": "2026-10-29",
+        "pedidos": 13,
+        "validos": 10,
+        "ingresos": 127270.0
+      },
+      {
+        "dia": "2026-10-30",
+        "pedidos": 8,
+        "validos": 4,
+        "ingresos": 32360.0
+      },
+      {
+        "dia": "2026-10-31",
+        "pedidos": 7,
+        "validos": 6,
+        "ingresos": 145470.0
+      }
+    ],
+    "motivos_cancelacion": {
+      "pago_fallido": 27,
+      "sin_stock": 7,
+      "desistimiento": 15,
+      "duplicado": 7
+    }
+  },
+  "nov": {
+    "mes": "2026-11",
+    "etiqueta": "Noviembre 2026",
+    "periodo": "2026-11-01 → 2026-11-30",
+    "pedidos_total": 268,
+    "pedidos_validos": 236,
+    "tasa_validos": 88.1,
+    "ingresos": 3315232.0,
+    "ticket_medio": 14461.88,
+    "unidades": 472,
+    "descuentos": 90846.0,
+    "envio": 144800.0,
+    "cancelados": 32,
+    "tasa_cancelacion": 11.9,
+    "reembolsados": 10,
+    "tasa_reembolso": 3.7,
+    "ingresos_cancelados": 482792.0,
+    "ingresos_reembolsados": 171950.0,
+    "ticket_valido": 14047.59,
+    "valor_cancelado_estimado": 449522.98,
+    "margen": 906592.0,
+    "margen_pct": 28.5,
+    "ingreso_mercancia": 3266700.0,
+    "base_margen": 3183982.0,
+    "coste": 2277390.0,
+    "cobertura_coste_pct": 100.0,
+    "categorias": [
+      {
+        "categoria": "Computación",
+        "unidades": 61,
+        "ingresos": 1659900.0,
+        "coste": 1277600.0,
+        "margen": 382300.0,
+        "margen_pct": 23.0,
+        "pedidos": 55
+      },
+      {
+        "categoria": "Accesorios",
+        "unidades": 212,
+        "ingresos": 576620.0,
+        "coste": 354100.0,
+        "margen": 222520.0,
+        "margen_pct": 38.6,
+        "pedidos": 150
+      },
+      {
+        "categoria": "Almacenamiento",
+        "unidades": 99,
+        "ingresos": 355920.0,
+        "coste": 221010.0,
+        "margen": 134910.0,
+        "margen_pct": 37.9,
+        "pedidos": 86
+      },
+      {
+        "categoria": "Oficina",
+        "unidades": 43,
+        "ingresos": 342480.0,
+        "coste": 219300.0,
+        "margen": 123180.0,
+        "margen_pct": 36.0,
+        "pedidos": 40
+      },
+      {
+        "categoria": "Redes",
+        "unidades": 24,
+        "ingresos": 181400.0,
+        "coste": 112420.0,
+        "margen": 68980.0,
+        "margen_pct": 38.0,
+        "pedidos": 22
+      },
+      {
+        "categoria": "Energía",
+        "unidades": 33,
+        "ingresos": 150380.0,
+        "coste": 92960.0,
+        "margen": 57420.0,
+        "margen_pct": 38.2,
+        "pedidos": 31
+      }
+    ],
+    "productos": [
+      {
+        "id": 1,
+        "nombre": "Laptop 14\" Core i5 8GB/512GB",
+        "categoria": "Computación",
+        "unidades": 16,
+        "ingresos": 616000.0,
+        "pedidos": 15
+      },
+      {
+        "id": 2,
+        "nombre": "Laptop 15.6\" Ryzen 5 16GB/512GB",
+        "categoria": "Computación",
+        "unidades": 9,
+        "ingresos": 378000.0,
+        "pedidos": 9
+      },
+      {
+        "id": 3,
+        "nombre": "Mini PC N100 8GB/256GB",
+        "categoria": "Computación",
+        "unidades": 11,
+        "ingresos": 272800.0,
+        "pedidos": 10
+      },
+      {
+        "id": 4,
+        "nombre": "Monitor 24\" FHD IPS",
+        "categoria": "Computación",
+        "unidades": 17,
+        "ingresos": 236300.0,
+        "pedidos": 16
+      },
+      {
+        "id": 22,
+        "nombre": "Silla ergonómica de oficina",
+        "categoria": "Oficina",
+        "unidades": 7,
+        "ingresos": 156800.0,
+        "pedidos": 7
+      },
+      {
+        "id": 5,
+        "nombre": "Monitor 27\" QHD",
+        "categoria": "Computación",
+        "unidades": 8,
+        "ingresos": 156800.0,
+        "pedidos": 7
+      },
+      {
+        "id": 10,
+        "nombre": "Auriculares con cancelación de ruido",
+        "categoria": "Accesorios",
+        "unidades": 18,
+        "ingresos": 121500.0,
+        "pedidos": 15
+      },
+      {
+        "id": 23,
+        "nombre": "Escritorio ajustable 120 cm",
+        "categoria": "Oficina",
+        "unidades": 4,
+        "ingresos": 111600.0,
+        "pedidos": 4
+      },
+      {
+        "id": 6,
+        "nombre": "Teclado mecánico 87 teclas",
+        "categoria": "Accesorios",
+        "unidades": 26,
+        "ingresos": 110500.0,
+        "pedidos": 26
+      },
+      {
+        "id": 13,
+        "nombre": "SSD NVMe 512GB",
+        "categoria": "Almacenamiento",
+        "unidades": 19,
+        "ingresos": 102600.0,
+        "pedidos": 17
+      },
+      {
+        "id": 9,
+        "nombre": "Combo teclado + mouse",
+        "categoria": "Accesorios",
+        "unidades": 33,
+        "ingresos": 95370.0,
+        "pedidos": 32
+      },
+      {
+        "id": 18,
+        "nombre": "Router Wi-Fi 6 AX1800",
+        "categoria": "Redes",
+        "unidades": 8,
+        "ingresos": 89600.0,
+        "pedidos": 8
+      },
+      {
+        "id": 14,
+        "nombre": "SSD NVMe 1TB",
+        "categoria": "Almacenamiento",
+        "unidades": 10,
+        "ingresos": 89000.0,
+        "pedidos": 10
+      },
+      {
+        "id": 15,
+        "nombre": "Disco duro externo 2TB",
+        "categoria": "Almacenamiento",
+        "unidades": 8,
+        "ingresos": 78000.0,
+        "pedidos": 8
+      },
+      {
+        "id": 26,
+        "nombre": "UPS 1000VA",
+        "categoria": "Energía",
+        "unidades": 5,
+        "ingresos": 77000.0,
+        "pedidos": 5
+      },
+      {
+        "id": 7,
+        "nombre": "Teclado inalámbrico compacto",
+        "categoria": "Accesorios",
+        "unidades": 30,
+        "ingresos": 65400.0,
+        "pedidos": 30
+      },
+      {
+        "id": 19,
+        "nombre": "Repetidor Wi-Fi malla",
+        "categoria": "Redes",
+        "unidades": 10,
+        "ingresos": 63000.0,
+        "pedidos": 10
+      },
+      {
+        "id": 8,
+        "nombre": "Mouse inalámbrico ergonómico",
+        "categoria": "Accesorios",
+        "unidades": 43,
+        "ingresos": 62350.0,
+        "pedidos": 40
+      },
+      {
+        "id": 11,
+        "nombre": "Webcam Full HD 1080p",
+        "categoria": "Accesorios",
+        "unidades": 14,
+        "ingresos": 50400.0,
+        "pedidos": 14
+      },
+      {
+        "id": 17,
+        "nombre": "Tarjeta microSD 256GB",
+        "categoria": "Almacenamiento",
+        "unidades": 28,
+        "ingresos": 46200.0,
+        "pedidos": 28
+      },
+      {
+        "id": 24,
+        "nombre": "Lámpara LED de escritorio",
+        "categoria": "Oficina",
+        "unidades": 16,
+        "ingresos": 42400.0,
+        "pedidos": 16
+      },
+      {
+        "id": 12,
+        "nombre": "Hub USB-C 7 en 1",
+        "categoria": "Accesorios",
+        "unidades": 17,
+        "ingresos": 41650.0,
+        "pedidos": 17
+      },
+      {
+        "id": 28,
+        "nombre": "Batería portátil 20 000 mAh",
+        "categoria": "Energía",
+        "unidades": 11,
+        "ingresos": 41250.0,
+        "pedidos": 11
+      },
+      {
+        "id": 16,
+        "nombre": "Memoria USB 128GB",
+        "categoria": "Almacenamiento",
+        "unidades": 34,
+        "ingresos": 40120.0,
+        "pedidos": 33
+      },
+      {
+        "id": 27,
+        "nombre": "Regleta con protección 6 tomas",
+        "categoria": "Energía",
+        "unidades": 17,
+        "ingresos": 32130.0,
+        "pedidos": 17
+      },
+      {
+        "id": 25,
+        "nombre": "Soporte para laptop",
+        "categoria": "Oficina",
+        "unidades": 16,
+        "ingresos": 31680.0,
+        "pedidos": 16
+      },
+      {
+        "id": 21,
+        "nombre": "Cable HDMI 2.1 (2 m)",
+        "categoria": "Accesorios",
+        "unidades": 31,
+        "ingresos": 29450.0,
+        "pedidos": 30
+      },
+      {
+        "id": 20,
+        "nombre": "Switch 8 puertos gigabit",
+        "categoria": "Redes",
+        "unidades": 6,
+        "ingresos": 28800.0,
+        "pedidos": 6
+      }
+    ],
+    "provincias": [
+      {
+        "provincia": "La Habana",
+        "pedidos": 70,
+        "ingresos": 1007311.0
+      },
+      {
+        "provincia": "Santiago de Cuba",
+        "pedidos": 36,
+        "ingresos": 693235.0
+      },
+      {
+        "provincia": "Holguín",
+        "pedidos": 34,
+        "ingresos": 464604.0
+      },
+      {
+        "provincia": "Camagüey",
+        "pedidos": 29,
+        "ingresos": 293482.0
+      },
+      {
+        "provincia": "Matanzas",
+        "pedidos": 18,
+        "ingresos": 229772.0
+      },
+      {
+        "provincia": "Villa Clara",
+        "pedidos": 19,
+        "ingresos": 178418.0
+      },
+      {
+        "provincia": "Pinar del Río",
+        "pedidos": 11,
+        "ingresos": 161337.0
+      },
+      {
+        "provincia": "Isla de la Juventud",
+        "pedidos": 9,
+        "ingresos": 153500.0
+      },
+      {
+        "provincia": "Cienfuegos",
+        "pedidos": 7,
+        "ingresos": 116303.0
+      },
+      {
+        "provincia": "Sancti Spíritus",
+        "pedidos": 3,
+        "ingresos": 17270.0
+      }
+    ],
+    "metodos_pago": [
+      {
+        "metodo": "enzona_wallet",
+        "intentos": 111,
+        "validos": 98,
+        "cancelados": 13,
+        "ingresos": 1294787.0
+      },
+      {
+        "metodo": "enzona_qr",
+        "intentos": 72,
+        "validos": 63,
+        "cancelados": 9,
+        "ingresos": 944861.0
+      },
+      {
+        "metodo": "enzona_qr_statico",
+        "intentos": 57,
+        "validos": 49,
+        "cancelados": 8,
+        "ingresos": 703840.0
+      },
+      {
+        "metodo": "transfermovil",
+        "intentos": 28,
+        "validos": 26,
+        "cancelados": 2,
+        "ingresos": 371744.0
+      }
+    ],
+    "pagos": {
+      "intentos": 255,
+      "completados": 223,
+      "fallidos": 20,
+      "reembolsados": 10,
+      "pendientes_verificacion": 2,
+      "exito_pct": 87.5,
+      "monto_completado": 3108546.0,
+      "monto_fallido": 221620.0,
+      "monto_reembolsado": 171950.0,
+      "confirmacion_mediana_min": 3.0,
+      "reembolso_mediana_dias": 2.0,
+      "pedidos_sin_pago": 1
+    },
+    "clientes": {
+      "compradores": 163,
+      "nuevos": 66,
+      "recurrentes": 48,
+      "reactivados": 49,
+      "pct_recurrentes": 59.5,
+      "pedidos_por_cliente": 1.45,
+      "recompra_pct": 72.4,
+      "top_clientes": [
+        {
+          "nombre": "Gretel Rivero",
+          "provincia": "Matanzas",
+          "pedidos": 3,
+          "ingresos": 100473.0
+        },
+        {
+          "nombre": "Sandra Álvarez",
+          "provincia": "Santiago de Cuba",
+          "pedidos": 2,
+          "ingresos": 96750.0
+        },
+        {
+          "nombre": "Carlos Aguilar",
+          "provincia": "Holguín",
+          "pedidos": 3,
+          "ingresos": 83335.0
+        },
+        {
+          "nombre": "Carlos Iglesias",
+          "provincia": "Santiago de Cuba",
+          "pedidos": 1,
+          "ingresos": 68600.0
+        },
+        {
+          "nombre": "Ernesto López",
+          "provincia": "La Habana",
+          "pedidos": 3,
+          "ingresos": 66640.0
+        }
+      ]
+    },
+    "cupones": {
+      "usos": 75,
+      "pedidos_con_cupon": 75,
+      "pct_pedidos_con_cupon": 31.8,
+      "descuento_total": 90846.0,
+      "ticket_con_cupon": 14311.09,
+      "ticket_sin_cupon": 13924.84,
+      "pedidos_envio_gratis": 116,
+      "pct_envio_gratis": 43.3
+    },
+    "envios": {
+      "sla_dias": 7,
+      "domicilio": 239,
+      "recogida": 29,
+      "enviados": 194,
+      "entregados": 172,
+      "tasa_entrega": 72.9,
+      "dias_mediana": 5.38,
+      "a_tiempo_pct": 87.8,
+      "con_tracking": 194,
+      "pct_tracking": 72.4,
+      "pct_tracking_envios": 100.0,
+      "ingreso_envio": 144800.0
+    },
+    "stock": {
+      "skus": 28,
+      "agotados": 0,
+      "bajo_minimo": 1,
+      "unidades_disponibles": 1803,
+      "cobertura_global_dias": 115.0,
+      "detalle": [
+        {
+          "id": 8,
+          "nombre": "Mouse inalámbrico ergonómico",
+          "categoria": "Accesorios",
+          "disponible": 210,
+          "reservado": 0,
+          "minimo": 30,
+          "coste": 890,
+          "precio": 1450,
+          "unidades_mes": 43,
+          "cobertura_dias": 147.0
+        },
+        {
+          "id": 16,
+          "nombre": "Memoria USB 128GB",
+          "categoria": "Almacenamiento",
+          "disponible": 260,
+          "reservado": 0,
+          "minimo": 40,
+          "coste": 720,
+          "precio": 1180,
+          "unidades_mes": 34,
+          "cobertura_dias": 229.0
+        },
+        {
+          "id": 9,
+          "nombre": "Combo teclado + mouse",
+          "categoria": "Accesorios",
+          "disponible": 74,
+          "reservado": 0,
+          "minimo": 15,
+          "coste": 1790,
+          "precio": 2890,
+          "unidades_mes": 33,
+          "cobertura_dias": 67.0
+        },
+        {
+          "id": 21,
+          "nombre": "Cable HDMI 2.1 (2 m)",
+          "categoria": "Accesorios",
+          "disponible": 320,
+          "reservado": 0,
+          "minimo": 40,
+          "coste": 570,
+          "precio": 950,
+          "unidades_mes": 31,
+          "cobertura_dias": 310.0
+        },
+        {
+          "id": 7,
+          "nombre": "Teclado inalámbrico compacto",
+          "categoria": "Accesorios",
+          "disponible": 118,
+          "reservado": 0,
+          "minimo": 20,
+          "coste": 1330,
+          "precio": 2180,
+          "unidades_mes": 30,
+          "cobertura_dias": 118.0
+        },
+        {
+          "id": 17,
+          "nombre": "Tarjeta microSD 256GB",
+          "categoria": "Almacenamiento",
+          "disponible": 145,
+          "reservado": 0,
+          "minimo": 25,
+          "coste": 1010,
+          "precio": 1650,
+          "unidades_mes": 28,
+          "cobertura_dias": 155.0
+        },
+        {
+          "id": 6,
+          "nombre": "Teclado mecánico 87 teclas",
+          "categoria": "Accesorios",
+          "disponible": 62,
+          "reservado": 0,
+          "minimo": 12,
+          "coste": 2600,
+          "precio": 4250,
+          "unidades_mes": 26,
+          "cobertura_dias": 72.0
+        },
+        {
+          "id": 13,
+          "nombre": "SSD NVMe 512GB",
+          "categoria": "Almacenamiento",
+          "disponible": 47,
+          "reservado": 0,
+          "minimo": 10,
+          "coste": 3350,
+          "precio": 5400,
+          "unidades_mes": 19,
+          "cobertura_dias": 74.0
+        },
+        {
+          "id": 10,
+          "nombre": "Auriculares con cancelación de ruido",
+          "categoria": "Accesorios",
+          "disponible": 41,
+          "reservado": 0,
+          "minimo": 10,
+          "coste": 4150,
+          "precio": 6750,
+          "unidades_mes": 18,
+          "cobertura_dias": 68.0
+        },
+        {
+          "id": 4,
+          "nombre": "Monitor 24\" FHD IPS",
+          "categoria": "Computación",
+          "disponible": 23,
+          "reservado": 0,
+          "minimo": 6,
+          "coste": 10600,
+          "precio": 13900,
+          "unidades_mes": 17,
+          "cobertura_dias": 41.0
+        },
+        {
+          "id": 12,
+          "nombre": "Hub USB-C 7 en 1",
+          "categoria": "Accesorios",
+          "disponible": 58,
+          "reservado": 0,
+          "minimo": 12,
+          "coste": 1510,
+          "precio": 2450,
+          "unidades_mes": 17,
+          "cobertura_dias": 102.0
+        },
+        {
+          "id": 27,
+          "nombre": "Regleta con protección 6 tomas",
+          "categoria": "Energía",
+          "disponible": 88,
+          "reservado": 0,
+          "minimo": 15,
+          "coste": 1150,
+          "precio": 1890,
+          "unidades_mes": 17,
+          "cobertura_dias": 155.0
+        },
+        {
+          "id": 1,
+          "nombre": "Laptop 14\" Core i5 8GB/512GB",
+          "categoria": "Computación",
+          "disponible": 14,
+          "reservado": 0,
+          "minimo": 4,
+          "coste": 29600,
+          "precio": 38500,
+          "unidades_mes": 16,
+          "cobertura_dias": 26.0
+        },
+        {
+          "id": 24,
+          "nombre": "Lámpara LED de escritorio",
+          "categoria": "Oficina",
+          "disponible": 44,
+          "reservado": 0,
+          "minimo": 10,
+          "coste": 1640,
+          "precio": 2650,
+          "unidades_mes": 16,
+          "cobertura_dias": 82.0
+        },
+        {
+          "id": 25,
+          "nombre": "Soporte para laptop",
+          "categoria": "Oficina",
+          "disponible": 71,
+          "reservado": 0,
+          "minimo": 12,
+          "coste": 1210,
+          "precio": 1980,
+          "unidades_mes": 16,
+          "cobertura_dias": 133.0
+        },
+        {
+          "id": 11,
+          "nombre": "Webcam Full HD 1080p",
+          "categoria": "Accesorios",
+          "disponible": 33,
+          "reservado": 0,
+          "minimo": 8,
+          "coste": 2230,
+          "precio": 3600,
+          "unidades_mes": 14,
+          "cobertura_dias": 71.0
+        },
+        {
+          "id": 3,
+          "nombre": "Mini PC N100 8GB/256GB",
+          "categoria": "Computación",
+          "disponible": 11,
+          "reservado": 0,
+          "minimo": 4,
+          "coste": 19300,
+          "precio": 24800,
+          "unidades_mes": 11,
+          "cobertura_dias": 30.0
+        },
+        {
+          "id": 28,
+          "nombre": "Batería portátil 20 000 mAh",
+          "categoria": "Energía",
+          "disponible": 54,
+          "reservado": 0,
+          "minimo": 12,
+          "coste": 2310,
+          "precio": 3750,
+          "unidades_mes": 11,
+          "cobertura_dias": 147.0
+        },
+        {
+          "id": 14,
+          "nombre": "SSD NVMe 1TB",
+          "categoria": "Almacenamiento",
+          "disponible": 12,
+          "reservado": 0,
+          "minimo": 12,
+          "coste": 5580,
+          "precio": 8900,
+          "unidades_mes": 10,
+          "cobertura_dias": 36.0
+        },
+        {
+          "id": 19,
+          "nombre": "Repetidor Wi-Fi malla",
+          "categoria": "Redes",
+          "disponible": 26,
+          "reservado": 0,
+          "minimo": 8,
+          "coste": 3900,
+          "precio": 6300,
+          "unidades_mes": 10,
+          "cobertura_dias": 78.0
+        },
+        {
+          "id": 2,
+          "nombre": "Laptop 15.6\" Ryzen 5 16GB/512GB",
+          "categoria": "Computación",
+          "disponible": 6,
+          "reservado": 0,
+          "minimo": 3,
+          "coste": 32300,
+          "precio": 42000,
+          "unidades_mes": 9,
+          "cobertura_dias": 20.0
+        },
+        {
+          "id": 5,
+          "nombre": "Monitor 27\" QHD",
+          "categoria": "Computación",
+          "disponible": 8,
+          "reservado": 0,
+          "minimo": 4,
+          "coste": 15100,
+          "precio": 19600,
+          "unidades_mes": 8,
+          "cobertura_dias": 30.0
+        },
+        {
+          "id": 15,
+          "nombre": "Disco duro externo 2TB",
+          "categoria": "Almacenamiento",
+          "disponible": 19,
+          "reservado": 0,
+          "minimo": 6,
+          "coste": 6100,
+          "precio": 9750,
+          "unidades_mes": 8,
+          "cobertura_dias": 71.0
+        },
+        {
+          "id": 18,
+          "nombre": "Router Wi-Fi 6 AX1800",
+          "categoria": "Redes",
+          "disponible": 17,
+          "reservado": 0,
+          "minimo": 6,
+          "coste": 6950,
+          "precio": 11200,
+          "unidades_mes": 8,
+          "cobertura_dias": 64.0
+        },
+        {
+          "id": 22,
+          "nombre": "Silla ergonómica de oficina",
+          "categoria": "Oficina",
+          "disponible": 9,
+          "reservado": 0,
+          "minimo": 4,
+          "coste": 14300,
+          "precio": 22400,
+          "unidades_mes": 7,
+          "cobertura_dias": 39.0
+        },
+        {
+          "id": 20,
+          "nombre": "Switch 8 puertos gigabit",
+          "categoria": "Redes",
+          "disponible": 15,
+          "reservado": 0,
+          "minimo": 5,
+          "coste": 2970,
+          "precio": 4800,
+          "unidades_mes": 6,
+          "cobertura_dias": 75.0
+        },
+        {
+          "id": 26,
+          "nombre": "UPS 1000VA",
+          "categoria": "Energía",
+          "disponible": 13,
+          "reservado": 0,
+          "minimo": 4,
+          "coste": 9600,
+          "precio": 15400,
+          "unidades_mes": 5,
+          "cobertura_dias": 78.0
+        },
+        {
+          "id": 23,
+          "nombre": "Escritorio ajustable 120 cm",
+          "categoria": "Oficina",
+          "disponible": 5,
+          "reservado": 0,
+          "minimo": 2,
+          "coste": 18400,
+          "precio": 27900,
+          "unidades_mes": 4,
+          "cobertura_dias": 38.0
+        }
+      ]
+    },
+    "qr": {
+      "total": 53,
+      "sin_asignar": 4,
+      "asignados": 49,
+      "monto_sin_asignar": 22200.0
+    },
+    "serie_diaria": [
+      {
+        "dia": "2026-11-01",
+        "pedidos": 2,
+        "validos": 1,
+        "ingresos": 3455.0
+      },
+      {
+        "dia": "2026-11-02",
+        "pedidos": 3,
+        "validos": 3,
+        "ingresos": 27720.0
+      },
+      {
+        "dia": "2026-11-03",
+        "pedidos": 5,
+        "validos": 4,
+        "ingresos": 125611.0
+      },
+      {
+        "dia": "2026-11-04",
+        "pedidos": 5,
+        "validos": 3,
+        "ingresos": 14455.0
+      },
+      {
+        "dia": "2026-11-05",
+        "pedidos": 6,
+        "validos": 5,
+        "ingresos": 58262.0
+      },
+      {
+        "dia": "2026-11-06",
+        "pedidos": 1,
+        "validos": 0,
+        "ingresos": 0.0
+      },
+      {
+        "dia": "2026-11-07",
+        "pedidos": 4,
+        "validos": 4,
+        "ingresos": 69300.0
+      },
+      {
+        "dia": "2026-11-08",
+        "pedidos": 5,
+        "validos": 4,
+        "ingresos": 53510.0
+      },
+      {
+        "dia": "2026-11-09",
+        "pedidos": 5,
+        "validos": 5,
+        "ingresos": 87883.0
+      },
+      {
+        "dia": "2026-11-10",
+        "pedidos": 6,
+        "validos": 5,
+        "ingresos": 56157.0
+      },
+      {
+        "dia": "2026-11-11",
+        "pedidos": 12,
+        "validos": 12,
+        "ingresos": 121065.0
+      },
+      {
+        "dia": "2026-11-12",
+        "pedidos": 7,
+        "validos": 5,
+        "ingresos": 133790.0
+      },
+      {
+        "dia": "2026-11-13",
+        "pedidos": 19,
+        "validos": 16,
+        "ingresos": 211376.0
+      },
+      {
+        "dia": "2026-11-14",
+        "pedidos": 4,
+        "validos": 2,
+        "ingresos": 30630.0
+      },
+      {
+        "dia": "2026-11-15",
+        "pedidos": 3,
+        "validos": 3,
+        "ingresos": 56275.0
+      },
+      {
+        "dia": "2026-11-16",
+        "pedidos": 8,
+        "validos": 8,
+        "ingresos": 163372.0
+      },
+      {
+        "dia": "2026-11-17",
+        "pedidos": 13,
+        "validos": 13,
+        "ingresos": 190888.0
+      },
+      {
+        "dia": "2026-11-18",
+        "pedidos": 10,
+        "validos": 8,
+        "ingresos": 52972.0
+      },
+      {
+        "dia": "2026-11-19",
+        "pedidos": 10,
+        "validos": 8,
+        "ingresos": 110075.0
+      },
+      {
+        "dia": "2026-11-20",
+        "pedidos": 15,
+        "validos": 14,
+        "ingresos": 220112.0
+      },
+      {
+        "dia": "2026-11-21",
+        "pedidos": 3,
+        "validos": 3,
+        "ingresos": 6835.0
+      },
+      {
+        "dia": "2026-11-22",
+        "pedidos": 12,
+        "validos": 12,
+        "ingresos": 138397.0
+      },
+      {
+        "dia": "2026-11-23",
+        "pedidos": 13,
+        "validos": 12,
+        "ingresos": 200094.0
+      },
+      {
+        "dia": "2026-11-24",
+        "pedidos": 21,
+        "validos": 19,
+        "ingresos": 245258.0
+      },
+      {
+        "dia": "2026-11-25",
+        "pedidos": 16,
+        "validos": 13,
+        "ingresos": 191310.0
+      },
+      {
+        "dia": "2026-11-26",
+        "pedidos": 15,
+        "validos": 15,
+        "ingresos": 315463.0
+      },
+      {
+        "dia": "2026-11-27",
+        "pedidos": 16,
+        "validos": 14,
+        "ingresos": 111187.0
+      },
+      {
+        "dia": "2026-11-28",
+        "pedidos": 3,
+        "validos": 2,
+        "ingresos": 6552.0
+      },
+      {
+        "dia": "2026-11-29",
+        "pedidos": 6,
+        "validos": 5,
+        "ingresos": 98403.0
+      },
+      {
+        "dia": "2026-11-30",
+        "pedidos": 20,
+        "validos": 18,
+        "ingresos": 214825.0
+      }
+    ],
+    "motivos_cancelacion": {
+      "pago_fallido": 14,
+      "sin_stock": 0,
+      "desistimiento": 12,
+      "duplicado": 6
+    }
+  },
+  "sep": {
+    "mes": "2026-09",
+    "etiqueta": "Septiembre 2026",
+    "periodo": "2026-09-01 → 2026-09-30",
+    "pedidos_total": 158,
+    "pedidos_validos": 122,
+    "tasa_validos": 77.2,
+    "ingresos": 1725400.0,
+    "ticket_medio": 14268.33,
+    "unidades": 232,
+    "descuentos": 0.0,
+    "envio": 85050.0,
+    "cancelados": 36,
+    "tasa_cancelacion": 22.8,
+    "reembolsados": 7,
+    "tasa_reembolso": 4.4,
+    "ingresos_cancelados": 402600.0,
+    "ingresos_reembolsados": 120690.0,
+    "ticket_valido": 14142.62,
+    "valor_cancelado_estimado": 509134.43,
+    "margen": 504070.0,
+    "margen_pct": 30.3,
+    "ingreso_mercancia": 1663800.0,
+    "base_margen": 1663800.0,
+    "coste": 1159730.0,
+    "cobertura_coste_pct": 100.0,
+    "categorias": [
+      {
+        "categoria": "Computación",
+        "unidades": 32,
+        "ingresos": 842200.0,
+        "coste": 648200.0,
+        "margen": 194000.0,
+        "margen_pct": 23.0,
+        "pedidos": 31
+      },
+      {
+        "categoria": "Accesorios",
+        "unidades": 97,
+        "ingresos": 261080.0,
+        "coste": 160240.0,
+        "margen": 100840.0,
+        "margen_pct": 38.6,
+        "pedidos": 74
+      },
+      {
+        "categoria": "Almacenamiento",
+        "unidades": 51,
+        "ingresos": 189560.0,
+        "coste": 117760.0,
+        "margen": 71800.0,
+        "margen_pct": 37.9,
+        "pedidos": 43
+      },
+      {
+        "categoria": "Oficina",
+        "unidades": 19,
+        "ingresos": 175160.0,
+        "coste": 112310.0,
+        "margen": 62850.0,
+        "margen_pct": 35.9,
+        "pedidos": 19
+      },
+      {
+        "categoria": "Redes",
+        "unidades": 14,
+        "ingresos": 108200.0,
+        "coste": 67060.0,
+        "margen": 41140.0,
+        "margen_pct": 38.0,
+        "pedidos": 14
+      },
+      {
+        "categoria": "Energía",
+        "unidades": 19,
+        "ingresos": 87600.0,
+        "coste": 54160.0,
+        "margen": 33440.0,
+        "margen_pct": 38.2,
+        "pedidos": 19
+      }
+    ],
+    "productos": [
+      {
+        "id": 1,
+        "nombre": "Laptop 14\" Core i5 8GB/512GB",
+        "categoria": "Computación",
+        "unidades": 8,
+        "ingresos": 308000.0,
+        "pedidos": 8
+      },
+      {
+        "id": 2,
+        "nombre": "Laptop 15.6\" Ryzen 5 16GB/512GB",
+        "categoria": "Computación",
+        "unidades": 4,
+        "ingresos": 168000.0,
+        "pedidos": 4
+      },
+      {
+        "id": 3,
+        "nombre": "Mini PC N100 8GB/256GB",
+        "categoria": "Computación",
+        "unidades": 6,
+        "ingresos": 148800.0,
+        "pedidos": 6
+      },
+      {
+        "id": 4,
+        "nombre": "Monitor 24\" FHD IPS",
+        "categoria": "Computación",
+        "unidades": 10,
+        "ingresos": 139000.0,
+        "pedidos": 10
+      },
+      {
+        "id": 22,
+        "nombre": "Silla ergonómica de oficina",
+        "categoria": "Oficina",
+        "unidades": 4,
+        "ingresos": 89600.0,
+        "pedidos": 4
+      },
+      {
+        "id": 5,
+        "nombre": "Monitor 27\" QHD",
+        "categoria": "Computación",
+        "unidades": 4,
+        "ingresos": 78400.0,
+        "pedidos": 4
+      },
+      {
+        "id": 18,
+        "nombre": "Router Wi-Fi 6 AX1800",
+        "categoria": "Redes",
+        "unidades": 5,
+        "ingresos": 56000.0,
+        "pedidos": 5
+      },
+      {
+        "id": 23,
+        "nombre": "Escritorio ajustable 120 cm",
+        "categoria": "Oficina",
+        "unidades": 2,
+        "ingresos": 55800.0,
+        "pedidos": 2
+      },
+      {
+        "id": 6,
+        "nombre": "Teclado mecánico 87 teclas",
+        "categoria": "Accesorios",
+        "unidades": 13,
+        "ingresos": 55250.0,
+        "pedidos": 13
+      },
+      {
+        "id": 10,
+        "nombre": "Auriculares con cancelación de ruido",
+        "categoria": "Accesorios",
+        "unidades": 8,
+        "ingresos": 54000.0,
+        "pedidos": 8
+      },
+      {
+        "id": 13,
+        "nombre": "SSD NVMe 512GB",
+        "categoria": "Almacenamiento",
+        "unidades": 10,
+        "ingresos": 54000.0,
+        "pedidos": 10
+      },
+      {
+        "id": 14,
+        "nombre": "SSD NVMe 1TB",
+        "categoria": "Almacenamiento",
+        "unidades": 6,
+        "ingresos": 53400.0,
+        "pedidos": 6
+      },
+      {
+        "id": 26,
+        "nombre": "UPS 1000VA",
+        "categoria": "Energía",
+        "unidades": 3,
+        "ingresos": 46200.0,
+        "pedidos": 3
+      },
+      {
+        "id": 15,
+        "nombre": "Disco duro externo 2TB",
+        "categoria": "Almacenamiento",
+        "unidades": 4,
+        "ingresos": 39000.0,
+        "pedidos": 4
+      },
+      {
+        "id": 19,
+        "nombre": "Repetidor Wi-Fi malla",
+        "categoria": "Redes",
+        "unidades": 6,
+        "ingresos": 37800.0,
+        "pedidos": 6
+      },
+      {
+        "id": 9,
+        "nombre": "Combo teclado + mouse",
+        "categoria": "Accesorios",
+        "unidades": 12,
+        "ingresos": 34680.0,
+        "pedidos": 12
+      },
+      {
+        "id": 7,
+        "nombre": "Teclado inalámbrico compacto",
+        "categoria": "Accesorios",
+        "unidades": 15,
+        "ingresos": 32700.0,
+        "pedidos": 15
+      },
+      {
+        "id": 8,
+        "nombre": "Mouse inalámbrico ergonómico",
+        "categoria": "Accesorios",
+        "unidades": 20,
+        "ingresos": 29000.0,
+        "pedidos": 20
+      },
+      {
+        "id": 17,
+        "nombre": "Tarjeta microSD 256GB",
+        "categoria": "Almacenamiento",
+        "unidades": 14,
+        "ingresos": 23100.0,
+        "pedidos": 14
+      },
+      {
+        "id": 28,
+        "nombre": "Batería portátil 20 000 mAh",
+        "categoria": "Energía",
+        "unidades": 6,
+        "ingresos": 22500.0,
+        "pedidos": 6
+      },
+      {
+        "id": 11,
+        "nombre": "Webcam Full HD 1080p",
+        "categoria": "Accesorios",
+        "unidades": 6,
+        "ingresos": 21600.0,
+        "pedidos": 6
+      },
+      {
+        "id": 16,
+        "nombre": "Memoria USB 128GB",
+        "categoria": "Almacenamiento",
+        "unidades": 17,
+        "ingresos": 20060.0,
+        "pedidos": 17
+      },
+      {
+        "id": 12,
+        "nombre": "Hub USB-C 7 en 1",
+        "categoria": "Accesorios",
+        "unidades": 8,
+        "ingresos": 19600.0,
+        "pedidos": 8
+      },
+      {
+        "id": 27,
+        "nombre": "Regleta con protección 6 tomas",
+        "categoria": "Energía",
+        "unidades": 10,
+        "ingresos": 18900.0,
+        "pedidos": 10
+      },
+      {
+        "id": 24,
+        "nombre": "Lámpara LED de escritorio",
+        "categoria": "Oficina",
+        "unidades": 6,
+        "ingresos": 15900.0,
+        "pedidos": 6
+      },
+      {
+        "id": 20,
+        "nombre": "Switch 8 puertos gigabit",
+        "categoria": "Redes",
+        "unidades": 3,
+        "ingresos": 14400.0,
+        "pedidos": 3
+      },
+      {
+        "id": 21,
+        "nombre": "Cable HDMI 2.1 (2 m)",
+        "categoria": "Accesorios",
+        "unidades": 15,
+        "ingresos": 14250.0,
+        "pedidos": 13
+      },
+      {
+        "id": 25,
+        "nombre": "Soporte para laptop",
+        "categoria": "Oficina",
+        "unidades": 7,
+        "ingresos": 13860.0,
+        "pedidos": 7
+      }
+    ],
+    "provincias": [
+      {
+        "provincia": "La Habana",
+        "pedidos": 40,
+        "ingresos": 503960.0
+      },
+      {
+        "provincia": "Matanzas",
+        "pedidos": 21,
+        "ingresos": 356280.0
+      },
+      {
+        "provincia": "Camagüey",
+        "pedidos": 14,
+        "ingresos": 218150.0
+      },
+      {
+        "provincia": "Villa Clara",
+        "pedidos": 11,
+        "ingresos": 204460.0
+      },
+      {
+        "provincia": "Santiago de Cuba",
+        "pedidos": 8,
+        "ingresos": 151330.0
+      },
+      {
+        "provincia": "Cienfuegos",
+        "pedidos": 10,
+        "ingresos": 122740.0
+      },
+      {
+        "provincia": "Holguín",
+        "pedidos": 8,
+        "ingresos": 119820.0
+      },
+      {
+        "provincia": "Isla de la Juventud",
+        "pedidos": 6,
+        "ingresos": 37610.0
+      },
+      {
+        "provincia": "Pinar del Río",
+        "pedidos": 3,
+        "ingresos": 7920.0
+      },
+      {
+        "provincia": "Sancti Spíritus",
+        "pedidos": 1,
+        "ingresos": 3130.0
+      }
+    ],
+    "metodos_pago": [
+      {
+        "metodo": "enzona_wallet",
+        "intentos": 65,
+        "validos": 49,
+        "cancelados": 16,
+        "ingresos": 679670.0
+      },
+      {
+        "metodo": "enzona_qr",
+        "intentos": 54,
+        "validos": 41,
+        "cancelados": 13,
+        "ingresos": 558780.0
+      },
+      {
+        "metodo": "enzona_qr_statico",
+        "intentos": 28,
+        "validos": 22,
+        "cancelados": 6,
+        "ingresos": 303410.0
+      },
+      {
+        "metodo": "transfermovil",
+        "intentos": 11,
+        "validos": 10,
+        "cancelados": 1,
+        "ingresos": 183540.0
+      }
+    ],
+    "pagos": {
+      "intentos": 144,
+      "completados": 115,
+      "fallidos": 22,
+      "reembolsados": 7,
+      "pendientes_verificacion": 0,
+      "exito_pct": 79.9,
+      "monto_completado": 1604710.0,
+      "monto_fallido": 234300.0,
+      "monto_reembolsado": 120690.0,
+      "confirmacion_mediana_min": 3.0,
+      "reembolso_mediana_dias": 6,
+      "pedidos_sin_pago": 0
+    },
+    "clientes": {
+      "compradores": 94,
+      "nuevos": 31,
+      "recurrentes": 42,
+      "reactivados": 21,
+      "pct_recurrentes": 67.0,
+      "pedidos_por_cliente": 1.3,
+      "recompra_pct": 72.3,
+      "top_clientes": [
+        {
+          "nombre": "Wilfredo Zamora",
+          "provincia": "La Habana",
+          "pedidos": 2,
+          "ingresos": 71530.0
+        },
+        {
+          "nombre": "Alain Aguilar",
+          "provincia": "Matanzas",
+          "pedidos": 3,
+          "ingresos": 67870.0
+        },
+        {
+          "nombre": "Alejandro Fernández",
+          "provincia": "Holguín",
+          "pedidos": 3,
+          "ingresos": 65460.0
+        },
+        {
+          "nombre": "Mayelín Díaz",
+          "provincia": "Matanzas",
+          "pedidos": 2,
+          "ingresos": 64900.0
+        },
+        {
+          "nombre": "Yanet Hernández",
+          "provincia": "La Habana",
+          "pedidos": 2,
+          "ingresos": 60330.0
+        }
+      ]
+    },
+    "cupones": {
+      "usos": 0,
+      "pedidos_con_cupon": 0,
+      "pct_pedidos_con_cupon": 0.0,
+      "descuento_total": 0.0,
+      "ticket_con_cupon": null,
+      "ticket_sin_cupon": 14142.62,
+      "pedidos_envio_gratis": 61,
+      "pct_envio_gratis": 38.6
+    },
+    "envios": {
+      "sla_dias": 7,
+      "domicilio": 140,
+      "recogida": 18,
+      "enviados": 103,
+      "entregados": 96,
+      "tasa_entrega": 78.7,
+      "dias_mediana": 6.25,
+      "a_tiempo_pct": 60.4,
+      "con_tracking": 63,
+      "pct_tracking": 39.9,
+      "pct_tracking_envios": 61.2,
+      "ingreso_envio": 85050.0
+    },
+    "stock": null,
+    "qr": {
+      "total": 25,
+      "sin_asignar": 3,
+      "asignados": 22,
+      "monto_sin_asignar": 33980.0
+    },
+    "serie_diaria": [
+      {
+        "dia": "2026-09-01",
+        "pedidos": 7,
+        "validos": 6,
+        "ingresos": 58620.0
+      },
+      {
+        "dia": "2026-09-02",
+        "pedidos": 7,
+        "validos": 6,
+        "ingresos": 76400.0
+      },
+      {
+        "dia": "2026-09-03",
+        "pedidos": 5,
+        "validos": 4,
+        "ingresos": 27050.0
+      },
+      {
+        "dia": "2026-09-04",
+        "pedidos": 5,
+        "validos": 3,
+        "ingresos": 50020.0
+      },
+      {
+        "dia": "2026-09-05",
+        "pedidos": 2,
+        "validos": 1,
+        "ingresos": 2100.0
+      },
+      {
+        "dia": "2026-09-06",
+        "pedidos": 1,
+        "validos": 1,
+        "ingresos": 3550.0
+      },
+      {
+        "dia": "2026-09-07",
+        "pedidos": 7,
+        "validos": 4,
+        "ingresos": 61980.0
+      },
+      {
+        "dia": "2026-09-08",
+        "pedidos": 10,
+        "validos": 5,
+        "ingresos": 56720.0
+      },
+      {
+        "dia": "2026-09-09",
+        "pedidos": 2,
+        "validos": 2,
+        "ingresos": 11670.0
+      },
+      {
+        "dia": "2026-09-10",
+        "pedidos": 5,
+        "validos": 4,
+        "ingresos": 125350.0
+      },
+      {
+        "dia": "2026-09-11",
+        "pedidos": 9,
+        "validos": 5,
+        "ingresos": 65920.0
+      },
+      {
+        "dia": "2026-09-12",
+        "pedidos": 2,
+        "validos": 1,
+        "ingresos": 2540.0
+      },
+      {
+        "dia": "2026-09-13",
+        "pedidos": 6,
+        "validos": 4,
+        "ingresos": 46610.0
+      },
+      {
+        "dia": "2026-09-14",
+        "pedidos": 7,
+        "validos": 6,
+        "ingresos": 66830.0
+      },
+      {
+        "dia": "2026-09-15",
+        "pedidos": 5,
+        "validos": 5,
+        "ingresos": 106820.0
+      },
+      {
+        "dia": "2026-09-16",
+        "pedidos": 6,
+        "validos": 5,
+        "ingresos": 20670.0
+      },
+      {
+        "dia": "2026-09-17",
+        "pedidos": 7,
+        "validos": 7,
+        "ingresos": 161330.0
+      },
+      {
+        "dia": "2026-09-18",
+        "pedidos": 8,
+        "validos": 7,
+        "ingresos": 110760.0
+      },
+      {
+        "dia": "2026-09-19",
+        "pedidos": 6,
+        "validos": 4,
+        "ingresos": 79750.0
+      },
+      {
+        "dia": "2026-09-20",
+        "pedidos": 4,
+        "validos": 3,
+        "ingresos": 30580.0
+      },
+      {
+        "dia": "2026-09-21",
+        "pedidos": 1,
+        "validos": 1,
+        "ingresos": 14850.0
+      },
+      {
+        "dia": "2026-09-22",
+        "pedidos": 5,
+        "validos": 4,
+        "ingresos": 45970.0
+      },
+      {
+        "dia": "2026-09-23",
+        "pedidos": 6,
+        "validos": 5,
+        "ingresos": 34290.0
+      },
+      {
+        "dia": "2026-09-24",
+        "pedidos": 5,
+        "validos": 3,
+        "ingresos": 21280.0
+      },
+      {
+        "dia": "2026-09-25",
+        "pedidos": 6,
+        "validos": 6,
+        "ingresos": 152930.0
+      },
+      {
+        "dia": "2026-09-26",
+        "pedidos": 4,
+        "validos": 3,
+        "ingresos": 69350.0
+      },
+      {
+        "dia": "2026-09-27",
+        "pedidos": 3,
+        "validos": 2,
+        "ingresos": 62300.0
+      },
+      {
+        "dia": "2026-09-28",
+        "pedidos": 3,
+        "validos": 3,
+        "ingresos": 10480.0
+      },
+      {
+        "dia": "2026-09-29",
+        "pedidos": 7,
+        "validos": 7,
+        "ingresos": 89360.0
+      },
+      {
+        "dia": "2026-09-30",
+        "pedidos": 7,
+        "validos": 5,
+        "ingresos": 59320.0
+      }
+    ],
+    "motivos_cancelacion": {
+      "pago_fallido": 19,
+      "sin_stock": 7,
+      "desistimiento": 7,
+      "duplicado": 3
+    }
+  },
+  "ago": {
+    "mes": "2026-08",
+    "etiqueta": "Agosto 2026",
+    "periodo": "2026-08-01 → 2026-08-31",
+    "pedidos_total": 132,
+    "pedidos_validos": 99,
+    "tasa_validos": 75.0,
+    "ingresos": 1419350.0,
+    "ticket_medio": 14079.67,
+    "unidades": 188,
+    "descuentos": 0.0,
+    "envio": 76500.0,
+    "cancelados": 33,
+    "tasa_cancelacion": 25.0,
+    "reembolsados": 6,
+    "tasa_reembolso": 4.5,
+    "ingresos_cancelados": 387480.0,
+    "ingresos_reembolsados": 101350.0,
+    "ticket_valido": 14336.87,
+    "valor_cancelado_estimado": 473116.67,
+    "margen": 412160.0,
+    "margen_pct": 30.2,
+    "ingreso_mercancia": 1363150.0,
+    "base_margen": 1363150.0,
+    "coste": 950990.0,
+    "cobertura_coste_pct": 100.0,
+    "categorias": [
+      {
+        "categoria": "Computación",
+        "unidades": 26,
+        "ingresos": 693000.0,
+        "coste": 533400.0,
+        "margen": 159600.0,
+        "margen_pct": 23.0,
+        "pedidos": 25
+      },
+      {
+        "categoria": "Accesorios",
+        "unidades": 79,
+        "ingresos": 213560.0,
+        "coste": 131090.0,
+        "margen": 82470.0,
+        "margen_pct": 38.6,
+        "pedidos": 61
+      },
+      {
+        "categoria": "Almacenamiento",
+        "unidades": 42,
+        "ingresos": 161370.0,
+        "coste": 100290.0,
+        "margen": 61080.0,
+        "margen_pct": 37.9,
+        "pedidos": 38
+      },
+      {
+        "categoria": "Oficina",
+        "unidades": 15,
+        "ingresos": 146150.0,
+        "coste": 93950.0,
+        "margen": 52200.0,
+        "margen_pct": 35.7,
+        "pedidos": 14
+      },
+      {
+        "categoria": "Redes",
+        "unidades": 11,
+        "ingresos": 84400.0,
+        "coste": 52310.0,
+        "margen": 32090.0,
+        "margen_pct": 38.0,
+        "pedidos": 11
+      },
+      {
+        "categoria": "Energía",
+        "unidades": 15,
+        "ingresos": 64670.0,
+        "coste": 39950.0,
+        "margen": 24720.0,
+        "margen_pct": 38.2,
+        "pedidos": 14
+      }
+    ],
+    "productos": [
+      {
+        "id": 1,
+        "nombre": "Laptop 14\" Core i5 8GB/512GB",
+        "categoria": "Computación",
+        "unidades": 6,
+        "ingresos": 231000.0,
+        "pedidos": 6
+      },
+      {
+        "id": 2,
+        "nombre": "Laptop 15.6\" Ryzen 5 16GB/512GB",
+        "categoria": "Computación",
+        "unidades": 4,
+        "ingresos": 168000.0,
+        "pedidos": 4
+      },
+      {
+        "id": 3,
+        "nombre": "Mini PC N100 8GB/256GB",
+        "categoria": "Computación",
+        "unidades": 5,
+        "ingresos": 124000.0,
+        "pedidos": 5
+      },
+      {
+        "id": 4,
+        "nombre": "Monitor 24\" FHD IPS",
+        "categoria": "Computación",
+        "unidades": 8,
+        "ingresos": 111200.0,
+        "pedidos": 8
+      },
+      {
+        "id": 22,
+        "nombre": "Silla ergonómica de oficina",
+        "categoria": "Oficina",
+        "unidades": 3,
+        "ingresos": 67200.0,
+        "pedidos": 3
+      },
+      {
+        "id": 5,
+        "nombre": "Monitor 27\" QHD",
+        "categoria": "Computación",
+        "unidades": 3,
+        "ingresos": 58800.0,
+        "pedidos": 3
+      },
+      {
+        "id": 23,
+        "nombre": "Escritorio ajustable 120 cm",
+        "categoria": "Oficina",
+        "unidades": 2,
+        "ingresos": 55800.0,
+        "pedidos": 2
+      },
+      {
+        "id": 10,
+        "nombre": "Auriculares con cancelación de ruido",
+        "categoria": "Accesorios",
+        "unidades": 7,
+        "ingresos": 47250.0,
+        "pedidos": 7
+      },
+      {
+        "id": 18,
+        "nombre": "Router Wi-Fi 6 AX1800",
+        "categoria": "Redes",
+        "unidades": 4,
+        "ingresos": 44800.0,
+        "pedidos": 4
+      },
+      {
+        "id": 14,
+        "nombre": "SSD NVMe 1TB",
+        "categoria": "Almacenamiento",
+        "unidades": 5,
+        "ingresos": 44500.0,
+        "pedidos": 5
+      },
+      {
+        "id": 13,
+        "nombre": "SSD NVMe 512GB",
+        "categoria": "Almacenamiento",
+        "unidades": 8,
+        "ingresos": 43200.0,
+        "pedidos": 8
+      },
+      {
+        "id": 6,
+        "nombre": "Teclado mecánico 87 teclas",
+        "categoria": "Accesorios",
+        "unidades": 10,
+        "ingresos": 42500.0,
+        "pedidos": 10
+      },
+      {
+        "id": 15,
+        "nombre": "Disco duro externo 2TB",
+        "categoria": "Almacenamiento",
+        "unidades": 4,
+        "ingresos": 39000.0,
+        "pedidos": 4
+      },
+      {
+        "id": 26,
+        "nombre": "UPS 1000VA",
+        "categoria": "Energía",
+        "unidades": 2,
+        "ingresos": 30800.0,
+        "pedidos": 2
+      },
+      {
+        "id": 9,
+        "nombre": "Combo teclado + mouse",
+        "categoria": "Accesorios",
+        "unidades": 10,
+        "ingresos": 28900.0,
+        "pedidos": 8
+      },
+      {
+        "id": 7,
+        "nombre": "Teclado inalámbrico compacto",
+        "categoria": "Accesorios",
+        "unidades": 12,
+        "ingresos": 26160.0,
+        "pedidos": 12
+      },
+      {
+        "id": 19,
+        "nombre": "Repetidor Wi-Fi malla",
+        "categoria": "Redes",
+        "unidades": 4,
+        "ingresos": 25200.0,
+        "pedidos": 4
+      },
+      {
+        "id": 8,
+        "nombre": "Mouse inalámbrico ergonómico",
+        "categoria": "Accesorios",
+        "unidades": 17,
+        "ingresos": 24650.0,
+        "pedidos": 16
+      },
+      {
+        "id": 28,
+        "nombre": "Batería portátil 20 000 mAh",
+        "categoria": "Energía",
+        "unidades": 5,
+        "ingresos": 18750.0,
+        "pedidos": 5
+      },
+      {
+        "id": 17,
+        "nombre": "Tarjeta microSD 256GB",
+        "categoria": "Almacenamiento",
+        "unidades": 11,
+        "ingresos": 18150.0,
+        "pedidos": 11
+      },
+      {
+        "id": 11,
+        "nombre": "Webcam Full HD 1080p",
+        "categoria": "Accesorios",
+        "unidades": 5,
+        "ingresos": 18000.0,
+        "pedidos": 5
+      },
+      {
+        "id": 16,
+        "nombre": "Memoria USB 128GB",
+        "categoria": "Almacenamiento",
+        "unidades": 14,
+        "ingresos": 16520.0,
+        "pedidos": 13
+      },
+      {
+        "id": 27,
+        "nombre": "Regleta con protección 6 tomas",
+        "categoria": "Energía",
+        "unidades": 8,
+        "ingresos": 15120.0,
+        "pedidos": 8
+      },
+      {
+        "id": 12,
+        "nombre": "Hub USB-C 7 en 1",
+        "categoria": "Accesorios",
+        "unidades": 6,
+        "ingresos": 14700.0,
+        "pedidos": 6
+      },
+      {
+        "id": 20,
+        "nombre": "Switch 8 puertos gigabit",
+        "categoria": "Redes",
+        "unidades": 3,
+        "ingresos": 14400.0,
+        "pedidos": 3
+      },
+      {
+        "id": 24,
+        "nombre": "Lámpara LED de escritorio",
+        "categoria": "Oficina",
+        "unidades": 5,
+        "ingresos": 13250.0,
+        "pedidos": 5
+      },
+      {
+        "id": 21,
+        "nombre": "Cable HDMI 2.1 (2 m)",
+        "categoria": "Accesorios",
+        "unidades": 12,
+        "ingresos": 11400.0,
+        "pedidos": 10
+      },
+      {
+        "id": 25,
+        "nombre": "Soporte para laptop",
+        "categoria": "Oficina",
+        "unidades": 5,
+        "ingresos": 9900.0,
+        "pedidos": 5
+      }
+    ],
+    "provincias": [
+      {
+        "provincia": "La Habana",
+        "pedidos": 45,
+        "ingresos": 633160.0
+      },
+      {
+        "provincia": "Matanzas",
+        "pedidos": 14,
+        "ingresos": 274860.0
+      },
+      {
+        "provincia": "Santiago de Cuba",
+        "pedidos": 15,
+        "ingresos": 203840.0
+      },
+      {
+        "provincia": "Camagüey",
+        "pedidos": 9,
+        "ingresos": 128020.0
+      },
+      {
+        "provincia": "Pinar del Río",
+        "pedidos": 4,
+        "ingresos": 73510.0
+      },
+      {
+        "provincia": "Villa Clara",
+        "pedidos": 4,
+        "ingresos": 27280.0
+      },
+      {
+        "provincia": "Cienfuegos",
+        "pedidos": 2,
+        "ingresos": 25530.0
+      },
+      {
+        "provincia": "Holguín",
+        "pedidos": 3,
+        "ingresos": 24500.0
+      },
+      {
+        "provincia": "Sancti Spíritus",
+        "pedidos": 1,
+        "ingresos": 14390.0
+      },
+      {
+        "provincia": "Isla de la Juventud",
+        "pedidos": 2,
+        "ingresos": 14260.0
+      }
+    ],
+    "metodos_pago": [
+      {
+        "metodo": "enzona_wallet",
+        "intentos": 65,
+        "validos": 47,
+        "cancelados": 18,
+        "ingresos": 715690.0
+      },
+      {
+        "metodo": "enzona_qr",
+        "intentos": 34,
+        "validos": 25,
+        "cancelados": 9,
+        "ingresos": 207640.0
+      },
+      {
+        "metodo": "enzona_qr_statico",
+        "intentos": 23,
+        "validos": 19,
+        "cancelados": 4,
+        "ingresos": 332370.0
+      },
+      {
+        "metodo": "transfermovil",
+        "intentos": 10,
+        "validos": 8,
+        "cancelados": 2,
+        "ingresos": 163650.0
+      }
+    ],
+    "pagos": {
+      "intentos": 120,
+      "completados": 93,
+      "fallidos": 21,
+      "reembolsados": 6,
+      "pendientes_verificacion": 0,
+      "exito_pct": 77.5,
+      "monto_completado": 1318000.0,
+      "monto_fallido": 236020.0,
+      "monto_reembolsado": 101350.0,
+      "confirmacion_mediana_min": 3.0,
+      "reembolso_mediana_dias": 7.5,
+      "pedidos_sin_pago": 0
+    },
+    "clientes": {
+      "compradores": 77,
+      "nuevos": 28,
+      "recurrentes": 33,
+      "reactivados": 16,
+      "pct_recurrentes": 63.6,
+      "pedidos_por_cliente": 1.29,
+      "recompra_pct": 76.6,
+      "top_clientes": [
+        {
+          "nombre": "Lianet Santos",
+          "provincia": "Matanzas",
+          "pedidos": 1,
+          "ingresos": 72080.0
+        },
+        {
+          "nombre": "Yoandy García",
+          "provincia": "La Habana",
+          "pedidos": 1,
+          "ingresos": 58700.0
+        },
+        {
+          "nombre": "Lianet Valdés",
+          "provincia": "Camagüey",
+          "pedidos": 1,
+          "ingresos": 52400.0
+        },
+        {
+          "nombre": "Rosario Brito",
+          "provincia": "La Habana",
+          "pedidos": 1,
+          "ingresos": 48300.0
+        },
+        {
+          "nombre": "Eliécer Pérez",
+          "provincia": "La Habana",
+          "pedidos": 1,
+          "ingresos": 45750.0
+        }
+      ]
+    },
+    "cupones": {
+      "usos": 0,
+      "pedidos_con_cupon": 0,
+      "pct_pedidos_con_cupon": 0.0,
+      "descuento_total": 0.0,
+      "ticket_con_cupon": null,
+      "ticket_sin_cupon": 14336.87,
+      "pedidos_envio_gratis": 44,
+      "pct_envio_gratis": 33.3
+    },
+    "envios": {
+      "sla_dias": 7,
+      "domicilio": 122,
+      "recogida": 10,
+      "enviados": 83,
+      "entregados": 77,
+      "tasa_entrega": 77.8,
+      "dias_mediana": 6.42,
+      "a_tiempo_pct": 59.7,
+      "con_tracking": 55,
+      "pct_tracking": 41.7,
+      "pct_tracking_envios": 66.3,
+      "ingreso_envio": 76500.0
+    },
+    "stock": null,
+    "qr": {
+      "total": 21,
+      "sin_asignar": 2,
+      "asignados": 19,
+      "monto_sin_asignar": 19330.0
+    },
+    "serie_diaria": [
+      {
+        "dia": "2026-08-01",
+        "pedidos": 4,
+        "validos": 3,
+        "ingresos": 41030.0
+      },
+      {
+        "dia": "2026-08-02",
+        "pedidos": 3,
+        "validos": 1,
+        "ingresos": 9200.0
+      },
+      {
+        "dia": "2026-08-03",
+        "pedidos": 3,
+        "validos": 3,
+        "ingresos": 25690.0
+      },
+      {
+        "dia": "2026-08-04",
+        "pedidos": 4,
+        "validos": 2,
+        "ingresos": 41800.0
+      },
+      {
+        "dia": "2026-08-05",
+        "pedidos": 4,
+        "validos": 3,
+        "ingresos": 31530.0
+      },
+      {
+        "dia": "2026-08-06",
+        "pedidos": 5,
+        "validos": 5,
+        "ingresos": 37270.0
+      },
+      {
+        "dia": "2026-08-07",
+        "pedidos": 7,
+        "validos": 5,
+        "ingresos": 93360.0
+      },
+      {
+        "dia": "2026-08-08",
+        "pedidos": 3,
+        "validos": 2,
+        "ingresos": 12280.0
+      },
+      {
+        "dia": "2026-08-09",
+        "pedidos": 5,
+        "validos": 4,
+        "ingresos": 70850.0
+      },
+      {
+        "dia": "2026-08-10",
+        "pedidos": 1,
+        "validos": 1,
+        "ingresos": 10400.0
+      },
+      {
+        "dia": "2026-08-11",
+        "pedidos": 6,
+        "validos": 5,
+        "ingresos": 49960.0
+      },
+      {
+        "dia": "2026-08-12",
+        "pedidos": 7,
+        "validos": 5,
+        "ingresos": 122720.0
+      },
+      {
+        "dia": "2026-08-13",
+        "pedidos": 6,
+        "validos": 4,
+        "ingresos": 46420.0
+      },
+      {
+        "dia": "2026-08-14",
+        "pedidos": 3,
+        "validos": 3,
+        "ingresos": 87150.0
+      },
+      {
+        "dia": "2026-08-15",
+        "pedidos": 3,
+        "validos": 3,
+        "ingresos": 12210.0
+      },
+      {
+        "dia": "2026-08-16",
+        "pedidos": 3,
+        "validos": 2,
+        "ingresos": 11130.0
+      },
+      {
+        "dia": "2026-08-17",
+        "pedidos": 6,
+        "validos": 4,
+        "ingresos": 39370.0
+      },
+      {
+        "dia": "2026-08-18",
+        "pedidos": 4,
+        "validos": 4,
+        "ingresos": 55760.0
+      },
+      {
+        "dia": "2026-08-19",
+        "pedidos": 7,
+        "validos": 4,
+        "ingresos": 72380.0
+      },
+      {
+        "dia": "2026-08-20",
+        "pedidos": 5,
+        "validos": 4,
+        "ingresos": 11010.0
+      },
+      {
+        "dia": "2026-08-21",
+        "pedidos": 7,
+        "validos": 6,
+        "ingresos": 109990.0
+      },
+      {
+        "dia": "2026-08-22",
+        "pedidos": 1,
+        "validos": 0,
+        "ingresos": 0.0
+      },
+      {
+        "dia": "2026-08-23",
+        "pedidos": 2,
+        "validos": 1,
+        "ingresos": 12450.0
+      },
+      {
+        "dia": "2026-08-24",
+        "pedidos": 5,
+        "validos": 3,
+        "ingresos": 84300.0
+      },
+      {
+        "dia": "2026-08-25",
+        "pedidos": 2,
+        "validos": 2,
+        "ingresos": 12690.0
+      },
+      {
+        "dia": "2026-08-26",
+        "pedidos": 6,
+        "validos": 4,
+        "ingresos": 27890.0
+      },
+      {
+        "dia": "2026-08-27",
+        "pedidos": 7,
+        "validos": 6,
+        "ingresos": 144900.0
+      },
+      {
+        "dia": "2026-08-28",
+        "pedidos": 9,
+        "validos": 7,
+        "ingresos": 126130.0
+      },
+      {
+        "dia": "2026-08-31",
+        "pedidos": 4,
+        "validos": 3,
+        "ingresos": 19480.0
+      }
+    ],
+    "motivos_cancelacion": {
+      "pago_fallido": 18,
+      "sin_stock": 6,
+      "desistimiento": 6,
+      "duplicado": 3
+    }
+  },
+  "delta": {
+    "ingresos": {
+      "abs": 1140432.0,
+      "pct": 52.4
+    },
+    "pedidos_validos": {
+      "abs": 78,
+      "pct": 49.4
+    },
+    "ticket_medio": {
+      "abs": 1548.72,
+      "pct": 12.0
+    },
+    "ticket_valido": {
+      "abs": 283.03,
+      "pct": 2.1
+    },
+    "unidades": {
+      "abs": 180,
+      "pct": 61.6
+    },
+    "tasa_cancelacion": {
+      "abs": -14.3,
+      "pct": -54.6
+    },
+    "margen": {
+      "abs": 278962.0,
+      "pct": 44.4
+    },
+    "margen_pct": {
+      "abs": -1.6,
+      "pct": -5.3
+    },
+    "pagos_exito": {
+      "abs": 14.8,
+      "pct": 20.4
+    },
+    "conversion": {
+      "abs": 0.27,
+      "pct": 8.1
+    },
+    "clientes_nuevos": {
+      "abs": 25,
+      "pct": 61.0
+    },
+    "compradores": {
+      "abs": 38,
+      "pct": 30.4
+    },
+    "recompra": {
+      "abs": -3.6,
+      "pct": -4.7
+    },
+    "entregas_tiempo": {
+      "abs": 28.8,
+      "pct": 48.8
+    },
+    "dias_entrega": {
+      "abs": -1.0,
+      "pct": -15.7
+    },
+    "reembolso_dias": {
+      "abs": -3.0,
+      "pct": -60.0
+    }
+  },
+  "funnel": {
+    "oct": {
+      "visitas": 6900,
+      "carrito": 1180,
+      "checkout": 845,
+      "compra": 231,
+      "pct_visita_carrito": 17.1,
+      "pct_carrito_checkout": 71.6,
+      "pct_checkout_compra": 27.3,
+      "pct_conversion": 3.35
+    },
+    "nov": {
+      "visitas": 7400,
+      "carrito": 1490,
+      "checkout": 1190,
+      "compra": 268,
+      "pct_visita_carrito": 20.1,
+      "pct_carrito_checkout": 79.9,
+      "pct_checkout_compra": 22.5,
+      "pct_conversion": 3.62
+    }
+  },
+  "puente": {
+    "inicio": 2174800.0,
+    "efecto_volumen": 548781.31,
+    "efecto_cancelacion": 524854.13,
+    "efecto_ticket": 66796.56,
+    "final": 3315232.0,
+    "var_total": 1140432.0,
+    "pedidos_extra": 54,
+    "validos_extra": 78,
+    "ticket_valido_oct": 13764.56,
+    "ticket_valido_nov": 14047.59
+  },
+  "cohorte_oct": {
+    "nuevos": 41,
+    "retenidos": 11,
+    "retencion_pct": 26.8
+  },
+  "serie_mensual": [
+    {
+      "mes": "2026-01",
+      "etiqueta": "Enero 2026",
+      "total": 96,
+      "validos": 75,
+      "ingresos": 1075670.0,
+      "ticket": 14532.14,
+      "cancelacion": 21.9
+    },
+    {
+      "mes": "2026-02",
+      "etiqueta": "Febrero 2026",
+      "total": 104,
+      "validos": 82,
+      "ingresos": 1156490.0,
+      "ticket": 13536.1,
+      "cancelacion": 21.2
+    },
+    {
+      "mes": "2026-03",
+      "etiqueta": "Marzo 2026",
+      "total": 118,
+      "validos": 93,
+      "ingresos": 1307260.0,
+      "ticket": 13885.68,
+      "cancelacion": 21.2
+    },
+    {
+      "mes": "2026-04",
+      "etiqueta": "Abril 2026",
+      "total": 126,
+      "validos": 99,
+      "ingresos": 1422150.0,
+      "ticket": 14172.69,
+      "cancelacion": 21.4
+    },
+    {
+      "mes": "2026-05",
+      "etiqueta": "Mayo 2026",
+      "total": 138,
+      "validos": 108,
+      "ingresos": 1547130.0,
+      "ticket": 13938.14,
+      "cancelacion": 21.7
+    },
+    {
+      "mes": "2026-06",
+      "etiqueta": "Junio 2026",
+      "total": 152,
+      "validos": 119,
+      "ingresos": 1691900.0,
+      "ticket": 14142.86,
+      "cancelacion": 21.7
+    },
+    {
+      "mes": "2026-07",
+      "etiqueta": "Julio 2026",
+      "total": 161,
+      "validos": 126,
+      "ingresos": 1804600.0,
+      "ticket": 13724.79,
+      "cancelacion": 21.7
+    },
+    {
+      "mes": "2026-08",
+      "etiqueta": "Agosto 2026",
+      "total": 132,
+      "validos": 99,
+      "ingresos": 1419350.0,
+      "ticket": 14079.67,
+      "cancelacion": 25.0
+    },
+    {
+      "mes": "2026-09",
+      "etiqueta": "Septiembre 2026",
+      "total": 158,
+      "validos": 122,
+      "ingresos": 1725400.0,
+      "ticket": 14268.33,
+      "cancelacion": 22.8
+    },
+    {
+      "mes": "2026-10",
+      "etiqueta": "Octubre 2026",
+      "total": 214,
+      "validos": 158,
+      "ingresos": 2174800.0,
+      "ticket": 12913.16,
+      "cancelacion": 26.2
+    },
+    {
+      "mes": "2026-11",
+      "etiqueta": "Noviembre 2026",
+      "total": 268,
+      "validos": 236,
+      "ingresos": 3315232.0,
+      "ticket": 14461.88,
+      "cancelacion": 11.9
+    }
+  ],
+  "semanal": {
+    "oct": [
+      {
+        "semana": 1,
+        "desde": "01/10",
+        "hasta": "07/10",
+        "pedidos": 35,
+        "validos": 23,
+        "ingresos": 286700.0,
+        "cancelados": 12
+      },
+      {
+        "semana": 2,
+        "desde": "08/10",
+        "hasta": "14/10",
+        "pedidos": 36,
+        "validos": 24,
+        "ingresos": 387120.0,
+        "cancelados": 12
+      },
+      {
+        "semana": 3,
+        "desde": "15/10",
+        "hasta": "21/10",
+        "pedidos": 75,
+        "validos": 59,
+        "ingresos": 831790.0,
+        "cancelados": 16
+      },
+      {
+        "semana": 4,
+        "desde": "22/10",
+        "hasta": "28/10",
+        "pedidos": 40,
+        "validos": 32,
+        "ingresos": 364090.0,
+        "cancelados": 8
+      },
+      {
+        "semana": 5,
+        "desde": "29/10",
+        "hasta": "31/10",
+        "pedidos": 28,
+        "validos": 20,
+        "ingresos": 305100.0,
+        "cancelados": 8
+      }
+    ],
+    "nov": [
+      {
+        "semana": 1,
+        "desde": "01/11",
+        "hasta": "07/11",
+        "pedidos": 26,
+        "validos": 20,
+        "ingresos": 298803.0,
+        "cancelados": 6
+      },
+      {
+        "semana": 2,
+        "desde": "08/11",
+        "hasta": "14/11",
+        "pedidos": 58,
+        "validos": 49,
+        "ingresos": 694411.0,
+        "cancelados": 9
+      },
+      {
+        "semana": 3,
+        "desde": "15/11",
+        "hasta": "21/11",
+        "pedidos": 62,
+        "validos": 57,
+        "ingresos": 800529.0,
+        "cancelados": 5
+      },
+      {
+        "semana": 4,
+        "desde": "22/11",
+        "hasta": "28/11",
+        "pedidos": 96,
+        "validos": 87,
+        "ingresos": 1208261.0,
+        "cancelados": 9
+      },
+      {
+        "semana": 5,
+        "desde": "29/11",
+        "hasta": "30/11",
+        "pedidos": 26,
+        "validos": 23,
+        "ingresos": 313228.0,
+        "cancelados": 3
+      }
+    ]
+  }
+}

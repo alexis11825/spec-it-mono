@@ -1,0 +1,1222 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>spec-it-mono documentation</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+        <link rel="stylesheet" href="../styles/postmark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">spec-it-mono documentation</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search"><input type="text" placeholder="Type to search"></div>            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content component">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Components</li>
+  <li class="breadcrumb-item"
+  >
+  SettingsComponent</li>
+</ol>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" class="nav-link"
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+        <li class="nav-item">
+            <a href="#tree" class="nav-link"
+                role="tab" id="tree-tab" data-bs-toggle="tab" data-link="dom-tree">DOM Tree</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info"><p class="comment">
+    <h3>File</h3>
+</p>
+<p class="comment">
+    <code>apps/myfrontend/src/pages/settings/settings.component.ts</code>
+</p>
+
+
+
+
+    <p class="comment">
+        <h3>Implements</h3>
+    </p>
+    <p class="comment">
+                <code>OnInit</code>
+    </p>
+
+
+<section data-compodoc="block-metadata">
+    <h3>Metadata</h3>
+    <table class="table table-sm table-hover metadata">
+        <tbody>
+
+
+
+
+
+
+
+
+
+
+
+
+            <tr>
+                <td class="col-md-3">selector</td>
+                <td class="col-md-9"><code>app-settings</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">standalone</td>
+                <td class="col-md-9"><code>true</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">imports</td>
+                <td class="col-md-9">
+                            <code>CommonModule</code>
+                            <code>RouterModule</code>
+                                <code><a href="../components/ThemeToggleComponent.html" target="_self" >ThemeToggleComponent</a></code>
+                                <code><a href="../components/PasswordChangeComponent.html" target="_self" >PasswordChangeComponent</a></code>
+                            <code>NgClass</code>
+                </td>
+            </tr>
+
+
+
+            <tr>
+                <td class="col-md-3">template</td>
+                <td class="col-md-9"><pre class="line-numbers"><code class="language-html">&lt;div class&#x3D;&quot;max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8&quot;&gt;
+  &lt;div class&#x3D;&quot;bg-white dark:bg-gray-800 shadow rounded-lg&quot;&gt;
+    &lt;div class&#x3D;&quot;px-4 py-5 sm:px-6 border-b border-gray-200 dark:border-gray-700&quot;&gt;
+      &lt;h1 class&#x3D;&quot;text-2xl font-bold text-gray-900 dark:text-white&quot;&gt;Configuración&lt;/h1&gt;
+      &lt;p class&#x3D;&quot;mt-1 text-sm text-gray-500 dark:text-gray-400&quot;&gt;
+        Personaliza tu cuenta y preferencias
+      &lt;/p&gt;
+    &lt;/div&gt;
+
+    &lt;div class&#x3D;&quot;px-4 py-6 sm:p-6&quot;&gt;
+      &lt;div class&#x3D;&quot;grid grid-cols-1 gap-6&quot;&gt;
+        &lt;!-- Cambio de contraseña --&gt;
+        &lt;div class&#x3D;&quot;border border-gray-200 dark:border-gray-700 rounded-lg p-6&quot;&gt;
+          &lt;h2 class&#x3D;&quot;text-xl font-semibold text-gray-900 dark:text-white mb-4&quot;&gt;Seguridad&lt;/h2&gt;
+          &lt;app-password-change&gt;&lt;/app-password-change&gt;
+        &lt;/div&gt;
+
+        &lt;!-- Preferencias de tema --&gt;
+        &lt;div class&#x3D;&quot;border border-gray-200 dark:border-gray-700 rounded-lg p-6&quot;&gt;
+          &lt;h2 class&#x3D;&quot;text-xl font-semibold text-gray-900 dark:text-white mb-4&quot;&gt;Apariencia&lt;/h2&gt;
+          &lt;div class&#x3D;&quot;flex items-center justify-between&quot;&gt;
+            &lt;div&gt;
+              &lt;p class&#x3D;&quot;text-sm font-medium text-gray-900 dark:text-white&quot;&gt;Tema claro/oscuro&lt;/p&gt;
+              &lt;p class&#x3D;&quot;text-sm text-gray-500 dark:text-gray-400&quot;&gt;Elige cómo se ve la aplicación&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;app-theme-toggle&gt;&lt;/app-theme-toggle&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;!-- Preferencias de cuenta --&gt;
+        &lt;div class&#x3D;&quot;border border-gray-200 dark:border-gray-700 rounded-lg p-6&quot;&gt;
+          &lt;h2 class&#x3D;&quot;text-xl font-semibold text-gray-900 dark:text-white mb-4&quot;&gt;Preferencias de cuenta&lt;/h2&gt;
+          &lt;div class&#x3D;&quot;space-y-4&quot;&gt;
+            &lt;div class&#x3D;&quot;flex items-center justify-between&quot;&gt;
+              &lt;div&gt;
+                &lt;p class&#x3D;&quot;text-sm font-medium text-gray-900 dark:text-white&quot;&gt;Notificaciones por email&lt;/p&gt;
+                &lt;p class&#x3D;&quot;text-sm text-gray-500 dark:text-gray-400&quot;&gt;Recibe actualizaciones importantes&lt;/p&gt;
+              &lt;/div&gt;
+              &lt;button
+                type&#x3D;&quot;button&quot;
+                (click)&#x3D;&quot;toggleSetting(&#x27;emailNotifications&#x27;)&quot;
+                [ngClass]&#x3D;&quot;{
+                  &#x27;bg-indigo-600&#x27;: settings.emailNotifications,
+                  &#x27;bg-gray-200 dark:bg-gray-600&#x27;: !settings.emailNotifications
+                }&quot;
+                class&#x3D;&quot;relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2&quot;
+                role&#x3D;&quot;switch&quot;
+                [attr.aria-checked]&#x3D;&quot;settings.emailNotifications&quot;&gt;
+                &lt;span
+                  [ngClass]&#x3D;&quot;{
+                    &#x27;translate-x-5&#x27;: settings.emailNotifications,
+                    &#x27;translate-x-0&#x27;: !settings.emailNotifications
+                  }&quot;
+                  class&#x3D;&quot;pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out&quot;&gt;&lt;/span&gt;
+              &lt;/button&gt;
+            &lt;/div&gt;
+
+            &lt;div class&#x3D;&quot;flex items-center justify-between&quot;&gt;
+              &lt;div&gt;
+                &lt;p class&#x3D;&quot;text-sm font-medium text-gray-900 dark:text-white&quot;&gt;Recordar sesión&lt;/p&gt;
+                &lt;p class&#x3D;&quot;text-sm text-gray-500 dark:text-gray-400&quot;&gt;Mantener la sesión iniciada por más tiempo&lt;/p&gt;
+              &lt;/div&gt;
+              &lt;button
+                type&#x3D;&quot;button&quot;
+                (click)&#x3D;&quot;toggleSetting(&#x27;rememberSession&#x27;)&quot;
+                [ngClass]&#x3D;&quot;{
+                  &#x27;bg-indigo-600&#x27;: settings.rememberSession,
+                  &#x27;bg-gray-200 dark:bg-gray-600&#x27;: !settings.rememberSession
+                }&quot;
+                class&#x3D;&quot;relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2&quot;
+                role&#x3D;&quot;switch&quot;
+                [attr.aria-checked]&#x3D;&quot;settings.rememberSession&quot;&gt;
+                &lt;span
+                  [ngClass]&#x3D;&quot;{
+                    &#x27;translate-x-5&#x27;: settings.rememberSession,
+                    &#x27;translate-x-0&#x27;: !settings.rememberSession
+                  }&quot;
+                  class&#x3D;&quot;pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out&quot;&gt;&lt;/span&gt;
+              &lt;/button&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;!-- Acciones --&gt;
+        &lt;div class&#x3D;&quot;flex justify-end space-x-3 pt-4 border-t border-gray-200 dark:border-gray-700&quot;&gt;
+          &lt;button
+            type&#x3D;&quot;button&quot;
+            (click)&#x3D;&quot;resetSettings()&quot;
+            class&#x3D;&quot;inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600&quot;&gt;
+            Cancelar
+          &lt;/button&gt;
+          &lt;button
+            type&#x3D;&quot;button&quot;
+            (click)&#x3D;&quot;saveSettings()&quot;
+            [disabled]&#x3D;&quot;!settingsChanged&quot;
+            [class]&#x3D;&quot;settingsChanged
+              ? &#x27;bg-indigo-600 hover:bg-indigo-700&#x27;
+              : &#x27;bg-indigo-400 cursor-not-allowed&#x27;&quot;
+            class&#x3D;&quot;inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500&quot;&gt;
+            Guardar cambios
+          &lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+</code></pre></td>
+            </tr>
+
+
+
+
+
+
+
+
+
+        </tbody>
+    </table>
+</section>
+
+    <section data-compodoc="block-index">
+    <h3 id="index">Index</h3>
+    <table class="table table-sm table-bordered index-table">
+        <tbody>
+                <tr>
+                    <td class="col-md-4">
+                        <h6><b>Properties</b></h6>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <ul class="index-list">
+                            <li>
+                                <a href="#originalSettings" >originalSettings</a>
+                            </li>
+                            <li>
+                                <a href="#settings" >settings</a>
+                            </li>
+                            <li>
+                                <a href="#settingsChanged" >settingsChanged</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="col-md-4">
+                        <h6><b>Methods</b></h6>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <ul class="index-list">
+                            <li>
+                                <a href="#checkForChanges" >checkForChanges</a>
+                            </li>
+                            <li>
+                                <a href="#loadUserSettings" >loadUserSettings</a>
+                            </li>
+                            <li>
+                                <a href="#ngOnInit" >ngOnInit</a>
+                            </li>
+                            <li>
+                                <a href="#resetSettings" >resetSettings</a>
+                            </li>
+                            <li>
+                                <a href="#saveSettings" >saveSettings</a>
+                            </li>
+                            <li>
+                                <a href="#toggleSetting" >toggleSetting</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+
+
+
+
+
+        </tbody>
+    </table>
+</section>
+
+    <section data-compodoc="block-constructor">
+    <h3 id="constructor">Constructor</h3>
+        <table class="table table-sm table-bordered">
+            <tbody>
+                <tr>
+                    <td class="col-md-4">
+<code>constructor(http: HttpClient, loginService: <a href="../injectables/LoginService.html" target="_self">LoginService</a>, userSettingsService: <a href="../injectables/UserSettingsService.html" target="_self">UserSettingsService</a>)</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="130" class="link-to-prism">apps/myfrontend/src/pages/settings/settings.component.ts:130</a></div>
+                            </td>
+                        </tr>
+
+                <tr>
+                    <td class="col-md-4">
+                            <div>
+                                    <b>Parameters :</b>
+                                    <table class="params">
+                                        <thead>
+                                            <tr>
+                                                <td>Name</td>
+                                                    <td>Type</td>
+                                                <td>Optional</td>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                                <tr>
+                                                        <td>http</td>
+                                                  
+                                                        <td>
+                                                                    <code>HttpClient</code>
+                                                        </td>
+                                                  
+                                                    <td>
+                                                            No
+                                                    </td>
+                                                    
+                                                </tr>
+                                                <tr>
+                                                        <td>loginService</td>
+                                                  
+                                                        <td>
+                                                                        <code><a href="../injectables/LoginService.html" target="_self" >LoginService</a></code>
+                                                        </td>
+                                                  
+                                                    <td>
+                                                            No
+                                                    </td>
+                                                    
+                                                </tr>
+                                                <tr>
+                                                        <td>userSettingsService</td>
+                                                  
+                                                        <td>
+                                                                        <code><a href="../injectables/UserSettingsService.html" target="_self" >UserSettingsService</a></code>
+                                                        </td>
+                                                  
+                                                    <td>
+                                                            No
+                                                    </td>
+                                                    
+                                                </tr>
+                                        </tbody>
+                                    </table>
+                            </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+</section>
+
+
+
+
+
+    <section data-compodoc="block-methods">
+    
+    <h3 id="methods">
+        Methods
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="checkForChanges"></a>
+                    <span class="name">
+                        <span ><b>checkForChanges</b></span>
+                        <a href="#checkForChanges"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>checkForChanges()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="219"
+                                    class="link-to-prism">apps/myfrontend/src/pages/settings/settings.component.ts:219</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="loadUserSettings"></a>
+                    <span class="name">
+                        <span ><b>loadUserSettings</b></span>
+                        <a href="#loadUserSettings"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>loadUserSettings()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="142"
+                                    class="link-to-prism">apps/myfrontend/src/pages/settings/settings.component.ts:142</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="ngOnInit"></a>
+                    <span class="name">
+                        <span ><b>ngOnInit</b></span>
+                        <a href="#ngOnInit"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>ngOnInit()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="138"
+                                    class="link-to-prism">apps/myfrontend/src/pages/settings/settings.component.ts:138</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="resetSettings"></a>
+                    <span class="name">
+                        <span ><b>resetSettings</b></span>
+                        <a href="#resetSettings"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>resetSettings()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="281"
+                                    class="link-to-prism">apps/myfrontend/src/pages/settings/settings.component.ts:281</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="saveSettings"></a>
+                    <span class="name">
+                        <span ><b>saveSettings</b></span>
+                        <a href="#saveSettings"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>saveSettings()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="223"
+                                    class="link-to-prism">apps/myfrontend/src/pages/settings/settings.component.ts:223</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="toggleSetting"></a>
+                    <span class="name">
+                        <span ><b>toggleSetting</b></span>
+                        <a href="#toggleSetting"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>toggleSetting(setting: unknown)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="212"
+                                    class="link-to-prism">apps/myfrontend/src/pages/settings/settings.component.ts:212</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>setting</td>
+                                            <td>
+                                                        <code>unknown</code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+    <section data-compodoc="block-properties">
+    
+    <h3 id="inputs">
+        Properties
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="originalSettings"></a>
+                    <span class="name">
+                        <span ><b>originalSettings</b></span>
+                        <a href="#originalSettings"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="../interfaces/UserSettings.html" target="_self" >UserSettings</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>{ ...this.settings }</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="129" class="link-to-prism">apps/myfrontend/src/pages/settings/settings.component.ts:129</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="settings"></a>
+                    <span class="name">
+                        <span ><b>settings</b></span>
+                        <a href="#settings"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="../interfaces/UserSettings.html" target="_self" >UserSettings</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>{
+    emailNotifications: true,
+    rememberSession: false
+  }</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="124" class="link-to-prism">apps/myfrontend/src/pages/settings/settings.component.ts:124</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="settingsChanged"></a>
+                    <span class="name">
+                        <span ><b>settingsChanged</b></span>
+                        <a href="#settingsChanged"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>false</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="130" class="link-to-prism">apps/myfrontend/src/pages/settings/settings.component.ts:130</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+</section>
+
+</div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import { Component, OnInit } from &#x27;@angular/core&#x27;;
+import { CommonModule, NgClass } from &#x27;@angular/common&#x27;;
+import { RouterModule } from &#x27;@angular/router&#x27;;
+import { HttpClient } from &#x27;@angular/common/http&#x27;;
+import { ThemeToggleComponent } from &#x27;../../components/theme-toggle/theme-toggle.component&#x27;;
+import { PasswordChangeComponent } from &#x27;../../components/password-change/password-change.component&#x27;;
+import { LoginService } from &#x27;../../services/login.service&#x27;;
+import { UserSettingsService, UserSettings } from &#x27;../../services/user-settings.service&#x27;;
+
+@Component({
+  selector: &#x27;app-settings&#x27;,
+  standalone: true,
+  imports: [CommonModule, RouterModule, ThemeToggleComponent, PasswordChangeComponent, NgClass],
+  template: &#x60;
+    &lt;div class&#x3D;&quot;max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8&quot;&gt;
+      &lt;div class&#x3D;&quot;bg-white dark:bg-gray-800 shadow rounded-lg&quot;&gt;
+        &lt;div class&#x3D;&quot;px-4 py-5 sm:px-6 border-b border-gray-200 dark:border-gray-700&quot;&gt;
+          &lt;h1 class&#x3D;&quot;text-2xl font-bold text-gray-900 dark:text-white&quot;&gt;Configuración&lt;/h1&gt;
+          &lt;p class&#x3D;&quot;mt-1 text-sm text-gray-500 dark:text-gray-400&quot;&gt;
+            Personaliza tu cuenta y preferencias
+          &lt;/p&gt;
+        &lt;/div&gt;
+
+        &lt;div class&#x3D;&quot;px-4 py-6 sm:p-6&quot;&gt;
+          &lt;div class&#x3D;&quot;grid grid-cols-1 gap-6&quot;&gt;
+            &lt;!-- Cambio de contraseña --&gt;
+            &lt;div class&#x3D;&quot;border border-gray-200 dark:border-gray-700 rounded-lg p-6&quot;&gt;
+              &lt;h2 class&#x3D;&quot;text-xl font-semibold text-gray-900 dark:text-white mb-4&quot;&gt;Seguridad&lt;/h2&gt;
+              &lt;app-password-change&gt;&lt;/app-password-change&gt;
+            &lt;/div&gt;
+
+            &lt;!-- Preferencias de tema --&gt;
+            &lt;div class&#x3D;&quot;border border-gray-200 dark:border-gray-700 rounded-lg p-6&quot;&gt;
+              &lt;h2 class&#x3D;&quot;text-xl font-semibold text-gray-900 dark:text-white mb-4&quot;&gt;Apariencia&lt;/h2&gt;
+              &lt;div class&#x3D;&quot;flex items-center justify-between&quot;&gt;
+                &lt;div&gt;
+                  &lt;p class&#x3D;&quot;text-sm font-medium text-gray-900 dark:text-white&quot;&gt;Tema claro/oscuro&lt;/p&gt;
+                  &lt;p class&#x3D;&quot;text-sm text-gray-500 dark:text-gray-400&quot;&gt;Elige cómo se ve la aplicación&lt;/p&gt;
+                &lt;/div&gt;
+                &lt;app-theme-toggle&gt;&lt;/app-theme-toggle&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;!-- Preferencias de cuenta --&gt;
+            &lt;div class&#x3D;&quot;border border-gray-200 dark:border-gray-700 rounded-lg p-6&quot;&gt;
+              &lt;h2 class&#x3D;&quot;text-xl font-semibold text-gray-900 dark:text-white mb-4&quot;&gt;Preferencias de cuenta&lt;/h2&gt;
+              &lt;div class&#x3D;&quot;space-y-4&quot;&gt;
+                &lt;div class&#x3D;&quot;flex items-center justify-between&quot;&gt;
+                  &lt;div&gt;
+                    &lt;p class&#x3D;&quot;text-sm font-medium text-gray-900 dark:text-white&quot;&gt;Notificaciones por email&lt;/p&gt;
+                    &lt;p class&#x3D;&quot;text-sm text-gray-500 dark:text-gray-400&quot;&gt;Recibe actualizaciones importantes&lt;/p&gt;
+                  &lt;/div&gt;
+                  &lt;button
+                    type&#x3D;&quot;button&quot;
+                    (click)&#x3D;&quot;toggleSetting(&#x27;emailNotifications&#x27;)&quot;
+                    [ngClass]&#x3D;&quot;{
+                      &#x27;bg-indigo-600&#x27;: settings.emailNotifications,
+                      &#x27;bg-gray-200 dark:bg-gray-600&#x27;: !settings.emailNotifications
+                    }&quot;
+                    class&#x3D;&quot;relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2&quot;
+                    role&#x3D;&quot;switch&quot;
+                    [attr.aria-checked]&#x3D;&quot;settings.emailNotifications&quot;&gt;
+                    &lt;span
+                      [ngClass]&#x3D;&quot;{
+                        &#x27;translate-x-5&#x27;: settings.emailNotifications,
+                        &#x27;translate-x-0&#x27;: !settings.emailNotifications
+                      }&quot;
+                      class&#x3D;&quot;pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out&quot;&gt;&lt;/span&gt;
+                  &lt;/button&gt;
+                &lt;/div&gt;
+
+                &lt;div class&#x3D;&quot;flex items-center justify-between&quot;&gt;
+                  &lt;div&gt;
+                    &lt;p class&#x3D;&quot;text-sm font-medium text-gray-900 dark:text-white&quot;&gt;Recordar sesión&lt;/p&gt;
+                    &lt;p class&#x3D;&quot;text-sm text-gray-500 dark:text-gray-400&quot;&gt;Mantener la sesión iniciada por más tiempo&lt;/p&gt;
+                  &lt;/div&gt;
+                  &lt;button
+                    type&#x3D;&quot;button&quot;
+                    (click)&#x3D;&quot;toggleSetting(&#x27;rememberSession&#x27;)&quot;
+                    [ngClass]&#x3D;&quot;{
+                      &#x27;bg-indigo-600&#x27;: settings.rememberSession,
+                      &#x27;bg-gray-200 dark:bg-gray-600&#x27;: !settings.rememberSession
+                    }&quot;
+                    class&#x3D;&quot;relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2&quot;
+                    role&#x3D;&quot;switch&quot;
+                    [attr.aria-checked]&#x3D;&quot;settings.rememberSession&quot;&gt;
+                    &lt;span
+                      [ngClass]&#x3D;&quot;{
+                        &#x27;translate-x-5&#x27;: settings.rememberSession,
+                        &#x27;translate-x-0&#x27;: !settings.rememberSession
+                      }&quot;
+                      class&#x3D;&quot;pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out&quot;&gt;&lt;/span&gt;
+                  &lt;/button&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;!-- Acciones --&gt;
+            &lt;div class&#x3D;&quot;flex justify-end space-x-3 pt-4 border-t border-gray-200 dark:border-gray-700&quot;&gt;
+              &lt;button
+                type&#x3D;&quot;button&quot;
+                (click)&#x3D;&quot;resetSettings()&quot;
+                class&#x3D;&quot;inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600&quot;&gt;
+                Cancelar
+              &lt;/button&gt;
+              &lt;button
+                type&#x3D;&quot;button&quot;
+                (click)&#x3D;&quot;saveSettings()&quot;
+                [disabled]&#x3D;&quot;!settingsChanged&quot;
+                [class]&#x3D;&quot;settingsChanged
+                  ? &#x27;bg-indigo-600 hover:bg-indigo-700&#x27;
+                  : &#x27;bg-indigo-400 cursor-not-allowed&#x27;&quot;
+                class&#x3D;&quot;inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500&quot;&gt;
+                Guardar cambios
+              &lt;/button&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &#x60;
+})
+export class SettingsComponent implements OnInit {
+  settings: UserSettings &#x3D; {
+    emailNotifications: true,
+    rememberSession: false
+  };
+
+  originalSettings: UserSettings &#x3D; { ...this.settings };
+  settingsChanged &#x3D; false;
+
+  constructor(
+    private http: HttpClient,
+    private loginService: LoginService,
+    private userSettingsService: UserSettingsService
+  ) {}
+
+  ngOnInit(): void {
+    this.loadUserSettings();
+  }
+
+  loadUserSettings(): void {
+    // Obtener las preferencias del usuario del servicio de autenticación
+    const currentUser &#x3D; this.loginService.getCurrentUser();
+
+    if (currentUser) {
+      // Verificar si el objeto de usuario tiene las preferencias necesarias
+      if (&#x27;emailNotifications&#x27; in currentUser &amp;&amp; &#x27;rememberSession&#x27; in currentUser) {
+        // Usar las preferencias del objeto de usuario si existen
+        this.settings.emailNotifications &#x3D; currentUser.emailNotifications ?? true;
+        this.settings.rememberSession &#x3D; currentUser.rememberSession ?? false;
+
+        // Guardar estado original para determinar si hay cambios
+        this.originalSettings &#x3D; { ...this.settings };
+        this.settingsChanged &#x3D; false;
+      } else {
+        // Si las preferencias no están completas, cargar desde el backend
+        this.http.get(&#x60;${this.userSettingsService[&#x27;apiUrl&#x27;]}/profile&#x60;).subscribe({
+          next: (data: any) &#x3D;&gt; {
+            this.settings.emailNotifications &#x3D; data.emailNotifications ?? true;
+            this.settings.rememberSession &#x3D; data.rememberSession ?? false;
+
+            // Actualizar el objeto de usuario en localStorage con los datos nuevos
+            const updatedUser &#x3D; {
+              ...currentUser,
+              emailNotifications: this.settings.emailNotifications,
+              rememberSession: this.settings.rememberSession
+            };
+            localStorage.setItem(&#x27;user&#x27;, JSON.stringify(updatedUser));
+
+            // Guardar estado original para determinar si hay cambios
+            this.originalSettings &#x3D; { ...this.settings };
+            this.settingsChanged &#x3D; false;
+          },
+          error: (error) &#x3D;&gt; {
+            console.error(&#x27;Error al cargar el perfil del usuario:&#x27;, error);
+            // Usar valores por defecto en caso de error
+            this.settings.emailNotifications &#x3D; true;
+            this.settings.rememberSession &#x3D; false;
+
+            // Guardar estado original para determinar si hay cambios
+            this.originalSettings &#x3D; { ...this.settings };
+            this.settingsChanged &#x3D; false;
+          }
+        });
+      }
+    } else {
+      // Si no hay usuario en localStorage, cargar desde el backend
+      this.http.get(&#x60;${this.userSettingsService[&#x27;apiUrl&#x27;]}/profile&#x60;).subscribe({
+        next: (data: any) &#x3D;&gt; {
+          this.settings.emailNotifications &#x3D; data.emailNotifications ?? true;
+          this.settings.rememberSession &#x3D; data.rememberSession ?? false;
+
+          // Guardar estado original para determinar si hay cambios
+          this.originalSettings &#x3D; { ...this.settings };
+          this.settingsChanged &#x3D; false;
+        },
+        error: (error) &#x3D;&gt; {
+          console.error(&#x27;Error al cargar el perfil del usuario:&#x27;, error);
+          // Usar valores por defecto en caso de error
+          this.settings.emailNotifications &#x3D; true;
+          this.settings.rememberSession &#x3D; false;
+
+          // Guardar estado original para determinar si hay cambios
+          this.originalSettings &#x3D; { ...this.settings };
+          this.settingsChanged &#x3D; false;
+        }
+      });
+    }
+  }
+
+  toggleSetting(setting: keyof UserSettings): void {
+    if (setting in this.settings) {
+      this.settings[setting] &#x3D; !this.settings[setting] as boolean;
+    }
+    this.checkForChanges();
+  }
+
+  checkForChanges(): void {
+    this.settingsChanged &#x3D; JSON.stringify(this.settings) !&#x3D;&#x3D; JSON.stringify(this.originalSettings);
+  }
+
+  saveSettings(): void {
+    if (!this.settingsChanged) {
+      return;
+    }
+
+    // Llamar al backend para guardar los cambios
+    this.userSettingsService.updateUserSettings(this.settings).subscribe({
+      next: (response) &#x3D;&gt; {
+        console.log(&#x27;Preferencias guardadas exitosamente&#x27;);
+
+        // Actualizar el objeto de usuario con las nuevas preferencias
+        const currentUser &#x3D; this.userSettingsService.getCurrentUserSettings();
+        if (currentUser) {
+          currentUser.emailNotifications &#x3D; this.settings.emailNotifications;
+          currentUser.rememberSession &#x3D; this.settings.rememberSession;
+
+          // Si recordar sesión cambió, mover los tokens entre almacenamientos
+          if (currentUser.rememberSession !&#x3D;&#x3D; this.originalSettings.rememberSession) {
+            // Mover tokens según la nueva preferencia
+            const token &#x3D; localStorage.getItem(&#x27;auth_token&#x27;) || sessionStorage.getItem(&#x27;auth_token&#x27;);
+            const refreshToken &#x3D; localStorage.getItem(&#x27;refresh_token&#x27;) || sessionStorage.getItem(&#x27;refresh_token&#x27;);
+
+            if (token &amp;&amp; refreshToken) {
+              if (currentUser.rememberSession) {
+                // Pasar tokens a localStorage para mantener sesiones persistentes
+                localStorage.setItem(&#x27;auth_token&#x27;, token);
+                localStorage.setItem(&#x27;refresh_token&#x27;, refreshToken);
+
+                // Eliminar del sessionStorage si existían ahí
+                sessionStorage.removeItem(&#x27;auth_token&#x27;);
+                sessionStorage.removeItem(&#x27;refresh_token&#x27;);
+              } else {
+                // Pasar tokens a sessionStorage para sesiones no persistentes
+                sessionStorage.setItem(&#x27;auth_token&#x27;, token);
+                sessionStorage.setItem(&#x27;refresh_token&#x27;, refreshToken);
+
+                // Eliminar del localStorage si existían ahí
+                localStorage.removeItem(&#x27;auth_token&#x27;);
+                localStorage.removeItem(&#x27;refresh_token&#x27;);
+              }
+            }
+          }
+
+          // Actualizar en el servicio de configuración de usuario
+          this.userSettingsService.updateCurrentUserInService(currentUser);
+        }
+
+        this.originalSettings &#x3D; { ...this.settings };
+        this.settingsChanged &#x3D; false;
+        alert(&#x27;Preferencias guardadas exitosamente&#x27;);
+      },
+      error: (error) &#x3D;&gt; {
+        console.error(&#x27;Error al guardar las preferencias:&#x27;, error);
+        alert(&#x27;Error al guardar las preferencias&#x27;);
+      }
+    });
+  }
+
+  resetSettings(): void {
+    this.settings &#x3D; { ...this.originalSettings };
+    this.settingsChanged &#x3D; false;
+  }
+}</code></pre>
+    </div>
+
+
+
+    <div class="tab-pane fade " id="tree">
+        <div id="tree-container"></div>
+        <div class="tree-legend">
+            <div class="title">
+                <b>Legend</b>
+            </div>
+            <div>
+                <div class="color htmlelement"></div><span>Html element</span>
+            </div>
+            <div>
+                <div class="color component"></div><span>Component</span>
+            </div>
+            <div>
+                <div class="color directive"></div><span>Html element with directive</span>
+            </div>
+        </div>
+    </div>
+
+    
+</div>
+
+<script src="../js/libs/vis-network.min.js"></script>
+<script src="../js/libs/htmlparser.js"></script>
+<script src="../js/libs/deep-iterator.js"></script>
+<script>
+        var COMPONENT_TEMPLATE = '<div><div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">  <div class="bg-white dark:bg-gray-800 shadow rounded-lg">    <div class="px-4 py-5 sm:px-6 border-b border-gray-200 dark:border-gray-700">      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Configuración</h1>      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">        Personaliza tu cuenta y preferencias      </p>    </div>    <div class="px-4 py-6 sm:p-6">      <div class="grid grid-cols-1 gap-6">        <!-- Cambio de contraseña -->        <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-6">          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Seguridad</h2>          <app-password-change></app-password-change>        </div>        <!-- Preferencias de tema -->        <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-6">          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Apariencia</h2>          <div class="flex items-center justify-between">            <div>              <p class="text-sm font-medium text-gray-900 dark:text-white">Tema claro/oscuro</p>              <p class="text-sm text-gray-500 dark:text-gray-400">Elige cómo se ve la aplicación</p>            </div>            <app-theme-toggle></app-theme-toggle>          </div>        </div>        <!-- Preferencias de cuenta -->        <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-6">          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Preferencias de cuenta</h2>          <div class="space-y-4">            <div class="flex items-center justify-between">              <div>                <p class="text-sm font-medium text-gray-900 dark:text-white">Notificaciones por email</p>                <p class="text-sm text-gray-500 dark:text-gray-400">Recibe actualizaciones importantes</p>              </div>              <button                type="button"                (click)="toggleSetting(\'emailNotifications\')"                [ngClass]="{                  \'bg-indigo-600\': settings.emailNotifications,                  \'bg-gray-200 dark:bg-gray-600\': !settings.emailNotifications                }"                class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"                role="switch"                [attr.aria-checked]="settings.emailNotifications">                <span                  [ngClass]="{                    \'translate-x-5\': settings.emailNotifications,                    \'translate-x-0\': !settings.emailNotifications                  }"                  class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>              </button>            </div>            <div class="flex items-center justify-between">              <div>                <p class="text-sm font-medium text-gray-900 dark:text-white">Recordar sesión</p>                <p class="text-sm text-gray-500 dark:text-gray-400">Mantener la sesión iniciada por más tiempo</p>              </div>              <button                type="button"                (click)="toggleSetting(\'rememberSession\')"                [ngClass]="{                  \'bg-indigo-600\': settings.rememberSession,                  \'bg-gray-200 dark:bg-gray-600\': !settings.rememberSession                }"                class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"                role="switch"                [attr.aria-checked]="settings.rememberSession">                <span                  [ngClass]="{                    \'translate-x-5\': settings.rememberSession,                    \'translate-x-0\': !settings.rememberSession                  }"                  class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>              </button>            </div>          </div>        </div>        <!-- Acciones -->        <div class="flex justify-end space-x-3 pt-4 border-t border-gray-200 dark:border-gray-700">          <button            type="button"            (click)="resetSettings()"            class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600">            Cancelar          </button>          <button            type="button"            (click)="saveSettings()"            [disabled]="!settingsChanged"            [class]="settingsChanged              ? \'bg-indigo-600 hover:bg-indigo-700\'              : \'bg-indigo-400 cursor-not-allowed\'"            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">            Guardar cambios          </button>        </div>      </div>    </div>  </div></div></div>'
+    var COMPONENTS = [{'name': 'App', 'selector': 'app-root'},{'name': 'DashboardCardsComponent', 'selector': 'app-dashboard-cards'},{'name': 'DashboardComponent', 'selector': 'app-dashboard'},{'name': 'EmailTemplateManagementComponent', 'selector': 'app-email-template-management'},{'name': 'FooterComponent', 'selector': 'app-footer'},{'name': 'ForgotPasswordComponent', 'selector': 'app-forgot-password'},{'name': 'LoaderComponent', 'selector': 'app-loader'},{'name': 'LoginComponent', 'selector': 'app-login'},{'name': 'LogoutComponent', 'selector': 'app-logout'},{'name': 'NavbarComponent', 'selector': 'app-navbar'},{'name': 'PasswordChangeComponent', 'selector': 'app-password-change'},{'name': 'PasswordResetComponent', 'selector': 'app-password-reset'},{'name': 'PermissionManagementComponent', 'selector': 'app-permission-management'},{'name': 'RegisterComponent', 'selector': 'app-register'},{'name': 'ResetPasswordComponent', 'selector': 'app-reset-password'},{'name': 'RoleAssignmentComponent', 'selector': 'app-role-assignment'},{'name': 'RoleCreateComponent', 'selector': 'app-role-create'},{'name': 'RoleDetailsComponent', 'selector': 'app-role-details'},{'name': 'RoleDetailsViewComponent', 'selector': 'app-role-details-view'},{'name': 'RoleManagementComponent', 'selector': 'app-role-management'},{'name': 'SessionManagementComponent', 'selector': 'app-session-management'},{'name': 'SettingsComponent', 'selector': 'app-settings'},{'name': 'StatsComponent', 'selector': 'app-stats'},{'name': 'ThemeDebugComponent', 'selector': 'app-theme-debug'},{'name': 'ThemeDebugFullComponent', 'selector': 'app-theme-debug-full'},{'name': 'ThemeToggleComponent', 'selector': 'app-theme-toggle'},{'name': 'ThemeToggleDebugComponent', 'selector': 'app-theme-toggle-debug'},{'name': 'ThemeToggleTestComponent', 'selector': 'app-theme-toggle-test'},{'name': 'ToastrComponent', 'selector': 'app-toastr'},{'name': 'TokenRefreshComponent', 'selector': 'app-token-refresh'},{'name': 'UserCreateComponent', 'selector': 'app-user-create'},{'name': 'UserEditComponent', 'selector': 'app-user-edit'},{'name': 'UserListComponent', 'selector': 'app-user-list'},{'name': 'UserManagementComponent', 'selector': 'app-user-management'},{'name': 'UserProfileComponent', 'selector': 'app-user-profile'},{'name': 'UserProfileEditComponent', 'selector': 'app-user-profile-edit'},{'name': 'UserProfileViewComponent', 'selector': 'app-user-profile-view'},{'name': 'UserStatusToggleComponent', 'selector': 'app-user-status-toggle'}];
+    var DIRECTIVES = [];
+    var ACTUAL_COMPONENT = {'name': 'SettingsComponent'};
+</script>
+<script src="../js/tree.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'component';
+            var COMPODOC_CURRENT_PAGE_URL = 'SettingsComponent.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+       <script nomodule src="../js/menu-wc_es5.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

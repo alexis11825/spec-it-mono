@@ -1,0 +1,386 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="./"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>spec-it-mono - v0.0.0</title><meta name="description" content="Documentation for spec-it-mono"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="assets/style.css"/><link rel="stylesheet" href="assets/highlight.css"/><script defer src="assets/main.js"></script><script async src="assets/icons.js" id="tsd-icons-script"></script><script async src="assets/search.js" id="tsd-search-script"></script><script async src="assets/navigation.js" id="tsd-nav-script"></script><script async src="assets/hierarchy.js" id="tsd-hierarchy-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar"><div class="tsd-toolbar-contents container"><a href="index.html" class="title">spec-it-mono - v0.0.0</a><div id="tsd-toolbar-links"></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/><ul role="listbox" id="tsd-search-results"></ul><div id="tsd-search-status" aria-live="polite" aria-atomic="true"><div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-menu"></use></svg></a></div></header><div class="container container-main"><div class="col-content"><div class="tsd-page-title"><h1>spec-it-mono - v0.0.0</h1></div><div class="tsd-panel tsd-typography"><h1 id="e-commerce-enterprise-platform" class="tsd-anchor-link">E-Commerce Enterprise Platform<a href="#e-commerce-enterprise-platform" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h1><p>Plataforma de comercio electrónico headless, multi-tenant, lista para producción, que conecta <strong>Odoo 18</strong> como ERP backend con frontend <strong>Angular 21</strong> y backend API en <strong>NestJS 10</strong>, integrando la pasarela de pagos <strong>EnZona</strong> (Cuba) y arquitectura de microservicios con <strong>Redis</strong>.</p>
+<h2 id="🏗️-arquitectura" class="tsd-anchor-link">🏗️ Arquitectura<a href="#🏗️-arquitectura" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><h3 id="stack-tecnológico" class="tsd-anchor-link">Stack Tecnológico<a href="#stack-tecnológico" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li><strong>Frontend</strong>: Angular 21 (Standalone Components, Zoneless, Signals)</li>
+<li><strong>Backend</strong>: NestJS 10 (API Gateway + Microservicios)</li>
+<li><strong>ERP</strong>: Odoo 18 (Headless)</li>
+<li><strong>Base de Datos</strong>: PostgreSQL 15</li>
+<li><strong>Cache</strong>: Redis 7</li>
+<li><strong>Pagos</strong>: EnZona (Cuba)</li>
+<li><strong>Monorepo</strong>: NX</li>
+</ul>
+<h3 id="estructura-de-carpetas" class="tsd-anchor-link">Estructura de Carpetas<a href="#estructura-de-carpetas" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><pre><code><span class="hl-0">spec</span><span class="hl-1">-</span><span class="hl-0">it</span><span class="hl-1">-</span><span class="hl-0">mono</span><span class="hl-1">/</span><br/><span class="hl-1">├── </span><span class="hl-0">apps</span><span class="hl-1">/</span><br/><span class="hl-1">│   ├── </span><span class="hl-0">ecommerceFront</span><span class="hl-1">/                    # </span><span class="hl-0">Angular</span><span class="hl-1"> </span><span class="hl-2">21</span><span class="hl-1"> </span><span class="hl-0">Frontend</span><br/><span class="hl-1">│   │   ├── </span><span class="hl-0">src</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   ├── </span><span class="hl-0">app</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   ├── </span><span class="hl-0">core</span><span class="hl-1">/                  # </span><span class="hl-0">Guards</span><span class="hl-1">, </span><span class="hl-0">interceptors</span><span class="hl-1">, </span><span class="hl-0">services</span><br/><span class="hl-1">│   │   │   │   │   ├── </span><span class="hl-0">guards</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   ├── </span><span class="hl-0">interceptors</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   └── </span><span class="hl-0">services</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   ├── </span><span class="hl-0">features</span><span class="hl-1">/              # </span><span class="hl-0">Módulos</span><span class="hl-1"> </span><span class="hl-0">de</span><span class="hl-1"> </span><span class="hl-0">negocio</span><br/><span class="hl-1">│   │   │   │   │   ├── </span><span class="hl-0">auth</span><span class="hl-1">/</span><span class="hl-0">components</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   │   ├── </span><span class="hl-0">login</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   │   └── </span><span class="hl-0">register</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   ├── </span><span class="hl-0">catalog</span><span class="hl-1">/</span><span class="hl-0">components</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   │   ├── </span><span class="hl-0">product</span><span class="hl-1">-</span><span class="hl-0">list</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   │   └── </span><span class="hl-0">product</span><span class="hl-1">-</span><span class="hl-0">detail</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   ├── </span><span class="hl-0">cart</span><span class="hl-1">/</span><span class="hl-0">components</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   │   └── </span><span class="hl-0">cart</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   ├── </span><span class="hl-0">checkout</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   │   ├── </span><span class="hl-0">components</span><span class="hl-1">/</span><span class="hl-0">checkout</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   │   ├── </span><span class="hl-0">checkout</span><span class="hl-1">-</span><span class="hl-0">success</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   │   └── </span><span class="hl-0">checkout</span><span class="hl-1">-</span><span class="hl-0">cancel</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   ├── </span><span class="hl-0">orders</span><span class="hl-1">/</span><span class="hl-0">components</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   │   ├── </span><span class="hl-0">order</span><span class="hl-1">-</span><span class="hl-0">list</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   │   └── </span><span class="hl-0">order</span><span class="hl-1">-</span><span class="hl-0">detail</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   └── </span><span class="hl-0">account</span><span class="hl-1">/</span><span class="hl-0">components</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │       ├── </span><span class="hl-0">account</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │       ├── </span><span class="hl-0">profile</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │       └── </span><span class="hl-0">settings</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   ├── </span><span class="hl-0">shared</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   ├── </span><span class="hl-0">components</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   │   ├── </span><span class="hl-0">loading</span><span class="hl-1">-</span><span class="hl-0">spinner</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   │   ├── </span><span class="hl-0">not</span><span class="hl-1">-</span><span class="hl-0">found</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   │   ├── </span><span class="hl-0">back</span><span class="hl-1">-</span><span class="hl-0">button</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   │   └── </span><span class="hl-0">badge</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   ├── </span><span class="hl-0">pipes</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   ├── </span><span class="hl-0">services</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   │   └── </span><span class="hl-0">utils</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   │   ├── </span><span class="hl-0">app</span><span class="hl-1">.</span><span class="hl-0">config</span><span class="hl-1">.</span><span class="hl-0">ts</span><br/><span class="hl-1">│   │   │   │   ├── </span><span class="hl-0">app</span><span class="hl-1">.</span><span class="hl-0">routes</span><span class="hl-1">.</span><span class="hl-0">ts</span><br/><span class="hl-1">│   │   │   │   └── </span><span class="hl-0">app</span><span class="hl-1">.</span><span class="hl-0">component</span><span class="hl-1">.</span><span class="hl-0">ts</span><br/><span class="hl-1">│   │   │   ├── </span><span class="hl-0">environments</span><span class="hl-1">/</span><br/><span class="hl-1">│   │   │   ├── </span><span class="hl-0">index</span><span class="hl-1">.</span><span class="hl-0">html</span><br/><span class="hl-1">│   │   │   ├── </span><span class="hl-0">main</span><span class="hl-1">.</span><span class="hl-0">ts</span><br/><span class="hl-1">│   │   │   └── </span><span class="hl-0">styles</span><span class="hl-1">.</span><span class="hl-0">scss</span><br/><span class="hl-1">│   │   ├── </span><span class="hl-0">angular</span><span class="hl-1">.</span><span class="hl-0">json</span><br/><span class="hl-1">│   │   ├── </span><span class="hl-0">package</span><span class="hl-1">.</span><span class="hl-0">json</span><br/><span class="hl-1">│   │   ├── </span><span class="hl-0">Dockerfile</span><br/><span class="hl-1">│   │   └── </span><span class="hl-0">nginx</span><span class="hl-1">.</span><span class="hl-0">conf</span><br/><span class="hl-1">│   │</span><br/><span class="hl-1">│   └── </span><span class="hl-0">ecommerceBack</span><span class="hl-1">/                     # </span><span class="hl-0">NestJS</span><span class="hl-1"> </span><span class="hl-2">10</span><span class="hl-1"> </span><span class="hl-0">Backend</span><br/><span class="hl-1">│       ├── </span><span class="hl-0">src</span><span class="hl-1">/</span><br/><span class="hl-1">│       │   ├── </span><span class="hl-0">auth</span><span class="hl-1">/                      # </span><span class="hl-3">JWT</span><span class="hl-1">/</span><span class="hl-0">OAuth2</span><span class="hl-1"> </span><span class="hl-0">authentication</span><br/><span class="hl-1">│       │   │   ├── </span><span class="hl-0">guards</span><span class="hl-1">/</span><br/><span class="hl-1">│       │   │   ├── </span><span class="hl-0">strategies</span><span class="hl-1">/</span><br/><span class="hl-1">│       │   │   ├── </span><span class="hl-0">dto</span><span class="hl-1">/</span><br/><span class="hl-1">│       │   │   ├── </span><span class="hl-0">auth</span><span class="hl-1">.</span><span class="hl-0">module</span><span class="hl-1">.</span><span class="hl-0">ts</span><br/><span class="hl-1">│       │   │   ├── </span><span class="hl-0">auth</span><span class="hl-1">.</span><span class="hl-0">service</span><span class="hl-1">.</span><span class="hl-0">ts</span><br/><span class="hl-1">│       │   │   └── </span><span class="hl-0">auth</span><span class="hl-1">.</span><span class="hl-0">controller</span><span class="hl-1">.</span><span class="hl-0">ts</span><br/><span class="hl-1">│       │   ├── </span><span class="hl-0">common</span><span class="hl-1">/                    # </span><span class="hl-0">Filters</span><span class="hl-1">, </span><span class="hl-0">interceptors</span><span class="hl-1">, </span><span class="hl-0">health</span><br/><span class="hl-1">│       │   │   ├── </span><span class="hl-0">filters</span><span class="hl-1">/</span><br/><span class="hl-1">│       │   │   ├── </span><span class="hl-0">services</span><span class="hl-1">/</span><br/><span class="hl-1">│       │   │   └── </span><span class="hl-0">health</span><span class="hl-1">/</span><br/><span class="hl-1">│       │   ├── </span><span class="hl-0">config</span><span class="hl-1">/                    # </span><span class="hl-0">Validación</span><span class="hl-1"> </span><span class="hl-0">de</span><span class="hl-1"> </span><span class="hl-0">entorno</span><br/><span class="hl-1">│       │   ├── </span><span class="hl-0">features</span><span class="hl-1">/                  # </span><span class="hl-0">Módulos</span><span class="hl-1"> </span><span class="hl-0">de</span><span class="hl-1"> </span><span class="hl-0">negocio</span><br/><span class="hl-1">│       │   │   ├── </span><span class="hl-0">users</span><span class="hl-1">/</span><br/><span class="hl-1">│       │   │   ├── </span><span class="hl-0">products</span><span class="hl-1">/</span><br/><span class="hl-1">│       │   │   ├── </span><span class="hl-0">orders</span><span class="hl-1">/</span><br/><span class="hl-1">│       │   │   └── </span><span class="hl-0">payments</span><span class="hl-1">/</span><br/><span class="hl-1">│       │   │       └── </span><span class="hl-0">enzona</span><span class="hl-1">/</span><br/><span class="hl-1">│       │   ├── </span><span class="hl-0">odoo</span><span class="hl-1">-</span><span class="hl-0">connector</span><span class="hl-1">/            # </span><span class="hl-0">Odoo</span><span class="hl-1"> </span><span class="hl-2">18</span><span class="hl-1"> </span><span class="hl-3">JSON</span><span class="hl-1">-</span><span class="hl-3">RPC</span><span class="hl-1"> </span><span class="hl-0">connector</span><br/><span class="hl-1">│       │   ├── </span><span class="hl-0">app</span><span class="hl-1">.</span><span class="hl-0">module</span><span class="hl-1">.</span><span class="hl-0">ts</span><br/><span class="hl-1">│       │   └── </span><span class="hl-0">main</span><span class="hl-1">.</span><span class="hl-0">ts</span><br/><span class="hl-1">│       ├── </span><span class="hl-0">package</span><span class="hl-1">.</span><span class="hl-0">json</span><br/><span class="hl-1">│       ├── </span><span class="hl-0">nest</span><span class="hl-1">-</span><span class="hl-0">cli</span><span class="hl-1">.</span><span class="hl-0">json</span><br/><span class="hl-1">│       ├── </span><span class="hl-0">tsconfig</span><span class="hl-1">.</span><span class="hl-0">json</span><br/><span class="hl-1">│       ├── .</span><span class="hl-0">env</span><br/><span class="hl-1">│       ├── .</span><span class="hl-0">env</span><span class="hl-1">.</span><span class="hl-0">example</span><br/><span class="hl-1">│       └── </span><span class="hl-0">Dockerfile</span><br/><span class="hl-1">│</span><br/><span class="hl-1">├── </span><span class="hl-0">docker</span><span class="hl-1">-</span><span class="hl-0">compose</span><span class="hl-1">.</span><span class="hl-0">yml</span><span class="hl-1">                     # </span><span class="hl-0">Docker</span><span class="hl-1"> </span><span class="hl-0">orchestration</span><br/><span class="hl-1">├── </span><span class="hl-0">start</span><span class="hl-1">-</span><span class="hl-0">ecommerce</span><span class="hl-1">.</span><span class="hl-0">bat</span><span class="hl-1">                    # </span><span class="hl-0">Script</span><span class="hl-1"> </span><span class="hl-0">de</span><span class="hl-1"> </span><span class="hl-0">inicio</span><span class="hl-1"> </span><span class="hl-0">Windows</span><br/><span class="hl-1">└── </span><span class="hl-3">ECOMMERCE</span><span class="hl-1">-</span><span class="hl-3">README</span><span class="hl-1">.</span><span class="hl-0">md</span><span class="hl-1">                    # </span><span class="hl-0">Este</span><span class="hl-1"> </span><span class="hl-0">archivo</span>
+</code><button>Copy</button></pre>
+
+<h2 id="🚀-inicio-rápido" class="tsd-anchor-link">🚀 Inicio Rápido<a href="#🚀-inicio-rápido" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><h3 id="prerrequisitos" class="tsd-anchor-link">Prerrequisitos<a href="#prerrequisitos" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>Node.js 20+</li>
+<li>npm o yarn</li>
+<li>Docker y Docker Compose (opcional)</li>
+<li>PostgreSQL 15 (opcional para desarrollo local)</li>
+<li>Redis 7 (opcional para desarrollo local)</li>
+</ul>
+<h3 id="instalación" class="tsd-anchor-link">Instalación<a href="#instalación" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ol>
+<li><strong>Clonar el repositorio</strong></li>
+</ol>
+<pre><code class="bash"><span class="hl-4">git</span><span class="hl-1"> </span><span class="hl-5">clone</span><span class="hl-1"> &lt;</span><span class="hl-5">repository-ur</span><span class="hl-1">l&gt;</span><br/><span class="hl-4">cd</span><span class="hl-1"> </span><span class="hl-5">spec-it-mono</span>
+</code><button type="button">Copy</button></pre>
+
+<ol start="2">
+<li><strong>Instalar dependencias</strong></li>
+</ol>
+<pre><code class="bash"><span class="hl-6"># Frontend</span><br/><span class="hl-4">cd</span><span class="hl-1"> </span><span class="hl-5">apps/ecommerceFront</span><br/><span class="hl-4">npm</span><span class="hl-1"> </span><span class="hl-5">install</span><br/><br/><span class="hl-6"># Backend</span><br/><span class="hl-4">cd</span><span class="hl-1"> </span><span class="hl-5">../ecommerceBack</span><br/><span class="hl-4">npm</span><span class="hl-1"> </span><span class="hl-5">install</span>
+</code><button type="button">Copy</button></pre>
+
+<ol start="3">
+<li><strong>Configurar variables de entorno</strong></li>
+</ol>
+<pre><code class="bash"><span class="hl-6"># Backend</span><br/><span class="hl-4">cd</span><span class="hl-1"> </span><span class="hl-5">apps/ecommerceBack</span><br/><span class="hl-6"># El archivo .env ya está configurado con valores de desarrollo</span><br/><span class="hl-6"># Editar .env con tus credenciales de producción cuando sea necesario</span>
+</code><button type="button">Copy</button></pre>
+
+<ol start="4">
+<li><strong>Iniciar servicios</strong></li>
+</ol>
+<p><strong>Opción A: Con Docker Compose (Recomendado)</strong></p>
+<pre><code class="bash"><span class="hl-6"># Desde la raíz del proyecto</span><br/><span class="hl-4">docker-compose</span><span class="hl-1"> </span><span class="hl-5">up</span><span class="hl-1"> </span><span class="hl-7">-d</span>
+</code><button type="button">Copy</button></pre>
+
+<p><strong>Opción B: Desarrollo local</strong></p>
+<pre><code class="bash"><span class="hl-6"># Terminal 1 - Backend (puerto 3000)</span><br/><span class="hl-4">cd</span><span class="hl-1"> </span><span class="hl-5">apps/ecommerceBack</span><br/><span class="hl-4">npm</span><span class="hl-1"> </span><span class="hl-5">run</span><span class="hl-1"> </span><span class="hl-5">start:dev</span><br/><br/><span class="hl-6"># Terminal 2 - Frontend (puerto 4200)</span><br/><span class="hl-4">cd</span><span class="hl-1"> </span><span class="hl-5">apps/ecommerceFront</span><br/><span class="hl-4">npm</span><span class="hl-1"> </span><span class="hl-5">run</span><span class="hl-1"> </span><span class="hl-5">start</span>
+</code><button type="button">Copy</button></pre>
+
+<h3 id="urls-disponibles" class="tsd-anchor-link">URLs Disponibles<a href="#urls-disponibles" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><table>
+<thead>
+<tr>
+<th>Servicio</th>
+<th>URL</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frontend</td>
+<td><a href="http://localhost:4200">http://localhost:4200</a></td>
+<td>Aplicación Angular</td>
+</tr>
+<tr>
+<td>Backend API</td>
+<td><a href="http://localhost:3000">http://localhost:3000</a></td>
+<td>API Gateway NestJS</td>
+</tr>
+<tr>
+<td>Swagger Docs</td>
+<td><a href="http://localhost:3000/api/docs">http://localhost:3000/api/docs</a></td>
+<td>Documentación OpenAPI</td>
+</tr>
+<tr>
+<td>Health Check</td>
+<td><a href="http://localhost:3000/api/v1/health">http://localhost:3000/api/v1/health</a></td>
+<td>Estado del servicio</td>
+</tr>
+<tr>
+<td>Odoo ERP</td>
+<td><a href="http://localhost:8069">http://localhost:8069</a></td>
+<td>ERP Backend (Docker)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="📚-documentación" class="tsd-anchor-link">📚 Documentación<a href="#📚-documentación" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><h3 id="api-endpoints" class="tsd-anchor-link">API Endpoints<a href="#api-endpoints" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><h4 id="autenticación" class="tsd-anchor-link">Autenticación<a href="#autenticación" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code><span class="hl-3">POST</span><span class="hl-1"> /</span><span class="hl-0">api</span><span class="hl-1">/</span><span class="hl-0">v1</span><span class="hl-1">/</span><span class="hl-0">auth</span><span class="hl-1">/</span><span class="hl-0">login</span><span class="hl-1">          # </span><span class="hl-0">Iniciar</span><span class="hl-1"> </span><span class="hl-0">sesión</span><br/><span class="hl-3">POST</span><span class="hl-1"> /</span><span class="hl-0">api</span><span class="hl-1">/</span><span class="hl-0">v1</span><span class="hl-1">/</span><span class="hl-0">auth</span><span class="hl-1">/</span><span class="hl-0">register</span><span class="hl-1">       # </span><span class="hl-0">Registrarse</span><br/><span class="hl-3">POST</span><span class="hl-1"> /</span><span class="hl-0">api</span><span class="hl-1">/</span><span class="hl-0">v1</span><span class="hl-1">/</span><span class="hl-0">auth</span><span class="hl-1">/</span><span class="hl-0">refresh</span><span class="hl-1">        # </span><span class="hl-0">Refrescar</span><span class="hl-1"> </span><span class="hl-0">token</span><br/><span class="hl-3">POST</span><span class="hl-1"> /</span><span class="hl-0">api</span><span class="hl-1">/</span><span class="hl-0">v1</span><span class="hl-1">/</span><span class="hl-0">auth</span><span class="hl-1">/</span><span class="hl-0">logout</span><span class="hl-1">         # </span><span class="hl-0">Cerrar</span><span class="hl-1"> </span><span class="hl-0">sesión</span>
+</code><button>Copy</button></pre>
+
+<h4 id="productos" class="tsd-anchor-link">Productos<a href="#productos" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code><span class="hl-3">GET</span><span class="hl-1">    /</span><span class="hl-0">api</span><span class="hl-1">/</span><span class="hl-0">v1</span><span class="hl-1">/</span><span class="hl-0">products</span><span class="hl-1">          # </span><span class="hl-0">Listar</span><span class="hl-1"> </span><span class="hl-0">productos</span><br/><span class="hl-3">GET</span><span class="hl-1">    /</span><span class="hl-0">api</span><span class="hl-1">/</span><span class="hl-0">v1</span><span class="hl-1">/</span><span class="hl-0">products</span><span class="hl-1">/:</span><span class="hl-0">id</span><span class="hl-1">      # </span><span class="hl-0">Obtener</span><span class="hl-1"> </span><span class="hl-0">producto</span><br/><span class="hl-3">GET</span><span class="hl-1">    /</span><span class="hl-0">api</span><span class="hl-1">/</span><span class="hl-0">v1</span><span class="hl-1">/</span><span class="hl-0">products</span><span class="hl-1">/</span><span class="hl-0">categories</span><span class="hl-1"> # </span><span class="hl-0">Listar</span><span class="hl-1"> </span><span class="hl-0">categorías</span><br/><span class="hl-3">POST</span><span class="hl-1">   /</span><span class="hl-0">api</span><span class="hl-1">/</span><span class="hl-0">v1</span><span class="hl-1">/</span><span class="hl-0">products</span><span class="hl-1">          # </span><span class="hl-0">Crear</span><span class="hl-1"> </span><span class="hl-4">producto</span><span class="hl-1"> (</span><span class="hl-0">auth</span><span class="hl-1">)</span><br/><span class="hl-3">PATCH</span><span class="hl-1">  /</span><span class="hl-0">api</span><span class="hl-1">/</span><span class="hl-0">v1</span><span class="hl-1">/</span><span class="hl-0">products</span><span class="hl-1">/:</span><span class="hl-0">id</span><span class="hl-1">      # </span><span class="hl-0">Actualizar</span><span class="hl-1"> </span><span class="hl-4">producto</span><span class="hl-1"> (</span><span class="hl-0">auth</span><span class="hl-1">)</span><br/><span class="hl-3">DELETE</span><span class="hl-1"> /</span><span class="hl-0">api</span><span class="hl-1">/</span><span class="hl-0">v1</span><span class="hl-1">/</span><span class="hl-0">products</span><span class="hl-1">/:</span><span class="hl-0">id</span><span class="hl-1">      # </span><span class="hl-0">Eliminar</span><span class="hl-1"> </span><span class="hl-4">producto</span><span class="hl-1"> (</span><span class="hl-0">auth</span><span class="hl-1">)</span>
+</code><button>Copy</button></pre>
+
+<h4 id="órdenes" class="tsd-anchor-link">Órdenes<a href="#órdenes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code><span class="hl-3">GET</span><span class="hl-1">    /</span><span class="hl-0">api</span><span class="hl-1">/</span><span class="hl-0">v1</span><span class="hl-1">/</span><span class="hl-0">orders</span><span class="hl-1">            # </span><span class="hl-0">Mis</span><span class="hl-1"> </span><span class="hl-4">órdenes</span><span class="hl-1"> (</span><span class="hl-0">auth</span><span class="hl-1">)</span><br/><span class="hl-3">GET</span><span class="hl-1">    /</span><span class="hl-0">api</span><span class="hl-1">/</span><span class="hl-0">v1</span><span class="hl-1">/</span><span class="hl-0">orders</span><span class="hl-1">/:</span><span class="hl-0">id</span><span class="hl-1">        # </span><span class="hl-0">Detalle</span><span class="hl-1"> </span><span class="hl-0">de</span><span class="hl-1"> </span><span class="hl-4">orden</span><span class="hl-1"> (</span><span class="hl-0">auth</span><span class="hl-1">)</span><br/><span class="hl-3">POST</span><span class="hl-1">   /</span><span class="hl-0">api</span><span class="hl-1">/</span><span class="hl-0">v1</span><span class="hl-1">/</span><span class="hl-0">orders</span><span class="hl-1">            # </span><span class="hl-0">Crear</span><span class="hl-1"> </span><span class="hl-4">orden</span><span class="hl-1"> (</span><span class="hl-0">auth</span><span class="hl-1">)</span>
+</code><button>Copy</button></pre>
+
+<h4 id="pagos" class="tsd-anchor-link">Pagos<a href="#pagos" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code><span class="hl-3">POST</span><span class="hl-1">   /</span><span class="hl-0">api</span><span class="hl-1">/</span><span class="hl-0">v1</span><span class="hl-1">/</span><span class="hl-0">payments</span><span class="hl-1">/</span><span class="hl-0">enzona</span><span class="hl-1">/</span><span class="hl-0">create</span><span class="hl-1">  # </span><span class="hl-0">Crear</span><span class="hl-1"> </span><span class="hl-0">pago</span><span class="hl-1"> </span><span class="hl-4">EnZona</span><span class="hl-1"> (</span><span class="hl-0">auth</span><span class="hl-1">)</span><br/><span class="hl-3">POST</span><span class="hl-1">   /</span><span class="hl-0">api</span><span class="hl-1">/</span><span class="hl-0">v1</span><span class="hl-1">/</span><span class="hl-0">payments</span><span class="hl-1">/</span><span class="hl-0">enzona</span><span class="hl-1">/</span><span class="hl-0">webhook</span><span class="hl-1"> # </span><span class="hl-0">Webhook</span><span class="hl-1"> </span><span class="hl-0">EnZona</span><br/><span class="hl-3">GET</span><span class="hl-1">    /</span><span class="hl-0">api</span><span class="hl-1">/</span><span class="hl-0">v1</span><span class="hl-1">/</span><span class="hl-0">payments</span><span class="hl-1">/:</span><span class="hl-0">orderId</span><span class="hl-1">       # </span><span class="hl-0">Obtener</span><span class="hl-1"> </span><span class="hl-0">pago</span><span class="hl-1"> </span><span class="hl-0">por</span><span class="hl-1"> </span><span class="hl-4">orden</span><span class="hl-1"> (</span><span class="hl-0">auth</span><span class="hl-1">)</span>
+</code><button>Copy</button></pre>
+
+<h4 id="usuarios" class="tsd-anchor-link">Usuarios<a href="#usuarios" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h4><pre><code><span class="hl-3">GET</span><span class="hl-1">    /</span><span class="hl-0">api</span><span class="hl-1">/</span><span class="hl-0">v1</span><span class="hl-1">/</span><span class="hl-0">users</span><span class="hl-1">/:</span><span class="hl-0">id</span><span class="hl-1">         # </span><span class="hl-0">Obtener</span><span class="hl-1"> </span><span class="hl-4">usuario</span><span class="hl-1"> (</span><span class="hl-0">auth</span><span class="hl-1">)</span><br/><span class="hl-3">PATCH</span><span class="hl-1">  /</span><span class="hl-0">api</span><span class="hl-1">/</span><span class="hl-0">v1</span><span class="hl-1">/</span><span class="hl-0">users</span><span class="hl-1">/:</span><span class="hl-0">id</span><span class="hl-1">         # </span><span class="hl-0">Actualizar</span><span class="hl-1"> </span><span class="hl-4">usuario</span><span class="hl-1"> (</span><span class="hl-0">auth</span><span class="hl-1">)</span>
+</code><button>Copy</button></pre>
+
+<h3 id="features-implementadas" class="tsd-anchor-link">Features Implementadas<a href="#features-implementadas" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><h4 id="frontend-angular-21" class="tsd-anchor-link">Frontend (Angular 21)<a href="#frontend-angular-21" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h4><ul>
+<li>✅ Standalone Components (0 NgModules)</li>
+<li>✅ Zoneless Change Detection (sin Zone.js)</li>
+<li>✅ Signal-based State Management (signal, computed, effect)</li>
+<li>✅ Lazy Loading con loadComponent</li>
+<li>✅ HTTP Interceptors (auth, error, loading)</li>
+<li>✅ Guards de autenticación</li>
+<li>✅ Routing con rutas protegidas</li>
+<li>✅ Formularios reactivos con Signals</li>
+<li>✅ Tailwind CSS v4 para estilos</li>
+</ul>
+<p><strong>Componentes Implementados:</strong></p>
+<ul>
+<li><strong>Auth</strong>: Login, Register</li>
+<li><strong>Catalog</strong>: Product List (con filtros, búsqueda, paginación), Product Detail</li>
+<li><strong>Cart</strong>: Cart (add, remove, update, sync)</li>
+<li><strong>Checkout</strong>: Checkout (shipping + payment), Success, Cancel</li>
+<li><strong>Orders</strong>: Order List, Order Detail (con tracking)</li>
+<li><strong>Account</strong>: Dashboard, Profile, Settings</li>
+<li><strong>Shared</strong>: Loading Spinner, Not Found, Back Button, Badge</li>
+</ul>
+<h4 id="backend-nestjs-10" class="tsd-anchor-link">Backend (NestJS 10)<a href="#backend-nestjs-10" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h4><ul>
+<li>✅ API Gateway con Rate Limiting (Throttler)</li>
+<li>✅ JWT Authentication con Refresh Tokens</li>
+<li>✅ Swagger/OpenAPI Documentation</li>
+<li>✅ Global Validation Pipes (class-validator)</li>
+<li>✅ Health Checks (/health, /ready)</li>
+<li>✅ Winston Logging (structured)</li>
+<li>✅ CORS Configuration</li>
+<li>✅ Global Exception Filters</li>
+<li>✅ Environment Validation (Joi)</li>
+</ul>
+<h4 id="integraciones" class="tsd-anchor-link">Integraciones<a href="#integraciones" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h4><ul>
+<li>✅ Odoo 18 JSON-RPC Connector (mock implementation)</li>
+<li>✅ EnZona Payment Gateway (mock implementation)</li>
+<li>✅ Redis Cache (configurado en Docker)</li>
+<li>✅ PostgreSQL (configurado en Docker)</li>
+</ul>
+<h3 id="idempotencia" class="tsd-anchor-link">Idempotencia<a href="#idempotencia" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>✅ Interceptor <code>IdempotencyInterceptor</code> registrado globalmente en el backend.</li>
+<li>✅ Header <code>X-Idempotency-Key</code> generado en el frontend y enviado en las peticiones de pago y checkout.</li>
+<li>✅ Verificación de idempotencia en el servicio de pagos EnZona para evitar duplicados.</li>
+</ul>
+<h3 id="interceptor-de-idempotencia-en-el-frontend" class="tsd-anchor-link">Interceptor de Idempotencia en el Frontend<a href="#interceptor-de-idempotencia-en-el-frontend" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>✅ Interceptor <code>IdempotencyInterceptor</code> implementado en <code>apps/ecommerceFront/src/app/core/interceptors</code> que agrega automáticamente el header <code>X-Idempotency-Key</code> a cada solicitud HTTP.</li>
+<li>✅ Documentado con JSDoc y pruebas unitarias.</li>
+</ul>
+<h3 id="flujo-de-checkout" class="tsd-anchor-link">Flujo de Checkout<a href="#flujo-de-checkout" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>✅ El componente de checkout genera la idempotency key y la envía al backend mediante el header <code>X-Idempotency-Key</code>.</li>
+<li>✅ Manejo de respuestas exitosas y errores, con limpieza del carrito y navegación a la página de órdenes.</li>
+</ul>
+<h3 id="enlaces-a-swagger" class="tsd-anchor-link">Enlaces a Swagger<a href="#enlaces-a-swagger" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>✅ URL de documentación Swagger: <code>http://localhost:3000/api/docs</code>.</li>
+<li>✅ Ejemplos de request/response para los endpoints críticos (auth, products, orders, payments) añadidos en la sección de API.</li>
+</ul>
+<h3 id="rate-limiting" class="tsd-anchor-link">Rate Limiting<a href="#rate-limiting" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>✅ Configuración de rate limiting mediante Throttler (<code>RATE_LIMIT_TTL=60</code>, <code>RATE_LIMIT_MAX=100</code>).</li>
+<li>✅ Respuesta HTTP 429 cuando se supera el límite de peticiones.</li>
+</ul>
+<h3 id="healthchecks" class="tsd-anchor-link">Health‑Checks<a href="#healthchecks" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>✅ Endpoints <code>/api/v1/health/liveness</code> y <code>/api/v1/health/readiness</code> disponibles.</li>
+<li>✅ Chequeo de dependencias externas (PostgreSQL, Redis, Odoo) incluido.</li>
+</ul>
+<h3 id="logging-estructurado" class="tsd-anchor-link">Logging estructurado<a href="#logging-estructurado" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>✅ Winston configurado para logs JSON estructurados.</li>
+<li>✅ Niveles de log configurables (<code>LOG_LEVEL=debug</code>).</li>
+</ul>
+<h3 id="validación-de-entorno-con-joi" class="tsd-anchor-link">Validación de entorno con Joi<a href="#validación-de-entorno-con-joi" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>✅ Variables de entorno validadas al inicio mediante Joi (<code>src/config/validation.ts</code>).</li>
+<li>✅ Errores claros en caso de configuraciones faltantes.</li>
+</ul>
+<h3 id="manejo-global-de-errores" class="tsd-anchor-link">Manejo global de errores<a href="#manejo-global-de-errores" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>✅ Filtro de excepciones global que devuelve respuesta <code>{ status, message, errorCode }</code>.</li>
+<li>✅ Oculta stack traces en producción.</li>
+</ul>
+<h3 id="feature-flags" class="tsd-anchor-link">Feature Flags<a href="#feature-flags" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>✅ Sistema de feature flags disponible vía variables de entorno (<code>FEATURE_X_ENABLED</code>).</li>
+<li>✅ Documentado en la sección de configuración.</li>
+</ul>
+<h3 id="tests-de-idempotencia" class="tsd-anchor-link">Tests de Idempotencia<a href="#tests-de-idempotencia" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>✅ Tests unitarios que verifican que dos peticiones con el mismo <code>X-Idempotency-Key</code> no generan pagos duplicados.</li>
+<li>✅ Ejecutar con <code>npm run test -- -t idempotent</code>.</li>
+</ul>
+<h2 id="🔧-variables-de-entorno" class="tsd-anchor-link">🔧 Variables de Entorno<a href="#🔧-variables-de-entorno" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><h3 id="backend-env" class="tsd-anchor-link">Backend (.env)<a href="#backend-env" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><pre><code class="bash"><span class="hl-6"># Application</span><br/><span class="hl-0">NODE_ENV</span><span class="hl-1">=</span><span class="hl-5">development</span><br/><span class="hl-0">PORT</span><span class="hl-1">=</span><span class="hl-5">3000</span><br/><span class="hl-0">API_PREFIX</span><span class="hl-1">=</span><span class="hl-5">api/v1</span><br/><br/><span class="hl-6"># JWT</span><br/><span class="hl-0">JWT_SECRET</span><span class="hl-1">=</span><span class="hl-5">change-this-to-a-super-secret-key-in-production-32chars</span><br/><span class="hl-0">JWT_EXPIRATION</span><span class="hl-1">=</span><span class="hl-5">15m</span><br/><span class="hl-0">JWT_REFRESH_SECRET</span><span class="hl-1">=</span><span class="hl-5">change-this-to-another-secret-key-32chars</span><br/><span class="hl-0">JWT_REFRESH_EXPIRATION</span><span class="hl-1">=</span><span class="hl-5">7d</span><br/><br/><span class="hl-6"># Redis</span><br/><span class="hl-0">REDIS_HOST</span><span class="hl-1">=</span><span class="hl-5">localhost</span><br/><span class="hl-0">REDIS_PORT</span><span class="hl-1">=</span><span class="hl-5">6379</span><br/><span class="hl-0">REDIS_PASSWORD</span><span class="hl-1">=</span><span class="hl-5">your-secure-redis-password</span><br/><span class="hl-0">REDIS_TLS</span><span class="hl-1">=</span><span class="hl-5">false</span><br/><br/><span class="hl-6"># Odoo</span><br/><span class="hl-0">ODOO_URL</span><span class="hl-1">=</span><span class="hl-5">http://localhost:8069</span><br/><span class="hl-0">ODOO_DB</span><span class="hl-1">=</span><span class="hl-5">production_db</span><br/><span class="hl-0">ODOO_USER</span><span class="hl-1">=</span><span class="hl-5">api_user</span><br/><span class="hl-0">ODOO_API_KEY</span><span class="hl-1">=</span><span class="hl-5">your-odoo-api-key-here</span><br/><br/><span class="hl-6"># EnZona</span><br/><span class="hl-0">ENZONA_MERCHANT_UUID</span><span class="hl-1">=</span><span class="hl-5">your-merchant-uuid-here</span><br/><span class="hl-0">ENZONA_API_KEY</span><span class="hl-1">=</span><span class="hl-5">your-enzona-api-key-here</span><br/><span class="hl-0">ENZONA_SECRET</span><span class="hl-1">=</span><span class="hl-5">your-enzona-secret-here</span><br/><span class="hl-0">ENZONA_ENV</span><span class="hl-1">=</span><span class="hl-5">sandbox</span><br/><span class="hl-0">ENZONA_API_URL</span><span class="hl-1">=</span><span class="hl-5">https://bulevar.enzona.net</span><br/><br/><span class="hl-6"># Security</span><br/><span class="hl-0">CORS_ORIGINS</span><span class="hl-1">=</span><span class="hl-5">http://localhost:4200,http://localhost:4201</span><br/><span class="hl-0">RATE_LIMIT_TTL</span><span class="hl-1">=</span><span class="hl-5">60</span><br/><span class="hl-0">RATE_LIMIT_MAX</span><span class="hl-1">=</span><span class="hl-5">100</span><br/><br/><span class="hl-6"># Logging</span><br/><span class="hl-0">LOG_LEVEL</span><span class="hl-1">=</span><span class="hl-5">debug</span><br/><span class="hl-0">LOG_FORMAT</span><span class="hl-1">=</span><span class="hl-5">dev</span><br/><br/><span class="hl-6"># Frontend URL</span><br/><span class="hl-0">FRONTEND_URL</span><span class="hl-1">=</span><span class="hl-5">http://localhost:4200</span>
+</code><button type="button">Copy</button></pre>
+
+<h3 id="frontend-environments" class="tsd-anchor-link">Frontend (environments/)<a href="#frontend-environments" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><p><strong>environment.ts</strong> (Development)</p>
+<pre><code class="typescript"><span class="hl-8">export</span><span class="hl-1"> </span><span class="hl-7">const</span><span class="hl-1"> </span><span class="hl-3">environment</span><span class="hl-1"> = {</span><br/><span class="hl-1">  </span><span class="hl-0">production:</span><span class="hl-1"> </span><span class="hl-7">false</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-0">apiUrl:</span><span class="hl-1"> </span><span class="hl-5">&#39;http://localhost:3000/api/v1&#39;</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-0">enzonaPublicKey:</span><span class="hl-1"> </span><span class="hl-5">&#39;pk_sandbox_test_key&#39;</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-0">enableSSR:</span><span class="hl-1"> </span><span class="hl-7">true</span><span class="hl-1">,</span><br/><span class="hl-1">};</span>
+</code><button type="button">Copy</button></pre>
+
+<p><strong>environment.prod.ts</strong> (Production)</p>
+<pre><code class="typescript"><span class="hl-8">export</span><span class="hl-1"> </span><span class="hl-7">const</span><span class="hl-1"> </span><span class="hl-3">environment</span><span class="hl-1"> = {</span><br/><span class="hl-1">  </span><span class="hl-0">production:</span><span class="hl-1"> </span><span class="hl-7">true</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-0">apiUrl:</span><span class="hl-1"> </span><span class="hl-5">&#39;https://api.tudominio.com/api/v1&#39;</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-0">enzonaPublicKey:</span><span class="hl-1"> </span><span class="hl-5">&#39;pk_live_production_key&#39;</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-0">enableSSR:</span><span class="hl-1"> </span><span class="hl-7">true</span><span class="hl-1">,</span><br/><span class="hl-1">};</span>
+</code><button type="button">Copy</button></pre>
+
+<h2 id="🐳-docker-compose" class="tsd-anchor-link">🐳 Docker Compose<a href="#🐳-docker-compose" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><h3 id="servicios-incluidos" class="tsd-anchor-link">Servicios Incluidos<a href="#servicios-incluidos" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><table>
+<thead>
+<tr>
+<th>Servicio</th>
+<th>Puerto</th>
+<th>Imagen</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>redis</td>
+<td>6379</td>
+<td>redis:7-alpine</td>
+<td>Cache &amp; Sessions</td>
+</tr>
+<tr>
+<td>postgres</td>
+<td>5432</td>
+<td>postgres:15-alpine</td>
+<td>Base de datos principal</td>
+</tr>
+<tr>
+<td>backend</td>
+<td>3000</td>
+<td>custom (Dockerfile)</td>
+<td>NestJS API Gateway</td>
+</tr>
+<tr>
+<td>frontend</td>
+<td>4200→80</td>
+<td>custom (Dockerfile)</td>
+<td>Angular 21 SPA con Nginx</td>
+</tr>
+<tr>
+<td>odoo</td>
+<td>8069</td>
+<td>odoo:18</td>
+<td>ERP Backend</td>
+</tr>
+</tbody>
+</table>
+<h3 id="comandos-docker" class="tsd-anchor-link">Comandos Docker<a href="#comandos-docker" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><pre><code class="bash"><span class="hl-6"># Iniciar todos los servicios</span><br/><span class="hl-4">docker-compose</span><span class="hl-1"> </span><span class="hl-5">up</span><span class="hl-1"> </span><span class="hl-7">-d</span><br/><br/><span class="hl-6"># Ver logs en tiempo real</span><br/><span class="hl-4">docker-compose</span><span class="hl-1"> </span><span class="hl-5">logs</span><span class="hl-1"> </span><span class="hl-7">-f</span><br/><br/><span class="hl-6"># Ver logs de un servicio específico</span><br/><span class="hl-4">docker-compose</span><span class="hl-1"> </span><span class="hl-5">logs</span><span class="hl-1"> </span><span class="hl-7">-f</span><span class="hl-1"> </span><span class="hl-5">backend</span><br/><span class="hl-4">docker-compose</span><span class="hl-1"> </span><span class="hl-5">logs</span><span class="hl-1"> </span><span class="hl-7">-f</span><span class="hl-1"> </span><span class="hl-5">frontend</span><br/><br/><span class="hl-6"># Detener servicios</span><br/><span class="hl-4">docker-compose</span><span class="hl-1"> </span><span class="hl-5">down</span><br/><br/><span class="hl-6"># Detener y eliminar volúmenes (⚠️ borra datos)</span><br/><span class="hl-4">docker-compose</span><span class="hl-1"> </span><span class="hl-5">down</span><span class="hl-1"> </span><span class="hl-7">-v</span><br/><br/><span class="hl-6"># Reconstruir imágenes</span><br/><span class="hl-4">docker-compose</span><span class="hl-1"> </span><span class="hl-5">up</span><span class="hl-1"> </span><span class="hl-7">-d</span><span class="hl-1"> </span><span class="hl-7">--build</span><br/><br/><span class="hl-6"># Ver estado de servicios</span><br/><span class="hl-4">docker-compose</span><span class="hl-1"> </span><span class="hl-5">ps</span><br/><br/><span class="hl-6"># Reiniciar un servicio</span><br/><span class="hl-4">docker-compose</span><span class="hl-1"> </span><span class="hl-5">restart</span><span class="hl-1"> </span><span class="hl-5">backend</span>
+</code><button type="button">Copy</button></pre>
+
+<h3 id="volúmenes-persistentes" class="tsd-anchor-link">Volúmenes Persistentes<a href="#volúmenes-persistentes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><pre><code class="yaml"><span class="hl-9">volumes</span><span class="hl-1">:</span><br/><span class="hl-1">  </span><span class="hl-10">redis-data:/data</span><span class="hl-1">           </span><span class="hl-6"># Datos de Redis</span><br/><span class="hl-1">  </span><span class="hl-10">postgres-data:/var/lib/postgresql/data</span><span class="hl-1">  </span><span class="hl-6"># Datos de PostgreSQL</span><br/><span class="hl-1">  </span><span class="hl-10">odoo-data:/var/lib/odoo</span><span class="hl-1">    </span><span class="hl-6"># Datos de Odoo</span>
+</code><button type="button">Copy</button></pre>
+
+<h2 id="🧪-testing" class="tsd-anchor-link">🧪 Testing<a href="#🧪-testing" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><h3 id="frontend" class="tsd-anchor-link">Frontend<a href="#frontend" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><pre><code class="bash"><span class="hl-4">cd</span><span class="hl-1"> </span><span class="hl-5">apps/ecommerceFront</span><br/><br/><span class="hl-6"># Ejecutar tests</span><br/><span class="hl-4">npm</span><span class="hl-1"> </span><span class="hl-5">run</span><span class="hl-1"> </span><span class="hl-5">test</span><br/><br/><span class="hl-6"># Tests en modo watch</span><br/><span class="hl-4">npm</span><span class="hl-1"> </span><span class="hl-5">run</span><span class="hl-1"> </span><span class="hl-5">test:watch</span><br/><br/><span class="hl-6"># Coverage</span><br/><span class="hl-4">npm</span><span class="hl-1"> </span><span class="hl-5">run</span><span class="hl-1"> </span><span class="hl-5">test:coverage</span><br/><br/><span class="hl-6"># E2E Tests (Playwright)</span><br/><span class="hl-4">npm</span><span class="hl-1"> </span><span class="hl-5">run</span><span class="hl-1"> </span><span class="hl-5">test:e2e</span>
+</code><button type="button">Copy</button></pre>
+
+<h3 id="backend" class="tsd-anchor-link">Backend<a href="#backend" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><pre><code class="bash"><span class="hl-4">cd</span><span class="hl-1"> </span><span class="hl-5">apps/ecommerceBack</span><br/><br/><span class="hl-6"># Unit Tests</span><br/><span class="hl-4">npm</span><span class="hl-1"> </span><span class="hl-5">run</span><span class="hl-1"> </span><span class="hl-5">test</span><br/><br/><span class="hl-6"># E2E Tests</span><br/><span class="hl-4">npm</span><span class="hl-1"> </span><span class="hl-5">run</span><span class="hl-1"> </span><span class="hl-5">test:e2e</span><br/><br/><span class="hl-6"># Coverage</span><br/><span class="hl-4">npm</span><span class="hl-1"> </span><span class="hl-5">run</span><span class="hl-1"> </span><span class="hl-5">test:cov</span><br/><br/><span class="hl-6"># Tests con debug</span><br/><span class="hl-4">npm</span><span class="hl-1"> </span><span class="hl-5">run</span><span class="hl-1"> </span><span class="hl-5">test:debug</span>
+</code><button type="button">Copy</button></pre>
+
+<h2 id="📦-scripts-disponibles" class="tsd-anchor-link">📦 Scripts Disponibles<a href="#📦-scripts-disponibles" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><h3 id="windows" class="tsd-anchor-link">Windows<a href="#windows" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><pre><code class="bash"><span class="hl-6"># Inicio rápido con Docker</span><br/><span class="hl-4">start-ecommerce.bat</span>
+</code><button type="button">Copy</button></pre>
+
+<h3 id="manual" class="tsd-anchor-link">Manual<a href="#manual" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><pre><code class="bash"><span class="hl-6"># Frontend</span><br/><span class="hl-4">cd</span><span class="hl-1"> </span><span class="hl-5">apps/ecommerceFront</span><br/><span class="hl-4">npm</span><span class="hl-1"> </span><span class="hl-5">start</span><span class="hl-1">              </span><span class="hl-6"># Desarrollo con hot reload</span><br/><span class="hl-4">npm</span><span class="hl-1"> </span><span class="hl-5">run</span><span class="hl-1"> </span><span class="hl-5">build</span><span class="hl-1">          </span><span class="hl-6"># Build de producción</span><br/><span class="hl-4">npm</span><span class="hl-1"> </span><span class="hl-5">run</span><span class="hl-1"> </span><span class="hl-5">build:ssr</span><span class="hl-1">      </span><span class="hl-6"># Build con SSR</span><br/><br/><span class="hl-6"># Backend</span><br/><span class="hl-4">cd</span><span class="hl-1"> </span><span class="hl-5">apps/ecommerceBack</span><br/><span class="hl-4">npm</span><span class="hl-1"> </span><span class="hl-5">run</span><span class="hl-1"> </span><span class="hl-5">start:dev</span><span class="hl-1">      </span><span class="hl-6"># Desarrollo con watch</span><br/><span class="hl-4">npm</span><span class="hl-1"> </span><span class="hl-5">run</span><span class="hl-1"> </span><span class="hl-5">build</span><span class="hl-1">          </span><span class="hl-6"># Build TypeScript</span><br/><span class="hl-4">npm</span><span class="hl-1"> </span><span class="hl-5">run</span><span class="hl-1"> </span><span class="hl-5">start:prod</span><span class="hl-1">     </span><span class="hl-6"># Producción</span><br/><span class="hl-4">npm</span><span class="hl-1"> </span><span class="hl-5">run</span><span class="hl-1"> </span><span class="hl-5">lint</span><span class="hl-1">           </span><span class="hl-6"># ESLint</span><br/><span class="hl-4">npm</span><span class="hl-1"> </span><span class="hl-5">run</span><span class="hl-1"> </span><span class="hl-5">format</span><span class="hl-1">         </span><span class="hl-6"># Prettier</span>
+</code><button type="button">Copy</button></pre>
+
+<h2 id="🎯-criterios-de-aceptación" class="tsd-anchor-link">🎯 Criterios de Aceptación<a href="#🎯-criterios-de-aceptación" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><h3 id="angular-21" class="tsd-anchor-link">Angular 21<a href="#angular-21" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>✅ 0 archivos <code>.module.ts</code> (todo standalone)</li>
+<li>✅ Uso intensivo de Signals (no BehaviorSubjects)</li>
+<li>✅ Zoneless change detection habilitado</li>
+<li>✅ Vitest configurado (no Karma/Jasmine)</li>
+<li>✅ Lazy loading con loadComponent</li>
+<li>✅ input() y output() signals en componentes</li>
+</ul>
+<h3 id="nestjs-10" class="tsd-anchor-link">NestJS 10<a href="#nestjs-10" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>✅ TypeScript strict mode</li>
+<li>✅ Swagger/OpenAPI documentado</li>
+<li>✅ Pipes de validación globales</li>
+<li>✅ Guards JWT implementados</li>
+<li>✅ Config validation con Joi</li>
+<li>✅ Logger global (Winston)</li>
+</ul>
+<h3 id="odoo-18" class="tsd-anchor-link">Odoo 18<a href="#odoo-18" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>✅ Cliente JSON-RPC con retry logic</li>
+<li>✅ Mappers entre modelos Odoo y DTOs TypeScript</li>
+<li>✅ Mock implementation para desarrollo</li>
+</ul>
+<h3 id="enzona" class="tsd-anchor-link">EnZona<a href="#enzona" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>✅ Service wrapper creado</li>
+<li>✅ Webhook handler con verificación de firma</li>
+<li>✅ Idempotencia en creación de pagos</li>
+<li>✅ Logs de auditoría para transacciones</li>
+</ul>
+<h3 id="general" class="tsd-anchor-link">General<a href="#general" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>✅ TypeScript strict mode en todo el proyecto</li>
+<li>✅ Docker Compose funcional (dev + prod)</li>
+<li>✅ <a href="http://README.md">README.md</a> con instrucciones claras</li>
+<li>✅ Configuración de producción lista (environment files)</li>
+</ul>
+<h2 id="📈-roadmap" class="tsd-anchor-link">📈 Roadmap<a href="#📈-roadmap" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><h3 id="fase-1-core-✅-completado" class="tsd-anchor-link">Fase 1: Core (✅ Completado)<a href="#fase-1-core-✅-completado" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>[x] Estructura de proyecto</li>
+<li>[x] Autenticación JWT</li>
+<li>[x] Catálogo de productos</li>
+<li>[x] Carrito de compras</li>
+<li>[x] Checkout básico</li>
+<li>[x] Órdenes</li>
+<li>[x] Docker Compose</li>
+</ul>
+<h3 id="fase-2-pagos-🚧-en-progreso" class="tsd-anchor-link">Fase 2: Pagos (🚧 En Progreso)<a href="#fase-2-pagos-🚧-en-progreso" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>[ ] Implementar EnZona SDK real (npm: enzona)</li>
+<li>[ ] Webhook processing con verificación HMAC</li>
+<li>[ ] Reconciliación automática de pagos</li>
+<li>[ ] Generación de facturas en Odoo</li>
+</ul>
+<h3 id="fase-3-integración-odoo" class="tsd-anchor-link">Fase 3: Integración Odoo<a href="#fase-3-integración-odoo" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>[ ] JSON-RPC client production-ready</li>
+<li>[ ] Sync de productos Odoo → Redis</li>
+<li>[ ] Creación de sale.order desde API</li>
+<li>[ ] Gestión de inventario en tiempo real</li>
+</ul>
+<h3 id="fase-4-microservicios" class="tsd-anchor-link">Fase 4: Microservicios<a href="#fase-4-microservicios" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>[ ] Redis transport configuration</li>
+<li>[ ] Product Service (microservicio)</li>
+<li>[ ] Order Service (microservicio)</li>
+<li>[ ] Payment Service (microservicio)</li>
+<li>[ ] Notification Service</li>
+</ul>
+<h3 id="fase-5-advanced-patterns" class="tsd-anchor-link">Fase 5: Advanced Patterns<a href="#fase-5-advanced-patterns" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>[ ] CQRS (Command Query Responsibility Segregation)</li>
+<li>[ ] Saga Pattern para transacciones distribuidas</li>
+<li>[ ] Outbox Pattern para eventos consistentes</li>
+<li>[ ] Circuit Breaker para resiliencia</li>
+<li>[ ] Idempotency Keys para pagos</li>
+</ul>
+<h3 id="fase-6-production-ready" class="tsd-anchor-link">Fase 6: Production Ready<a href="#fase-6-production-ready" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>[ ] CI/CD Pipeline (GitHub Actions)</li>
+<li>[ ] Tests unitarios (&gt;80% coverage)</li>
+<li>[ ] Tests E2E (Playwright)</li>
+<li>[ ] Rate limiting por usuario</li>
+<li>[ ] Métricas con Prometheus + Grafana</li>
+<li>[ ] Distributed tracing con OpenTelemetry</li>
+<li>[ ] Alerting (PagerDuty/Opsgenie)</li>
+</ul>
+<h2 id="🛡️-seguridad" class="tsd-anchor-link">🛡️ Seguridad<a href="#🛡️-seguridad" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><h3 id="implementado" class="tsd-anchor-link">Implementado<a href="#implementado" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>✅ HTTPS forzado (en producción)</li>
+<li>✅ JWT con refresh tokens rotativos</li>
+<li>✅ Rate limiting: 100 req/min por IP</li>
+<li>✅ CORS whitelist estricto</li>
+<li>✅ Input sanitization (class-validator)</li>
+<li>✅ Helmet headers</li>
+<li>✅ Exception filters (no stack traces en prod)</li>
+<li>✅ Environment validation</li>
+</ul>
+<h3 id="pendiente" class="tsd-anchor-link">Pendiente<a href="#pendiente" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>[ ] Token blacklisting con Redis</li>
+<li>[ ] CSRF protection</li>
+<li>[ ] API versioning</li>
+<li>[ ] Audit logging completo</li>
+<li>[ ] SQL injection prevention (ORM)</li>
+<li>[ ] XSS protection</li>
+<li>[ ] Security headers (CSP, HSTS)</li>
+</ul>
+<h2 id="📝-convenciones-de-código" class="tsd-anchor-link">📝 Convenciones de Código<a href="#📝-convenciones-de-código" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><h3 id="frontend-1" class="tsd-anchor-link">Frontend<a href="#frontend-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>Componentes: <code>PascalCase</code> (ProductListComponent)</li>
+<li>Servicios: <code>PascalCase</code> terminados en Service (CartService)</li>
+<li>Guards: <code>camelCase</code> terminados en guard (authGuard)</li>
+<li>Interfaces: <code>PascalCase</code> con I prefix (IProduct)</li>
+<li>Signals: <code>camelCase</code> (products, loading)</li>
+</ul>
+<h3 id="backend-1" class="tsd-anchor-link">Backend<a href="#backend-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><ul>
+<li>Módulos: <code>PascalCase</code> terminados en Module (ProductsModule)</li>
+<li>Servicios: <code>PascalCase</code> terminados en Service (ProductsService)</li>
+<li>Controllers: <code>PascalCase</code> terminados en Controller (ProductsController)</li>
+<li>DTOs: <code>PascalCase</code> terminados en Dto (CreateProductDto)</li>
+<li>Entities: <code>PascalCase</code> (Product)</li>
+</ul>
+<h2 id="🤝-contribuir" class="tsd-anchor-link">🤝 Contribuir<a href="#🤝-contribuir" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><ol>
+<li>Crear rama feature (<code>git checkout -b feature/my-feature</code>)</li>
+<li>Commit cambios (<code>git commit -m 'feat: add my feature'</code>)</li>
+<li>Push a la rama (<code>git push origin feature/my-feature</code>)</li>
+<li>Abrir Pull Request</li>
+</ol>
+<h3 id="commit-convention" class="tsd-anchor-link">Commit Convention<a href="#commit-convention" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3><pre><code><span class="hl-11">feat</span><span class="hl-1">:     </span><span class="hl-0">Nueva</span><span class="hl-1"> </span><span class="hl-0">característica</span><br/><span class="hl-11">fix</span><span class="hl-1">:      </span><span class="hl-0">Corrección</span><span class="hl-1"> </span><span class="hl-0">de</span><span class="hl-1"> </span><span class="hl-0">bug</span><br/><span class="hl-11">docs</span><span class="hl-1">:     </span><span class="hl-0">Documentación</span><br/><span class="hl-11">style</span><span class="hl-1">:    </span><span class="hl-4">Formato</span><span class="hl-1"> (</span><span class="hl-0">espacios</span><span class="hl-1">, </span><span class="hl-0">punto</span><span class="hl-1"> </span><span class="hl-0">y</span><span class="hl-1"> </span><span class="hl-0">coma</span><span class="hl-1">)</span><br/><span class="hl-11">refactor</span><span class="hl-1">: </span><span class="hl-0">Refactorización</span><span class="hl-1"> </span><span class="hl-0">de</span><span class="hl-1"> </span><span class="hl-0">código</span><br/><span class="hl-11">test</span><span class="hl-1">:     </span><span class="hl-0">Tests</span><br/><span class="hl-11">chore</span><span class="hl-1">:    </span><span class="hl-0">Tareas</span><span class="hl-1"> </span><span class="hl-0">de</span><span class="hl-1"> </span><span class="hl-0">mantenimiento</span>
+</code><button>Copy</button></pre>
+
+<h2 id="📄-licencia" class="tsd-anchor-link">📄 Licencia<a href="#📄-licencia" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><p>UNLICENSED - Proprietary</p>
+<h2 id="👥-equipo" class="tsd-anchor-link">👥 Equipo<a href="#👥-equipo" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><p>Desarrollado siguiendo las mejores prácticas de:</p>
+<ul>
+<li>Angular 21 (Standalone, Zoneless, Signals)</li>
+<li>NestJS 10 (Clean Architecture)</li>
+<li>Odoo 18 (Headless ERP)</li>
+<li>Docker &amp; Docker Compose</li>
+<li>Redis &amp; PostgreSQL</li>
+</ul>
+<hr>
+<p><strong>Última actualización</strong>: Abril 2026
+<strong>Versión</strong>: 1.0.0</p>
+</div></div><div class="col-sidebar"><div class="page-menu"><div class="tsd-navigation settings"><details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-chevronDown"></use></svg><h3>Settings</h3></summary><div class="tsd-accordion-details"><div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span><ul id="tsd-filter-options"><li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li><li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-external" name="external"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>External</span></label></li></ul></div><div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div><details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-chevronDown"></use></svg><h3>On This Page</h3></summary><div class="tsd-accordion-details"><a href="#e-commerce-enterprise-platform"><span>E-<wbr/>Commerce <wbr/>Enterprise <wbr/>Platform</span></a><ul><li><a href="#🏗️-arquitectura"><span>🏗️ <wbr/>Arquitectura</span></a></li><li><ul><li><a href="#stack-tecnológico"><span>Stack <wbr/>Tecnológico</span></a></li><li><a href="#estructura-de-carpetas"><span>Estructura de <wbr/>Carpetas</span></a></li></ul></li><li><a href="#🚀-inicio-rápido"><span>🚀 <wbr/>Inicio <wbr/>Rápido</span></a></li><li><ul><li><a href="#prerrequisitos"><span>Prerrequisitos</span></a></li><li><a href="#instalación"><span>Instalación</span></a></li><li><a href="#urls-disponibles"><span>UR<wbr/>Ls <wbr/>Disponibles</span></a></li></ul></li><li><a href="#📚-documentación"><span>📚 <wbr/>Documentación</span></a></li><li><ul><li><a href="#api-endpoints"><span>API <wbr/>Endpoints</span></a></li><li><ul><li><a href="#autenticación"><span>Autenticación</span></a></li><li><a href="#productos"><span>Productos</span></a></li><li><a href="#órdenes"><span>Órdenes</span></a></li><li><a href="#pagos"><span>Pagos</span></a></li><li><a href="#usuarios"><span>Usuarios</span></a></li></ul></li><li><a href="#features-implementadas"><span>Features <wbr/>Implementadas</span></a></li><li><ul><li><a href="#frontend-angular-21"><span>Frontend (<wbr/>Angular 21)</span></a></li><li><a href="#backend-nestjs-10"><span>Backend (<wbr/>Nest<wbr/>JS 10)</span></a></li><li><a href="#integraciones"><span>Integraciones</span></a></li></ul></li><li><a href="#idempotencia"><span>Idempotencia</span></a></li><li><a href="#interceptor-de-idempotencia-en-el-frontend"><span>Interceptor de <wbr/>Idempotencia en el <wbr/>Frontend</span></a></li><li><a href="#flujo-de-checkout"><span>Flujo de <wbr/>Checkout</span></a></li><li><a href="#enlaces-a-swagger"><span>Enlaces a <wbr/>Swagger</span></a></li><li><a href="#rate-limiting"><span>Rate <wbr/>Limiting</span></a></li><li><a href="#healthchecks"><span>Health‑<wbr/>Checks</span></a></li><li><a href="#logging-estructurado"><span>Logging estructurado</span></a></li><li><a href="#validación-de-entorno-con-joi"><span>Validación de entorno con <wbr/>Joi</span></a></li><li><a href="#manejo-global-de-errores"><span>Manejo global de errores</span></a></li><li><a href="#feature-flags"><span>Feature <wbr/>Flags</span></a></li><li><a href="#tests-de-idempotencia"><span>Tests de <wbr/>Idempotencia</span></a></li></ul></li><li><a href="#🔧-variables-de-entorno"><span>🔧 <wbr/>Variables de <wbr/>Entorno</span></a></li><li><ul><li><a href="#backend-env"><span>Backend (.env)</span></a></li><li><a href="#frontend-environments"><span>Frontend (environments/)</span></a></li></ul></li><li><a href="#🐳-docker-compose"><span>🐳 <wbr/>Docker <wbr/>Compose</span></a></li><li><ul><li><a href="#servicios-incluidos"><span>Servicios <wbr/>Incluidos</span></a></li><li><a href="#comandos-docker"><span>Comandos <wbr/>Docker</span></a></li><li><a href="#volúmenes-persistentes"><span>Volúmenes <wbr/>Persistentes</span></a></li></ul></li><li><a href="#🧪-testing"><span>🧪 <wbr/>Testing</span></a></li><li><ul><li><a href="#frontend"><span>Frontend</span></a></li><li><a href="#backend"><span>Backend</span></a></li></ul></li><li><a href="#📦-scripts-disponibles"><span>📦 <wbr/>Scripts <wbr/>Disponibles</span></a></li><li><ul><li><a href="#windows"><span>Windows</span></a></li><li><a href="#manual"><span>Manual</span></a></li></ul></li><li><a href="#🎯-criterios-de-aceptación"><span>🎯 <wbr/>Criterios de <wbr/>Aceptación</span></a></li><li><ul><li><a href="#angular-21"><span>Angular 21</span></a></li><li><a href="#nestjs-10"><span>Nest<wbr/>JS 10</span></a></li><li><a href="#odoo-18"><span>Odoo 18</span></a></li><li><a href="#enzona"><span>En<wbr/>Zona</span></a></li><li><a href="#general"><span>General</span></a></li></ul></li><li><a href="#📈-roadmap"><span>📈 <wbr/>Roadmap</span></a></li><li><ul><li><a href="#fase-1-core-✅-completado"><span>Fase 1: <wbr/>Core (✅ <wbr/>Completado)</span></a></li><li><a href="#fase-2-pagos-🚧-en-progreso"><span>Fase 2: <wbr/>Pagos (🚧 <wbr/>En <wbr/>Progreso)</span></a></li><li><a href="#fase-3-integración-odoo"><span>Fase 3: <wbr/>Integración <wbr/>Odoo</span></a></li><li><a href="#fase-4-microservicios"><span>Fase 4: <wbr/>Microservicios</span></a></li><li><a href="#fase-5-advanced-patterns"><span>Fase 5: <wbr/>Advanced <wbr/>Patterns</span></a></li><li><a href="#fase-6-production-ready"><span>Fase 6: <wbr/>Production <wbr/>Ready</span></a></li></ul></li><li><a href="#🛡️-seguridad"><span>🛡️ <wbr/>Seguridad</span></a></li><li><ul><li><a href="#implementado"><span>Implementado</span></a></li><li><a href="#pendiente"><span>Pendiente</span></a></li></ul></li><li><a href="#📝-convenciones-de-código"><span>📝 <wbr/>Convenciones de <wbr/>Código</span></a></li><li><ul><li><a href="#frontend-1"><span>Frontend</span></a></li><li><a href="#backend-1"><span>Backend</span></a></li></ul></li><li><a href="#🤝-contribuir"><span>🤝 <wbr/>Contribuir</span></a></li><li><ul><li><a href="#commit-convention"><span>Commit <wbr/>Convention</span></a></li></ul></li><li><a href="#📄-licencia"><span>📄 <wbr/>Licencia</span></a></li><li><a href="#👥-equipo"><span>👥 <wbr/>Equipo</span></a></li></ul></div></details></div><div class="site-menu"><nav class="tsd-navigation"><a href="modules.html">spec-it-mono - v0.0.0</a><ul class="tsd-small-nested-navigation" id="tsd-nav-container"><li>Loading...</li></ul></nav></div></div></div><footer><p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer><div class="overlay"></div></body></html>

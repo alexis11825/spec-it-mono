@@ -1,0 +1,1083 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>spec-it-mono documentation</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+        <link rel="stylesheet" href="../styles/postmark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">spec-it-mono documentation</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search"><input type="text" placeholder="Type to search"></div>            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content component">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Components</li>
+  <li class="breadcrumb-item"
+  >
+  RoleCreateComponent</li>
+</ol>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" class="nav-link"
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+        <li class="nav-item">
+            <a href="#tree" class="nav-link"
+                role="tab" id="tree-tab" data-bs-toggle="tab" data-link="dom-tree">DOM Tree</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info"><p class="comment">
+    <h3>File</h3>
+</p>
+<p class="comment">
+    <code>apps/myfrontend/src/components/role-create/role-create.component.ts</code>
+</p>
+
+
+
+
+    <p class="comment">
+        <h3>Implements</h3>
+    </p>
+    <p class="comment">
+                <code>OnInit</code>
+    </p>
+
+
+<section data-compodoc="block-metadata">
+    <h3>Metadata</h3>
+    <table class="table table-sm table-hover metadata">
+        <tbody>
+
+
+
+
+
+
+
+
+
+
+
+
+            <tr>
+                <td class="col-md-3">selector</td>
+                <td class="col-md-9"><code>app-role-create</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">standalone</td>
+                <td class="col-md-9"><code>true</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">imports</td>
+                <td class="col-md-9">
+                            <code>CommonModule</code>
+                            <code>ReactiveFormsModule</code>
+                </td>
+            </tr>
+
+
+
+            <tr>
+                <td class="col-md-3">template</td>
+                <td class="col-md-9"><pre class="line-numbers"><code class="language-html">&lt;div class&#x3D;&quot;bg-white dark:bg-gray-800 shadow rounded-lg p-6&quot;&gt;
+  &lt;h2 class&#x3D;&quot;text-xl font-bold text-gray-900 dark:text-white mb-6&quot;&gt;Crear Nuevo Rol&lt;/h2&gt;
+
+  &lt;form [formGroup]&#x3D;&quot;roleForm&quot; (ngSubmit)&#x3D;&quot;createRole()&quot; class&#x3D;&quot;space-y-6&quot;&gt;
+    &lt;div&gt;
+      &lt;label for&#x3D;&quot;name&quot; class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300&quot;&gt;Nombre del rol *&lt;/label&gt;
+      &lt;div class&#x3D;&quot;mt-1&quot;&gt;
+        &lt;input
+          type&#x3D;&quot;text&quot;
+          id&#x3D;&quot;name&quot;
+          formControlName&#x3D;&quot;name&quot;
+          class&#x3D;&quot;block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-600 dark:border-gray-500 dark:text-white&quot;
+          placeholder&#x3D;&quot;Nombre del rol&quot;&gt;
+      &lt;/div&gt;
+      @if (roleForm.get(&#x27;name&#x27;)?.invalid &amp;&amp; roleForm.get(&#x27;name&#x27;)?.touched) {
+        &lt;div class&#x3D;&quot;text-red-500 text-xs mt-1&quot;&gt;
+          @if (roleForm.get(&#x27;name&#x27;)?.errors?.[&#x27;required&#x27;]) {
+            &lt;span&gt;El nombre es obligatorio&lt;/span&gt;
+          }
+        &lt;/div&gt;
+      }
+    &lt;/div&gt;
+
+    &lt;div&gt;
+      &lt;label for&#x3D;&quot;description&quot; class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300&quot;&gt;Descripción&lt;/label&gt;
+      &lt;div class&#x3D;&quot;mt-1&quot;&gt;
+        &lt;textarea
+          id&#x3D;&quot;description&quot;
+          rows&#x3D;&quot;3&quot;
+          formControlName&#x3D;&quot;description&quot;
+          class&#x3D;&quot;shadow-sm block w-full focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm border-gray-300 rounded-md dark:bg-gray-600 dark:border-gray-500 dark:text-white&quot;
+          placeholder&#x3D;&quot;Descripción del rol&quot;&gt;
+        &lt;/textarea&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div&gt;
+      &lt;label class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300&quot;&gt;Permisos&lt;/label&gt;
+      &lt;div class&#x3D;&quot;mt-2 space-y-2 max-h-60 overflow-y-auto p-2 border border-gray-200 rounded-md dark:bg-gray-600 dark:border-gray-500&quot;&gt;
+        @for (permission of allPermissions; track permission.id) {
+          &lt;div class&#x3D;&quot;flex items-center&quot;&gt;
+            &lt;input
+              type&#x3D;&quot;checkbox&quot;
+              [id]&#x3D;&quot;&#x27;perm-&#x27; + permission.id&quot;
+              [value]&#x3D;&quot;permission.name&quot;
+              (change)&#x3D;&quot;onPermissionChange(permission.name, $event)&quot;
+              [checked]&#x3D;&quot;selectedPermissions.includes(permission.name)&quot;
+              class&#x3D;&quot;h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded&quot;&gt;
+            &lt;label [for]&#x3D;&quot;&#x27;perm-&#x27; + permission.id&quot; class&#x3D;&quot;ml-3 text-sm text-gray-700 dark:text-gray-300&quot;&gt;
+              {{ permission.name }}
+            &lt;/label&gt;
+            &lt;span class&#x3D;&quot;ml-2 text-xs text-gray-500 dark:text-gray-400&quot;&gt;{{ permission.description }}&lt;/span&gt;
+          &lt;/div&gt;
+        }
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class&#x3D;&quot;flex justify-end space-x-3&quot;&gt;
+      &lt;button
+        type&#x3D;&quot;button&quot;
+        (click)&#x3D;&quot;cancel.emit()&quot;
+        class&#x3D;&quot;inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-600 dark:text-white dark:border-gray-500 dark:hover:bg-gray-700&quot;&gt;
+        Cancelar
+      &lt;/button&gt;
+      &lt;button
+        type&#x3D;&quot;submit&quot;
+        [disabled]&#x3D;&quot;roleForm.invalid || isSubmitting&quot;
+        class&#x3D;&quot;inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50&quot;&gt;
+        @if (!isSubmitting) {
+          &lt;span&gt;Crear Rol&lt;/span&gt;
+        } @else {
+          &lt;span&gt;Creando...&lt;/span&gt;
+        }
+      &lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/form&gt;
+&lt;/div&gt;
+</code></pre></td>
+            </tr>
+
+
+
+
+
+
+
+
+
+        </tbody>
+    </table>
+</section>
+
+    <section data-compodoc="block-index">
+    <h3 id="index">Index</h3>
+    <table class="table table-sm table-bordered index-table">
+        <tbody>
+                <tr>
+                    <td class="col-md-4">
+                        <h6><b>Properties</b></h6>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <ul class="index-list">
+                            <li>
+                                <a href="#allPermissions" >allPermissions</a>
+                            </li>
+                            <li>
+                                <a href="#isSubmitting" >isSubmitting</a>
+                            </li>
+                            <li>
+                                <a href="#roleForm" >roleForm</a>
+                            </li>
+                            <li>
+                                <a href="#selectedPermissions" >selectedPermissions</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="col-md-4">
+                        <h6><b>Methods</b></h6>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <ul class="index-list">
+                            <li>
+                                <a href="#createRole" >createRole</a>
+                            </li>
+                            <li>
+                                <a href="#loadPermissions" >loadPermissions</a>
+                            </li>
+                            <li>
+                                <a href="#ngOnInit" >ngOnInit</a>
+                            </li>
+                            <li>
+                                <a href="#onPermissionChange" >onPermissionChange</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+
+
+                <tr>
+                    <td class="col-md-4">
+                        <h6><b>Outputs</b></h6>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <ul class="index-list">
+                            <li>
+                                <a href="#cancel" >cancel</a>
+                            </li>
+                            <li>
+                                <a href="#roleCreated" >roleCreated</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+
+
+
+        </tbody>
+    </table>
+</section>
+
+    <section data-compodoc="block-constructor">
+    <h3 id="constructor">Constructor</h3>
+        <table class="table table-sm table-bordered">
+            <tbody>
+                <tr>
+                    <td class="col-md-4">
+<code>constructor(formBuilder: FormBuilder, http: HttpClient)</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="103" class="link-to-prism">apps/myfrontend/src/components/role-create/role-create.component.ts:103</a></div>
+                            </td>
+                        </tr>
+
+                <tr>
+                    <td class="col-md-4">
+                            <div>
+                                    <b>Parameters :</b>
+                                    <table class="params">
+                                        <thead>
+                                            <tr>
+                                                <td>Name</td>
+                                                    <td>Type</td>
+                                                <td>Optional</td>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                                <tr>
+                                                        <td>formBuilder</td>
+                                                  
+                                                        <td>
+                                                                    <code>FormBuilder</code>
+                                                        </td>
+                                                  
+                                                    <td>
+                                                            No
+                                                    </td>
+                                                    
+                                                </tr>
+                                                <tr>
+                                                        <td>http</td>
+                                                  
+                                                        <td>
+                                                                    <code>HttpClient</code>
+                                                        </td>
+                                                  
+                                                    <td>
+                                                            No
+                                                    </td>
+                                                    
+                                                </tr>
+                                        </tbody>
+                                    </table>
+                            </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+</section>
+
+
+    <section data-compodoc="block-outputs">
+    <h3 id="outputs">Outputs</h3>
+        <table class="table table-sm table-bordered">
+            <tbody>
+                <tr>
+                    <td class="col-md-4">
+                        <a name="cancel"></a>
+                        <b>cancel</b>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>EventEmitter</code>
+
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-2" colspan="2">
+                                    <div class="io-line">Defined in <a href="" data-line="98" class="link-to-prism">apps/myfrontend/src/components/role-create/role-create.component.ts:98</a></div>
+                            </td>
+                        </tr>
+            </tbody>
+        </table>
+        <table class="table table-sm table-bordered">
+            <tbody>
+                <tr>
+                    <td class="col-md-4">
+                        <a name="roleCreated"></a>
+                        <b>roleCreated</b>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>EventEmitter</code>
+
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-2" colspan="2">
+                                    <div class="io-line">Defined in <a href="" data-line="97" class="link-to-prism">apps/myfrontend/src/components/role-create/role-create.component.ts:97</a></div>
+                            </td>
+                        </tr>
+            </tbody>
+        </table>
+</section>
+
+
+    <section data-compodoc="block-methods">
+    
+    <h3 id="methods">
+        Methods
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="createRole"></a>
+                    <span class="name">
+                        <span ><b>createRole</b></span>
+                        <a href="#createRole"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>createRole()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="145"
+                                    class="link-to-prism">apps/myfrontend/src/components/role-create/role-create.component.ts:145</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="loadPermissions"></a>
+                    <span class="name">
+                        <span ><b>loadPermissions</b></span>
+                        <a href="#loadPermissions"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>loadPermissions()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="119"
+                                    class="link-to-prism">apps/myfrontend/src/components/role-create/role-create.component.ts:119</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="ngOnInit"></a>
+                    <span class="name">
+                        <span ><b>ngOnInit</b></span>
+                        <a href="#ngOnInit"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>ngOnInit()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="115"
+                                    class="link-to-prism">apps/myfrontend/src/components/role-create/role-create.component.ts:115</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="onPermissionChange"></a>
+                    <span class="name">
+                        <span ><b>onPermissionChange</b></span>
+                        <a href="#onPermissionChange"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>onPermissionChange(permission: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>, event: Event)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="132"
+                                    class="link-to-prism">apps/myfrontend/src/components/role-create/role-create.component.ts:132</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>permission</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>event</td>
+                                            <td>
+                                                        <code>Event</code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+    <section data-compodoc="block-properties">
+    
+    <h3 id="inputs">
+        Properties
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="allPermissions"></a>
+                    <span class="name">
+                        <span ><b>allPermissions</b></span>
+                        <a href="#allPermissions"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>Permission[]</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>[]</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="101" class="link-to-prism">apps/myfrontend/src/components/role-create/role-create.component.ts:101</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="isSubmitting"></a>
+                    <span class="name">
+                        <span ><b>isSubmitting</b></span>
+                        <a href="#isSubmitting"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>false</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="103" class="link-to-prism">apps/myfrontend/src/components/role-create/role-create.component.ts:103</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="roleForm"></a>
+                    <span class="name">
+                        <span ><b>roleForm</b></span>
+                        <a href="#roleForm"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>FormGroup</code>
+
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="100" class="link-to-prism">apps/myfrontend/src/components/role-create/role-create.component.ts:100</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="selectedPermissions"></a>
+                    <span class="name">
+                        <span ><b>selectedPermissions</b></span>
+                        <a href="#selectedPermissions"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>string[]</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>[]</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="102" class="link-to-prism">apps/myfrontend/src/components/role-create/role-create.component.ts:102</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+</section>
+
+</div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import { Component, OnInit, Output, EventEmitter } from &#x27;@angular/core&#x27;;
+import { CommonModule } from &#x27;@angular/common&#x27;;
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from &#x27;@angular/forms&#x27;;
+import { HttpClient } from &#x27;@angular/common/http&#x27;;
+
+export interface Permission {
+  id: number;
+  name: string;
+  description: string;
+}
+
+@Component({
+  selector: &#x27;app-role-create&#x27;,
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
+  template: &#x60;
+    &lt;div class&#x3D;&quot;bg-white dark:bg-gray-800 shadow rounded-lg p-6&quot;&gt;
+      &lt;h2 class&#x3D;&quot;text-xl font-bold text-gray-900 dark:text-white mb-6&quot;&gt;Crear Nuevo Rol&lt;/h2&gt;
+      
+      &lt;form [formGroup]&#x3D;&quot;roleForm&quot; (ngSubmit)&#x3D;&quot;createRole()&quot; class&#x3D;&quot;space-y-6&quot;&gt;
+        &lt;div&gt;
+          &lt;label for&#x3D;&quot;name&quot; class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300&quot;&gt;Nombre del rol *&lt;/label&gt;
+          &lt;div class&#x3D;&quot;mt-1&quot;&gt;
+            &lt;input
+              type&#x3D;&quot;text&quot;
+              id&#x3D;&quot;name&quot;
+              formControlName&#x3D;&quot;name&quot;
+              class&#x3D;&quot;block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-600 dark:border-gray-500 dark:text-white&quot;
+              placeholder&#x3D;&quot;Nombre del rol&quot;&gt;
+          &lt;/div&gt;
+          @if (roleForm.get(&#x27;name&#x27;)?.invalid &amp;&amp; roleForm.get(&#x27;name&#x27;)?.touched) {
+            &lt;div class&#x3D;&quot;text-red-500 text-xs mt-1&quot;&gt;
+              @if (roleForm.get(&#x27;name&#x27;)?.errors?.[&#x27;required&#x27;]) {
+                &lt;span&gt;El nombre es obligatorio&lt;/span&gt;
+              }
+            &lt;/div&gt;
+          }
+        &lt;/div&gt;
+
+        &lt;div&gt;
+          &lt;label for&#x3D;&quot;description&quot; class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300&quot;&gt;Descripción&lt;/label&gt;
+          &lt;div class&#x3D;&quot;mt-1&quot;&gt;
+            &lt;textarea
+              id&#x3D;&quot;description&quot;
+              rows&#x3D;&quot;3&quot;
+              formControlName&#x3D;&quot;description&quot;
+              class&#x3D;&quot;shadow-sm block w-full focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm border-gray-300 rounded-md dark:bg-gray-600 dark:border-gray-500 dark:text-white&quot;
+              placeholder&#x3D;&quot;Descripción del rol&quot;&gt;
+            &lt;/textarea&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div&gt;
+          &lt;label class&#x3D;&quot;block text-sm font-medium text-gray-700 dark:text-gray-300&quot;&gt;Permisos&lt;/label&gt;
+          &lt;div class&#x3D;&quot;mt-2 space-y-2 max-h-60 overflow-y-auto p-2 border border-gray-200 rounded-md dark:bg-gray-600 dark:border-gray-500&quot;&gt;
+            @for (permission of allPermissions; track permission.id) {
+              &lt;div class&#x3D;&quot;flex items-center&quot;&gt;
+                &lt;input
+                  type&#x3D;&quot;checkbox&quot;
+                  [id]&#x3D;&quot;&#x27;perm-&#x27; + permission.id&quot;
+                  [value]&#x3D;&quot;permission.name&quot;
+                  (change)&#x3D;&quot;onPermissionChange(permission.name, $event)&quot;
+                  [checked]&#x3D;&quot;selectedPermissions.includes(permission.name)&quot;
+                  class&#x3D;&quot;h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded&quot;&gt;
+                &lt;label [for]&#x3D;&quot;&#x27;perm-&#x27; + permission.id&quot; class&#x3D;&quot;ml-3 text-sm text-gray-700 dark:text-gray-300&quot;&gt;
+                  {{ permission.name }}
+                &lt;/label&gt;
+                &lt;span class&#x3D;&quot;ml-2 text-xs text-gray-500 dark:text-gray-400&quot;&gt;{{ permission.description }}&lt;/span&gt;
+              &lt;/div&gt;
+            }
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class&#x3D;&quot;flex justify-end space-x-3&quot;&gt;
+          &lt;button
+            type&#x3D;&quot;button&quot;
+            (click)&#x3D;&quot;cancel.emit()&quot;
+            class&#x3D;&quot;inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-600 dark:text-white dark:border-gray-500 dark:hover:bg-gray-700&quot;&gt;
+            Cancelar
+          &lt;/button&gt;
+          &lt;button
+            type&#x3D;&quot;submit&quot;
+            [disabled]&#x3D;&quot;roleForm.invalid || isSubmitting&quot;
+            class&#x3D;&quot;inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50&quot;&gt;
+            @if (!isSubmitting) {
+              &lt;span&gt;Crear Rol&lt;/span&gt;
+            } @else {
+              &lt;span&gt;Creando...&lt;/span&gt;
+            }
+          &lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/form&gt;
+    &lt;/div&gt;
+  &#x60;
+})
+export class RoleCreateComponent implements OnInit {
+  @Output() roleCreated &#x3D; new EventEmitter&lt;any&gt;();
+  @Output() cancel &#x3D; new EventEmitter&lt;void&gt;();
+  
+  roleForm: FormGroup;
+  allPermissions: Permission[] &#x3D; [];
+  selectedPermissions: string[] &#x3D; [];
+  isSubmitting: boolean &#x3D; false;
+
+  constructor(
+    private formBuilder: FormBuilder,
+    private http: HttpClient
+  ) {
+    this.roleForm &#x3D; this.formBuilder.group({
+      name: [&#x27;&#x27;, [Validators.required]],
+      description: [&#x27;&#x27;]
+    });
+  }
+
+  ngOnInit(): void {
+    this.loadPermissions();
+  }
+
+  loadPermissions(): void {
+    this.http.get&lt;{data: Permission[]}&gt;(&#x27;/api/permissions&#x27;)
+      .subscribe({
+        next: (response) &#x3D;&gt; {
+          this.allPermissions &#x3D; response.data;
+        },
+        error: (error) &#x3D;&gt; {
+          console.error(&#x27;Error al cargar permisos:&#x27;, error);
+          // En una implementación real, se manejaría el error adecuadamente
+        }
+      });
+  }
+
+  onPermissionChange(permission: string, event: Event): void {
+    const isChecked &#x3D; (event.target as HTMLInputElement).checked;
+    
+    if (isChecked &amp;&amp; !this.selectedPermissions.includes(permission)) {
+      this.selectedPermissions.push(permission);
+    } else if (!isChecked) {
+      const index &#x3D; this.selectedPermissions.indexOf(permission);
+      if (index !&#x3D;&#x3D; -1) {
+        this.selectedPermissions.splice(index, 1);
+      }
+    }
+  }
+
+  createRole(): void {
+    if (this.roleForm.valid) {
+      this.isSubmitting &#x3D; true;
+
+      const newRole &#x3D; {
+        name: this.roleForm.get(&#x27;name&#x27;)!.value,
+        description: this.roleForm.get(&#x27;description&#x27;)!.value,
+        permissions: [...this.selectedPermissions]
+      };
+
+      this.http.post(&#x27;/api/roles&#x27;, newRole)
+        .subscribe({
+          next: (response) &#x3D;&gt; {
+            this.isSubmitting &#x3D; false;
+            this.roleCreated.emit(response);
+            this.roleForm.reset();
+            this.selectedPermissions &#x3D; [];
+          },
+          error: (error) &#x3D;&gt; {
+            this.isSubmitting &#x3D; false;
+            console.error(&#x27;Error al crear rol:&#x27;, error);
+            // En una implementación real, se manejaría el error adecuadamente
+          }
+        });
+    }
+  }
+}</code></pre>
+    </div>
+
+
+
+    <div class="tab-pane fade " id="tree">
+        <div id="tree-container"></div>
+        <div class="tree-legend">
+            <div class="title">
+                <b>Legend</b>
+            </div>
+            <div>
+                <div class="color htmlelement"></div><span>Html element</span>
+            </div>
+            <div>
+                <div class="color component"></div><span>Component</span>
+            </div>
+            <div>
+                <div class="color directive"></div><span>Html element with directive</span>
+            </div>
+        </div>
+    </div>
+
+    
+</div>
+
+<script src="../js/libs/vis-network.min.js"></script>
+<script src="../js/libs/htmlparser.js"></script>
+<script src="../js/libs/deep-iterator.js"></script>
+<script>
+        var COMPONENT_TEMPLATE = '<div><div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">  <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">Crear Nuevo Rol</h2>  <form [formGroup]="roleForm" (ngSubmit)="createRole()" class="space-y-6">    <div>      <label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Nombre del rol *</label>      <div class="mt-1">        <input          type="text"          id="name"          formControlName="name"          class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm dark:bg-gray-600 dark:border-gray-500 dark:text-white"          placeholder="Nombre del rol">      </div>      @if (roleForm.get(\'name\')?.invalid && roleForm.get(\'name\')?.touched) {        <div class="text-red-500 text-xs mt-1">          @if (roleForm.get(\'name\')?.errors?.[\'required\']) {            <span>El nombre es obligatorio</span>          }        </div>      }    </div>    <div>      <label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Descripción</label>      <div class="mt-1">        <textarea          id="description"          rows="3"          formControlName="description"          class="shadow-sm block w-full focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm border-gray-300 rounded-md dark:bg-gray-600 dark:border-gray-500 dark:text-white"          placeholder="Descripción del rol">        </textarea>      </div>    </div>    <div>      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Permisos</label>      <div class="mt-2 space-y-2 max-h-60 overflow-y-auto p-2 border border-gray-200 rounded-md dark:bg-gray-600 dark:border-gray-500">        @for (permission of allPermissions; track permission.id) {          <div class="flex items-center">            <input              type="checkbox"              [id]="\'perm-\' + permission.id"              [value]="permission.name"              (change)="onPermissionChange(permission.name, $event)"              [checked]="selectedPermissions.includes(permission.name)"              class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">            <label [for]="\'perm-\' + permission.id" class="ml-3 text-sm text-gray-700 dark:text-gray-300">              {{ permission.name }}            </label>            <span class="ml-2 text-xs text-gray-500 dark:text-gray-400">{{ permission.description }}</span>          </div>        }      </div>    </div>    <div class="flex justify-end space-x-3">      <button        type="button"        (click)="cancel.emit()"        class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-600 dark:text-white dark:border-gray-500 dark:hover:bg-gray-700">        Cancelar      </button>      <button        type="submit"        [disabled]="roleForm.invalid || isSubmitting"        class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50">        @if (!isSubmitting) {          <span>Crear Rol</span>        } @else {          <span>Creando...</span>        }      </button>    </div>  </form></div></div>'
+    var COMPONENTS = [{'name': 'App', 'selector': 'app-root'},{'name': 'DashboardCardsComponent', 'selector': 'app-dashboard-cards'},{'name': 'DashboardComponent', 'selector': 'app-dashboard'},{'name': 'EmailTemplateManagementComponent', 'selector': 'app-email-template-management'},{'name': 'FooterComponent', 'selector': 'app-footer'},{'name': 'ForgotPasswordComponent', 'selector': 'app-forgot-password'},{'name': 'LoaderComponent', 'selector': 'app-loader'},{'name': 'LoginComponent', 'selector': 'app-login'},{'name': 'LogoutComponent', 'selector': 'app-logout'},{'name': 'NavbarComponent', 'selector': 'app-navbar'},{'name': 'PasswordChangeComponent', 'selector': 'app-password-change'},{'name': 'PasswordResetComponent', 'selector': 'app-password-reset'},{'name': 'PermissionManagementComponent', 'selector': 'app-permission-management'},{'name': 'RegisterComponent', 'selector': 'app-register'},{'name': 'ResetPasswordComponent', 'selector': 'app-reset-password'},{'name': 'RoleAssignmentComponent', 'selector': 'app-role-assignment'},{'name': 'RoleCreateComponent', 'selector': 'app-role-create'},{'name': 'RoleDetailsComponent', 'selector': 'app-role-details'},{'name': 'RoleDetailsViewComponent', 'selector': 'app-role-details-view'},{'name': 'RoleManagementComponent', 'selector': 'app-role-management'},{'name': 'SessionManagementComponent', 'selector': 'app-session-management'},{'name': 'SettingsComponent', 'selector': 'app-settings'},{'name': 'StatsComponent', 'selector': 'app-stats'},{'name': 'ThemeDebugComponent', 'selector': 'app-theme-debug'},{'name': 'ThemeDebugFullComponent', 'selector': 'app-theme-debug-full'},{'name': 'ThemeToggleComponent', 'selector': 'app-theme-toggle'},{'name': 'ThemeToggleDebugComponent', 'selector': 'app-theme-toggle-debug'},{'name': 'ThemeToggleTestComponent', 'selector': 'app-theme-toggle-test'},{'name': 'ToastrComponent', 'selector': 'app-toastr'},{'name': 'TokenRefreshComponent', 'selector': 'app-token-refresh'},{'name': 'UserCreateComponent', 'selector': 'app-user-create'},{'name': 'UserEditComponent', 'selector': 'app-user-edit'},{'name': 'UserListComponent', 'selector': 'app-user-list'},{'name': 'UserManagementComponent', 'selector': 'app-user-management'},{'name': 'UserProfileComponent', 'selector': 'app-user-profile'},{'name': 'UserProfileEditComponent', 'selector': 'app-user-profile-edit'},{'name': 'UserProfileViewComponent', 'selector': 'app-user-profile-view'},{'name': 'UserStatusToggleComponent', 'selector': 'app-user-status-toggle'}];
+    var DIRECTIVES = [];
+    var ACTUAL_COMPONENT = {'name': 'RoleCreateComponent'};
+</script>
+<script src="../js/tree.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'component';
+            var COMPODOC_CURRENT_PAGE_URL = 'RoleCreateComponent.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+       <script nomodule src="../js/menu-wc_es5.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

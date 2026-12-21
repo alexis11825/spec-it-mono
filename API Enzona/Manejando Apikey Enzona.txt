@@ -1,0 +1,65 @@
+Una vez registrado tu comercio en Enzona, para obtener las API keys (Consumer Key y Consumer Secret) debes seguir estos pasos en el portal de Bulevar Enzona. Este proceso es esencial para generar el token de acceso que te permitirá autenticar y utilizar las APIs de pago.
+
+A continuación, se detalla el proceso paso a paso:
+
+```mermaid
+flowchart LR
+    A[Acceder a Bulevar Enzona] --> B[Verificar suscripción a APIs]
+    B --> C[Seleccionar comercio]
+    C --> D[Obtener Consumer Key/Secret]
+    D --> E[Generar token de acceso<br/>codificando a BASE64]
+    E --> F[Probar APIs en Consola]
+```
+
+### 🔑 Paso a paso para obtener tus API keys
+
+1.  **Accede al portal de Bulevar Enzona**
+    *   Dirígete a [https://bulevar.enzona.net](https://bulevar.enzona.net) (para el ambiente real) o a [https://bulevarsandbox.enzona.net](https://bulevarsandbox.enzona.net) (para pruebas) e inicia sesión con tu cuenta de comercio 【turn0search1】.
+
+2.  **Verifica que tu comercio esté suscrito a las APIs necesarias**
+    *   Por defecto, las tiendas nuevas se suscriben automáticamente. Debes verificar que en la sección **Payment API** > pestaña **Consola API** > lista de **Comercios a probar**, aparezca tu comercio 【turn0search1】.
+    *   Si no aparece, ve a la sección **Comercios**, selecciona el tuyo y haz clic en el botón **Subscribe** 【turn0search1】.
+
+3.  **Obtén tus Consumer Key y Consumer Secret**
+    *   En el listado de todos los comercios disponibles, selecciona el tuyo.
+    *   Ve a la pestaña **Sandbox/Production Keys**. Allí encontrarás tus llaves **Consumer Key** y **Consumer Secret** 【turn0search1】. Estos son los datos que normalmente se solicitan como "API keys" en integraciones como el plugin de WooCommerce para Enzona 【turn0search6】.
+
+4.  **Genera tu token de acceso (Access Token)**
+    *   Para usar las APIs, necesitas un token de acceso que se obtiene a partir de tus llaves.
+    *   Debes codificar en BASE64 la cadena `consumer_key:consumer_secret` (incluyendo los dos puntos `:`) 【turn0search1】. Puedes usar un sitio web como [BASE64ENCODE](https://www.base64encode.org/) para esto.
+    *   Con la cadena codificada, puedes generar el token desde el mismo portal de Enzona o mediante una consola. Para la consola, utilizarás esta cadena codificada en la cabecera de autorización 【turn0search1】.
+
+5.  **Prueba las APIs**
+    *   En el portal de Bulevar, entra a la API que deseas probar (ej. Payment API).
+    *   En la pestaña **Consola API**, selecciona tu comercio e introduce el token generado.
+    *   Haz clic en **Try it out**, completa los parámetros necesarios y ejecuta la llamada con **Execute** 【turn0search1】.
+
+> 💡 **Consejo importante**: Existen dos ambientes separados: **Producción** (para transacciones reales) y **Sandbox** (para pruebas). Asegúrate de usar las URLs y llaves correspondientes al ambiente en el que estés trabajando 【turn0search1】【turn0search9】.
+
+### 📝 Resumen de credenciales y su uso
+
+| Credencial | Dónde se obtiene | Para qué se usa |
+| :--- | :--- | :--- |
+| **Consumer Key** | Pestaña "Sandbox/Production Keys" en Bulevar Enzona 【turn0search1】 | Identifica a tu comercio en la solicitud de token. |
+| **Consumer Secret** | Pestaña "Sandbox/Production Keys" en Bulevar Enzona 【turn0search1】 | Clave privada que, junto con la Consumer Key, se usa para generar el token. |
+| **Token de Acceso** | Se genera a partir de la codificación BASE64 de `consumer_key:consumer_secret` 【turn0search1】 | Se envía en la cabecera de autorización de cada llamada a la API. |
+
+<details>
+<summary>🔧 ¿Cómo se usan las llaves en un SDK o integración?</summary>
+
+Si estás utilizando un SDK, como el disponible para Dart/Flutter, las llaves se pasan directamente al constructor de la instancia `Enzona`:
+
+```dart
+final enzona = Enzona(
+  apiUrl: 'https://apisandbox.enzona.net', // o la URL de producción
+  consumerKey: 'TU_CONSUMER_KEY',
+  consumerSecret: 'TU_CONSUMER_SECRET',
+  scopes: ['payment'], // Define el alcance necesario
+);
+await enzona.init();
+```
+
+El SDK se encarga automáticamente de generar y renovar el token de acceso usando tus llaves 【turn0search9】.
+</details>
+
+Si encuentras algún problema durante el proceso, puedes contactar al soporte de Enzona al teléfono **7837-3610** 【turn0search1】. Recuerda que las llaves son sensibles y deben mantenerse seguras, nunca compartidas públicamente.

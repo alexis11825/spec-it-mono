@@ -1,0 +1,445 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>spec-it-mono documentation</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="./images/favicon.ico">
+	   <link rel="stylesheet" href="./styles/style.css">
+        <link rel="stylesheet" href="./styles/dark.css">
+        <link rel="stylesheet" href="./styles/postmark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="./" class="navbar-brand">spec-it-mono documentation</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search"><input type="text" placeholder="Type to search"></div>            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content readme">
+                   <div class="content-data">
+
+
+<h1>Spec-it-mono</h1>
+<p>Un proyecto monorepo avanzado que implementa una aplicación completa de autenticación y gestión de usuarios con NestJS, TypeORM, PostgreSQL y Angular.</p>
+<h2>Características</h2>
+<ul>
+<li>Autenticación JWT robusta con tokens de acceso y actualización</li>
+<li>Gestión completa de usuarios, roles y permisos</li>
+<li>Sistema de sesiones con tokens</li>
+<li>Gestión de perfiles de usuario</li>
+<li>Restablecimiento de contraseña</li>
+<li>Gestión de plantillas de correo electrónico</li>
+<li>Frontend Angular con Tailwind CSS</li>
+<li>Backend NestJS con TypeORM</li>
+<li>Base de datos PostgreSQL</li>
+<li>Sistema de seeding con datos de ejemplo</li>
+<li>Integración de MyBackend y MyFrontend</li>
+<li>Soporte para migraciones de base de datos</li>
+<li>Sistema de dashboard con estadísticas</li>
+<li>Gestión de preferencias de usuario (modo oscuro/claro, recordar sesión)</li>
+<li>Sistema de notificaciones (Toastr)</li>
+<li>Gestión de temas y apariencia</li>
+<li>Componentes modernos con sintaxis de control de flujo de Angular 20</li>
+</ul>
+<h2>Tecnologías</h2>
+<ul>
+<li>TypeScript 5.0+</li>
+<li>NestJS 11</li>
+<li>Angular 20</li>
+<li>TypeORM 0.3.x</li>
+<li>PostgreSQL 15</li>
+<li>Tailwind CSS 4</li>
+<li>Nx Monorepo 22</li>
+<li>Nodemailer (para envío de correos)</li>
+<li>JWT (para autenticación)</li>
+</ul>
+<h2>Configuración del Proyecto</h2>
+<h3>Requisitos Previos</h3>
+<ul>
+<li>Node.js 18+</li>
+<li>PostgreSQL</li>
+<li>npm o yarn</li>
+</ul>
+<h3>Instalación</h3>
+<ol>
+<li><p>Clonar el repositorio:</p>
+<b>Example :</b><div><pre class="line-numbers"><code class="language-bash">git clone &lt;url-del-repositorio&gt;
+cd spec-it-mono</code></pre></div></li>
+<li><p>Instalar dependencias:</p>
+<b>Example :</b><div><pre class="line-numbers"><code class="language-bash">npm install</code></pre></div></li>
+<li><p>Configurar variables de entorno:</p>
+<b>Example :</b><div><pre class="line-numbers"><code class="language-bash">cp .env.example .env
+# Editar .env con tus configuraciones locales</code></pre></div></li>
+<li><p>Crear la base de datos:</p>
+<b>Example :</b><div><pre class="line-numbers"><code class="language-bash"># Ejecutar script de creación de base de datos
+npm run create-db</code></pre></div></li>
+</ol>
+<h3>Estructura del Proyecto</h3>
+<b>Example :</b><div><pre class="line-numbers"><code class="language-none">spec-it-mono/
+├── apps/
+│   ├── mybackend/      # Backend NestJS con autenticación y gestión de usuarios
+│   └── myfrontend/     # Frontend Angular con interfaz de usuario
+├── libs/               # Bibliotecas compartidas
+├── scripts/            # Scripts de utilidad (seeding, migraciones, etc.)
+├── migrations/         # Archivos de migración de base de datos
+├── seeds/              # Archivos de seeding para datos de ejemplo
+└── docs/               # Documentación</code></pre></div><h2>Funcionalidades Principales</h2>
+<h3>Backend (mybackend)</h3>
+<ul>
+<li>Gestión de usuarios con CRUD completo</li>
+<li>Sistema de roles y permisos con asignación dinámica</li>
+<li>Autenticación JWT con tokens de acceso y actualización</li>
+<li>Gestión de sesiones activas</li>
+<li>Restablecimiento de contraseña con tokens temporales</li>
+<li>Perfiles de usuario</li>
+<li>Plantillas de correo electrónico</li>
+<li>Sistema de seeding para datos de prueba</li>
+<li>Migraciones de base de datos</li>
+<li>Validación de datos de entrada</li>
+<li>Manejo de errores global</li>
+<li>Registro de logs (logging)</li>
+<li>Endpoints de dashboard con estadísticas y actividad reciente</li>
+<li>Sistema de auditoría y actividad de usuarios</li>
+</ul>
+<h3>Frontend (myfrontend)</h3>
+<ul>
+<li>Interfaz de usuario completa para gestión de usuarios</li>
+<li>Dashboard con estadísticas y actividades recientes</li>
+<li>Gestión de roles y permisos</li>
+<li>Visualización y edición de perfiles de usuario</li>
+<li>Gestión de sesiones activas</li>
+<li>Panel de administración de plantillas de correo</li>
+<li>Formularios de registro y autenticación</li>
+<li>Interfaz para restablecimiento de contraseña</li>
+<li>Diseño responsive con Tailwind CSS</li>
+<li>Temas claros y oscuros</li>
+<li>Internacionalización (i18n)</li>
+<li>Sistema de notificaciones (Toastr)</li>
+<li>Preferencias de usuario (recordar sesión, modo oscuro/claro)</li>
+<li>Componentes reutilizables para gestión de usuarios, roles y sesiones</li>
+<li>Implementación de la nueva sintaxis de control de flujo de Angular 20 (@if, @for, etc.)</li>
+<li>Componentes de alto rendimiento con funcionalidad standalone</li>
+</ul>
+<h2>API Endpoints Principales</h2>
+<h3>Autenticación</h3>
+<ul>
+<li><code>POST /auth/login</code> - Iniciar sesión</li>
+<li><code>POST /auth/register</code> - Registrarse</li>
+<li><code>POST /auth/logout</code> - Cerrar sesión</li>
+<li><code>POST /auth/refresh</code> - Renovar token</li>
+<li><code>POST /auth/forgot-password</code> - Solicitar restablecimiento de contraseña</li>
+<li><code>POST /auth/reset-password</code> - Restablecer contraseña</li>
+<li><code>PUT /auth/change-password</code> - Cambiar contraseña</li>
+<li><code>GET /auth/profile</code> - Obtener perfil de usuario</li>
+<li><code>PUT /auth/profile</code> - Actualizar perfil de usuario</li>
+</ul>
+<h3>Usuarios</h3>
+<ul>
+<li><code>GET /users</code> - Listar usuarios</li>
+<li><code>POST /users</code> - Crear usuario</li>
+<li><code>GET /users/:id</code> - Obtener usuario específico</li>
+<li><code>PUT /users/:id</code> - Actualizar usuario</li>
+<li><code>DELETE /users/:id</code> - Eliminar usuario</li>
+<li><code>PUT /users/:id/activate</code> - Activar usuario</li>
+<li><code>PUT /users/:id/deactivate</code> - Desactivar usuario</li>
+<li><code>PUT /users/:id/role/:roleId</code> - Asignar rol a usuario</li>
+</ul>
+<h3>Roles</h3>
+<ul>
+<li><code>GET /roles</code> - Listar roles</li>
+<li><code>POST /roles</code> - Crear rol</li>
+<li><code>GET /roles/:id</code> - Obtener rol específico</li>
+<li><code>PUT /roles/:id</code> - Actualizar rol</li>
+<li><code>DELETE /roles/:id</code> - Eliminar rol</li>
+</ul>
+<h3>Permisos</h3>
+<ul>
+<li><code>GET /permissions</code> - Listar permisos</li>
+<li><code>POST /permissions</code> - Crear permiso</li>
+<li><code>GET /permissions/:id</code> - Obtener permiso específico</li>
+<li><code>PUT /permissions/:id</code> - Actualizar permiso</li>
+<li><code>DELETE /permissions/:id</code> - Eliminar permiso</li>
+</ul>
+<h3>Sesiones</h3>
+<ul>
+<li><code>GET /sessions</code> - Listar sesiones</li>
+<li><code>DELETE /sessions/:id</code> - Revocar sesión</li>
+<li><code>PATCH /sessions/:id/extend</code> - Extender sesión</li>
+</ul>
+<h3>Plantillas de correo</h3>
+<ul>
+<li><code>GET /email-templates</code> - Listar plantillas de correo</li>
+<li><code>POST /email-templates</code> - Crear plantilla de correo</li>
+<li><code>GET /email-templates/:id</code> - Obtener plantilla específica</li>
+<li><code>PUT /email-templates/:id</code> - Actualizar plantilla</li>
+<li><code>DELETE /email-templates/:id</code> - Eliminar plantilla</li>
+</ul>
+<h3>Dashboard</h3>
+<ul>
+<li><code>GET /dashboard/stats</code> - Estadísticas del sistema</li>
+<li><code>GET /dashboard/recent-activity</code> - Actividad reciente</li>
+<li><code>GET /dashboard/user-summary</code> - Resumen de usuarios</li>
+<li><code>GET /dashboard/system-info</code> - Información del sistema</li>
+</ul>
+<h2>Proceso de Seeding</h2>
+<p>El proyecto incluye un proceso de seeding completo que puede poblarse con datos de ejemplo para fines de desarrollo y prueba:</p>
+<b>Example :</b><div><pre class="line-numbers"><code class="language-bash"># Ejecutar el proceso de seeding
+npx ts-node --project apps/mybackend/tsconfig.app.json scripts/nest-seeder.ts</code></pre></div><p>Este proceso crea:</p>
+<ul>
+<li>Roles con permisos definidos (standard, advanced, admin)</li>
+<li>Usuarios de ejemplo con credenciales predefinidas</li>
+<li>Plantillas de correo electrónico para diferentes eventos</li>
+<li>Sesiones de ejemplo</li>
+<li>Tokens de restablecimiento de contraseña</li>
+<li>Perfiles de usuario</li>
+<li>Datos de demostración para el dashboard</li>
+</ul>
+<h2>Scripts Disponibles</h2>
+<ul>
+<li><code>npm run start:mybackend</code> - Iniciar el backend</li>
+<li><code>npm run start:myfrontend</code> - Iniciar el frontend</li>
+<li><code>npm run start:dev</code> - Iniciar ambos en modo desarrollo</li>
+<li><code>npm run build</code> - Construir el proyecto</li>
+<li><code>npm run test</code> - Ejecutar pruebas</li>
+<li><code>npm run create-db</code> - Crear base de datos</li>
+<li><code>npm run seed</code> - Ejecutar proceso de seeding</li>
+<li><code>npm run migration:run</code> - Ejecutar migraciones pendientes</li>
+<li><code>npm run migration:create</code> - Crear nueva migración</li>
+<li><code>npm run migration:revert</code> - Revertir última migración</li>
+</ul>
+<h2>Solución de Problemas Comunes</h2>
+<h3>Error de conexión con la base de datos</h3>
+<p><strong>Problema:</strong> <code>QueryFailedError: column &quot;userId&quot; of relation &quot;sessions&quot; contains null values</code></p>
+<p><strong>Solución:</strong> Este error ocurre cuando hay discrepancias entre la entidad TypeORM y la estructura real de la base de datos.
+En este proyecto, se resolvió:</p>
+<ol>
+<li>Asegurando que todas las entidades estén correctamente incluidas en la configuración de TypeORM</li>
+<li>Cambiando <code>synchronize: true</code> a <code>synchronize: false</code> para evitar sincronización automática no deseada</li>
+<li>Ajustando los tipos de datos en entidades, servicios y controladores para que coincidan con la estructura de base de datos real (UUIDs en lugar de integers)</li>
+</ol>
+<h3>Tipos de datos en entidades</h3>
+<p>Las entidades en <code>mybackend</code> han sido adaptadas para coincidir con la estructura real de la base de datos:</p>
+<ul>
+<li><code>User.id</code>, <code>Role.id</code>, <code>Session.id</code> son UUIDs (strings) en lugar de integers</li>
+<li><code>Session.userId</code> es un UUID (string)</li>
+<li>Se mantienen las relaciones apropiadas entre entidades</li>
+</ul>
+<h3>Problema con datos simulados</h3>
+<p><strong>Problema:</strong> Componentes del frontend utilizaban datos simulados en lugar de llamadas reales a la API</p>
+<p><strong>Solución:</strong> Se actualizaron múltiples componentes y servicios para usar llamadas reales a la API:</p>
+<ul>
+<li>DashboardService: Ahora carga datos reales de la API</li>
+<li>UserListComponent: Realiza llamadas reales a /api/users</li>
+<li>RoleManagementComponent: Hace llamadas reales a /api/roles</li>
+<li>PermissionManagementComponent: Usa la API real para /api/permissions</li>
+<li>SessionManagementComponent: Se conecta a /api/sessions</li>
+<li>PasswordResetComponent: Interactúa con /api/password-reset</li>
+<li>UserStatusToggleComponent: Hace peticiones reales para activar/desactivar usuarios</li>
+<li>ThemeToggleComponent: Interactúa con el servicio de temas y actualiza preferencias en el backend</li>
+<li>Componente de gestión de preferencias: Maneja la preferencia de &quot;recordar sesión&quot; correctamente</li>
+</ul>
+<h3>Actualización a Angular 20</h3>
+<p><strong>Problema:</strong> Sintaxis de control de flujo de Angular obsoleta</p>
+<p><strong>Solución:</strong> Se actualizaron múltiples componentes para usar la nueva sintaxis de control de flujo de Angular 20:</p>
+<ul>
+<li><code>*ngIf</code> reemplazado con <code>@if</code></li>
+<li><code>*ngFor</code> reemplazado con <code>@for</code></li>
+<li>Se añadieron las importaciones necesarias como <code>NgClass</code></li>
+<li>Se mejoró la eficiencia de renderizado de componentes</li>
+</ul>
+<h2>Migraciones de Base de Datos</h2>
+<p>El proyecto utiliza el sistema de migraciones de TypeORM para gestionar cambios en la estructura de la base de datos:</p>
+<b>Example :</b><div><pre class="line-numbers"><code class="language-bash"># Crear una nueva migración
+npm run migration:create --nombre-de-la-migracion
+
+# Ejecutar migraciones pendientes
+npm run migration:run
+
+# Revertir la última migración
+npm run migration:revert</code></pre></div><p>Las migraciones se almacenan en la carpeta <code>migrations/</code> y se ejecutan en orden secuencial.</p>
+<h2>Despliegue</h2>
+<p>Consultar los archivos de configuración para instrucciones específicas de despliegue en diferentes entornos.</p>
+<h2>Contribución</h2>
+<ol>
+<li>Hacer fork del repositorio</li>
+<li>Crear una rama (<code>git checkout -b feature/nueva-funcionalidad</code>)</li>
+<li>Hacer commit de los cambios (<code>git commit -am &#39;Añadir nueva funcionalidad&#39;</code>)</li>
+<li>Subir la rama (<code>git push origin feature/nueva-funcionalidad</code>)</li>
+<li>Abrir un Pull Request</li>
+</ol>
+<h2>Licencia</h2>
+<p><a href="LICENSE">MIT</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 0;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'readme';
+            var COMPODOC_CURRENT_PAGE_URL = 'index.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="./js/libs/custom-elements.min.js"></script>
+       <script src="./js/libs/lit-html.js"></script>
+
+       <script src="./js/menu-wc.js" defer></script>
+       <script nomodule src="./js/menu-wc_es5.js" defer></script>
+
+       <script src="./js/libs/bootstrap-native.js"></script>
+
+       <script src="./js/libs/es6-shim.min.js"></script>
+       <script src="./js/libs/EventDispatcher.js"></script>
+       <script src="./js/libs/promise.min.js"></script>
+
+       <script src="./js/compodoc.js"></script>
+
+       <script src="./js/tabs.js"></script>
+       <script src="./js/menu.js"></script>
+       <script src="./js/libs/clipboard.min.js"></script>
+       <script src="./js/libs/prism.js"></script>
+       <script src="./js/sourceCode.js"></script>
+          <script src="./js/search/search.js"></script>
+          <script src="./js/search/lunr.min.js"></script>
+          <script src="./js/search/search-lunr.js"></script>
+          <script src="./js/search/search_index.js"></script>
+       <script src="./js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

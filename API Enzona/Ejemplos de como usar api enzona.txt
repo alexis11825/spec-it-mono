@@ -1,0 +1,239 @@
+Basándome en la documentación de la API de Enzona y los ejemplos anteriores, aquí tienes los comandos **cURL completos** para realizar un pago. El proceso requiere dos pasos: obtener un token de acceso y luego crear el pago.
+
+## 🔄 Flujo de Pago con cURL
+
+```mermaid
+flowchart LR
+    A[1. Obtener Token<br>POST /token] --> B[2. Crear Pago<br>POST /payments]
+    B --> C[3. Redirigir al Usuario<br>payment_url]
+    C --> D[4. Recibir Confirmación<br>Webhook/Return URL]
+```
+
+## 📋 Comandos cURL Paso a Paso
+
+### **Paso 1: Obtener el Token de Acceso (Access Token)**
+
+Primero, necesitas autenticarte con tus credenciales (`Consumer Key` y `Consumer Secret`) para obtener un token temporal. Este token se usará en todas las llamadas subsiguientes a la API de pagos 【turn0search2】【turn0search7】.
+
+```bash
+# Reemplaza estos valores con tus credenciales reales de Enzona
+CONSUMER_KEY="tu_consumer_key_aqui"
+CONSUMER_SECRET="tu_consumer_secret_aqui"
+
+# Codificar las credenciales en Base64
+CREDENTIALS_BASE64=$(echo -n "${CONSUMER_KEY}:${CONSUMER_SECRET}" | base64)
+
+# Obtener el token de acceso
+curl -X POST "https://api.enzona.net/token" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -H "Authorization: Basic ${CREDENTIALS_BASE64}" \
+  -d "grant_type=client_credentials" \
+  -s | jq -r '.access_token'
+```
+
+**Parámetros explicados:**
+- **URL**: `https://api.enzona.net/token` - Endpoint de autenticación 【turn0search2】
+- **Headers**: 
+  - `Content-Type: application/x-www-form-urlencoded` - Formato de envío
+  - `Authorization: Basic ${CREDENTIALS_BASE64}` - Credenciales codificadas en Base64 【turn0search2】
+- **Body**: `grant_type=client_credentials` - Tipo de concesión OAuth2
+
+**Respuesta esperada:**
+```json
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "token_type": "Bearer",
+  "expires_in": 3600,
+  "scope": "payment_api"
+}
+```
+
+> 💡 **Guarda el `access_token`** de la respuesta, lo necesitarás para el siguiente paso. Por seguridad, este token tiene una expiración (generalmente 1 hora) 【turn0search7】.
+
+---
+
+### **Paso 2: Crear el Pago**
+
+Con el token obtenido, puedes crear la transacción de pago. Este ejemplo usa la estructura típica de la API de pagos de Enzona, que incluye detalles del monto, artículos y URLs de retorno 【turn0search3】【turn0search8】.
+
+```bash
+# Token obtenido en el paso anterior
+ACCESS_TOKEN="tu_access_token_aqui"
+
+# Datos del comercio (obtenidos al registrar tu comercio en Enzona)
+MERCHANT_UUID="tu_merchant_uuid_aqui"
+
+# Generar un ID único para la operación (puede ser un número de orden)
+MERCHANT_OP_ID="ORDEN-$(date +%s)-$(shuf -i 1000-9999 -n 1)"
+
+# Crear el pago
+curl -X POST "https://api.enzona.net/payment/v1.0.0/payments" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+  -d '{
+    "merchant_uuid": "'"${MERCHANT_UUID}"'",
+    "description": "Compra en tienda online - Pedido #12345",
+    "currency": "CUP",
+    "amount": {
+      "total": 150.00,
+      "details": {
+        "shipping": 10.00,
+        "tax": 5.00,
+        "discount": 2.00,
+        "tip": 3.00
+      }
+    },
+    "items": [
+      {
+        "name": "Camiseta Algodón Premium",
+        "description": "Camiseta de algodón 100% orgánico, talla M",
+        "quantity": 2,
+        "price": 40.00,
+        "tax": 2.00
+      },
+      {
+        "name": "Envío Express",
+        "description": "Entrega en 24 horas",
+        "quantity": 1,
+        "price": 10.00,
+        "tax": 0.50
+      }
+    ],
+    "merchant_op_id": "'"${MERCHANT_OP_ID}"'",
+    "return_url": "http://localhost:4200/payment/success",
+    "cancel_url": "http://localhost:4200/payment/cancel",
+    "notify_url": "https://tu-backend.com/api/enzona/webhook"
+  }' \
+  -s | jq .
+```
+
+**Estructura del JSON explicada:**
+| Campo | Requerido | Descripción | Ejemplo |
+|-------|-----------|-------------|---------|
+| `merchant_uuid` | Sí | UUID de tu comercio registrado en Enzona | `"550e8400-e29b-41d4-a716-446655440000"` |
+| `description` | Sí | Descripción general del pago | `"Compra en tienda online"` |
+| `currency` | Sí | Moneda del pago (generalmente CUP) | `"CUP"` |
+| `amount.total` | Sí | Monto total a cobrar | `150.00` |
+| `amount.details` | No | Desglose del monto (envío, impuestos, etc.) | Ver ejemplo |
+| `items` | Sí | Lista de artículos comprados | Array de objetos |
+| `merchant_op_id` | Sí | ID único de la orden en tu sistema | `"ORDEN-12345"` |
+| `return_url` | Sí | URL a la que regresa el usuario tras pagar | `"http://localhost:4200/success"` |
+| `cancel_url` | Sí | URL si el usuario cancela el pago | `"http://localhost:4200/cancel"` |
+| `notify_url` | No | URL para recibir notificaciones del servidor (webhook) | `"https://tu-backend.com/webhook"` |
+
+**Respuesta esperada (éxito):**
+```json
+{
+  "transaction_uuid": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "status": "PENDING",
+  "payment_url": "https://api.enzona.net/payment/v1.0.0/checkout/a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "merchant_op_id": "ORDEN-12345",
+  "created_at": "2026-07-22T13:30:00Z",
+  "expires_at": "2026-07-22T13:45:00Z"
+}
+```
+
+<details>
+<summary>🔧 **Ejemplo completo en un solo script**</summary>
+
+```bash
+#!/bin/bash
+
+# Configuración
+CONSUMER_KEY="tu_consumer_key_aqui"
+CONSUMER_SECRET="tu_consumer_secret_aqui"
+MERCHANT_UUID="tu_merchant_uuid_aqui"
+
+echo "=== PASO 1: Obteniendo token de acceso ==="
+CREDENTIALS_BASE64=$(echo -n "${CONSUMER_KEY}:${CONSUMER_SECRET}" | base64)
+ACCESS_TOKEN=$(curl -s -X POST "https://api.enzona.net/token" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -H "Authorization: Basic ${CREDENTIALS_BASE64}" \
+  -d "grant_type=client_credentials" | jq -r '.access_token')
+
+if [ -z "$ACCESS_TOKEN" ] || [ "$ACCESS_TOKEN" = "null" ]; then
+  echo "❌ Error: No se pudo obtener el token de acceso"
+  exit 1
+fi
+
+echo "✅ Token obtenido: ${ACCESS_TOKEN:0:20}..."
+echo ""
+
+echo "=== PASO 2: Creando pago ==="
+MERCHANT_OP_ID="ORDEN-$(date +%s)-$(shuf -i 1000-9999 -n 1)"
+
+PAYMENT_RESPONSE=$(curl -s -X POST "https://api.enzona.net/payment/v1.0.0/payments" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+  -d '{
+    "merchant_uuid": "'"${MERCHANT_UUID}"'",
+    "description": "Compra de prueba - Script cURL",
+    "currency": "CUP",
+    "amount": {
+      "total": 100.00,
+      "details": {
+        "shipping": 5.00,
+        "tax": 8.00,
+        "discount": 3.00,
+        "tip": 2.00
+      }
+    },
+    "items": [
+      {
+        "name": "Producto de prueba",
+        "description": "Ejemplo de producto",
+        "quantity": 1,
+        "price": 90.00,
+        "tax": 8.00
+      }
+    ],
+    "merchant_op_id": "'"${MERCHANT_OP_ID}"'",
+    "return_url": "http://localhost:4200/payment/success",
+    "cancel_url": "http://localhost:4200/payment/cancel",
+    "notify_url": "https://tu-backend.com/api/enzona/webhook"
+  }')
+
+echo "$PAYMENT_RESPONSE" | jq .
+
+# Extraer y mostrar la URL de pago
+PAYMENT_URL=$(echo "$PAYMENT_RESPONSE" | jq -r '.payment_url')
+
+if [ -n "$PAYMENT_URL" ] && [ "$PAYMENT_URL" != "null" ]; then
+  echo ""
+  echo "🔗 URL de pago generada: $PAYMENT_URL"
+  echo "👉 Redirige al usuario a esta URL para completar el pago"
+else
+  echo "❌ Error: No se generó la URL de pago"
+  echo "Respuesta completa: $PAYMENT_RESPONSE"
+fi
+```
+</details>
+
+## 🎯 Próximos Pasos después de Crear el Pago
+
+1. **Redirigir al usuario**: Usa la `payment_url` devuelta para redirigir al usuario a la página de pago de Enzona.
+2. **Manejar el retorno**: El usuario será redirigido a tu `return_url` (éxito) o `cancel_url` (cancelación) con parámetros en la URL que identifican la transacción.
+3. **Recibir notificaciones**: Configura tu `notify_url` para recibir actualizaciones del estado del pago (webhook) cuando el usuario complete o cancele el pago desde su app de Enzona.
+
+## ⚠️ Consideraciones Importantes
+
+| Aspecto | Desarrollo (Sandbox) | Producción |
+|---------|---------------------|------------|
+| **URL Base** | `https://api.enzona.net` | `https://api.enzona.net` (mismo endpoint) |
+| **Credenciales** | Usa las del entorno sandbox 【turn0search2】 | Usa las credenciales de producción |
+| **URLs de retorno** | `http://localhost:4200/...` | Deben ser **HTTPS** y públicas |
+| **Moneda** | `CUP` (peso cubano) | `CUP` o según configuración |
+| **Testing** | Usa el **Bulevar Sandbox** 【turn0search2】 | Usa el **Bulevar Enzona** real |
+
+> ⚠️ **Nota de seguridad**: Nunca expongas tus `CONSUMER_KEY` y `CONSUMER_SECRET` en el frontend. Estos comandos cURL deben ejecutarse **solo en tu backend** (como el NestJS que configuramos anteriormente) o para pruebas manuales desde tu terminal.
+
+## 📚 Recursos Adicionales
+
+- **Documentación oficial**: [Guía de la API de Payment ENZONA] 【turn0search4】
+- **SDKs disponibles**: 
+  - Python: `enzona-api` 【turn0search8】
+  - PHP: `enzona-payment-php` 【turn0search11】
+  - Dart: Documentación en Pub.dev 【turn0search3】
+- **Soporte técnico**: TELF: 7837-3610 【turn0search2】
+
+Estos comandos cURL te permiten probar directamente la API de Enzona desde tu terminal. Recuerda que para un entorno de producción, todas estas llamadas deben realizarse desde tu servidor backend (como el NestJS que discutimos) para mantener la seguridad de tus credenciales.

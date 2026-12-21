@@ -1,0 +1,1177 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>spec-it-mono documentation</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+        <link rel="stylesheet" href="../styles/postmark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">spec-it-mono documentation</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search"><input type="text" placeholder="Type to search"></div>            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content component">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Components</li>
+  <li class="breadcrumb-item"
+  >
+  UserProfileEditComponent</li>
+</ol>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" class="nav-link"
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+        <li class="nav-item">
+            <a href="#templateData" class="nav-link"
+                role="tab" id="templateData-tab" data-bs-toggle="tab" data-link="template">Template</a>
+        </li>
+        <li class="nav-item">
+            <a href="#styleData" class="nav-link"
+                role="tab" id="styleData-tab" data-bs-toggle="tab" data-link="style">Styles</a>
+        </li>
+        <li class="nav-item">
+            <a href="#tree" class="nav-link"
+                role="tab" id="tree-tab" data-bs-toggle="tab" data-link="dom-tree">DOM Tree</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info"><p class="comment">
+    <h3>File</h3>
+</p>
+<p class="comment">
+    <code>apps/myfrontend/src/components/user-profile-edit/user-profile-edit.component.ts</code>
+</p>
+
+
+
+
+    <p class="comment">
+        <h3>Implements</h3>
+    </p>
+    <p class="comment">
+                <code>OnInit</code>
+    </p>
+
+
+<section data-compodoc="block-metadata">
+    <h3>Metadata</h3>
+    <table class="table table-sm table-hover metadata">
+        <tbody>
+
+
+
+
+
+
+
+
+
+
+
+
+            <tr>
+                <td class="col-md-3">selector</td>
+                <td class="col-md-9"><code>app-user-profile-edit</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">standalone</td>
+                <td class="col-md-9"><code>true</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">imports</td>
+                <td class="col-md-9">
+                            <code>CommonModule</code>
+                            <code>ReactiveFormsModule</code>
+                </td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">styleUrls</td>
+                <td class="col-md-9"><code>./user-profile-edit.component.css</code></td>
+            </tr>
+
+
+
+            <tr>
+                <td class="col-md-3">templateUrl</td>
+                <td class="col-md-9"><code>./user-profile-edit.component.html</code></td>
+            </tr>
+
+
+
+
+
+
+
+
+        </tbody>
+    </table>
+</section>
+
+    <section data-compodoc="block-index">
+    <h3 id="index">Index</h3>
+    <table class="table table-sm table-bordered index-table">
+        <tbody>
+                <tr>
+                    <td class="col-md-4">
+                        <h6><b>Properties</b></h6>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <ul class="index-list">
+                            <li>
+                                <a href="#error" >error</a>
+                            </li>
+                            <li>
+                                <a href="#isLoading" >isLoading</a>
+                            </li>
+                            <li>
+                                <a href="#profile" >profile</a>
+                            </li>
+                            <li>
+                                <a href="#profileForm" >profileForm</a>
+                            </li>
+                            <li>
+                                <a href="#successMessage" >successMessage</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="col-md-4">
+                        <h6><b>Methods</b></h6>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <ul class="index-list">
+                            <li>
+                                <a href="#cancel" >cancel</a>
+                            </li>
+                            <li>
+                                <a href="#initializeForm" >initializeForm</a>
+                            </li>
+                            <li>
+                                <a href="#loadProfile" >loadProfile</a>
+                            </li>
+                            <li>
+                                <a href="#ngOnInit" >ngOnInit</a>
+                            </li>
+                            <li>
+                                <a href="#onSubmit" >onSubmit</a>
+                            </li>
+                            <li>
+                                <a href="#setFormValues" >setFormValues</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+
+
+
+
+
+        </tbody>
+    </table>
+</section>
+
+    <section data-compodoc="block-constructor">
+    <h3 id="constructor">Constructor</h3>
+        <table class="table table-sm table-bordered">
+            <tbody>
+                <tr>
+                    <td class="col-md-4">
+<code>constructor(fb: FormBuilder, userProfileService: <a href="../injectables/UserProfileService.html" target="_self">UserProfileService</a>)</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="30" class="link-to-prism">apps/myfrontend/src/components/user-profile-edit/user-profile-edit.component.ts:30</a></div>
+                            </td>
+                        </tr>
+
+                <tr>
+                    <td class="col-md-4">
+                            <div>
+                                    <b>Parameters :</b>
+                                    <table class="params">
+                                        <thead>
+                                            <tr>
+                                                <td>Name</td>
+                                                    <td>Type</td>
+                                                <td>Optional</td>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                                <tr>
+                                                        <td>fb</td>
+                                                  
+                                                        <td>
+                                                                    <code>FormBuilder</code>
+                                                        </td>
+                                                  
+                                                    <td>
+                                                            No
+                                                    </td>
+                                                    
+                                                </tr>
+                                                <tr>
+                                                        <td>userProfileService</td>
+                                                  
+                                                        <td>
+                                                                        <code><a href="../injectables/UserProfileService.html" target="_self" >UserProfileService</a></code>
+                                                        </td>
+                                                  
+                                                    <td>
+                                                            No
+                                                    </td>
+                                                    
+                                                </tr>
+                                        </tbody>
+                                    </table>
+                            </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+</section>
+
+
+
+
+
+    <section data-compodoc="block-methods">
+    
+    <h3 id="methods">
+        Methods
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="cancel"></a>
+                    <span class="name">
+                        <span ><b>cancel</b></span>
+                        <a href="#cancel"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>cancel()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="127"
+                                    class="link-to-prism">apps/myfrontend/src/components/user-profile-edit/user-profile-edit.component.ts:127</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="initializeForm"></a>
+                    <span class="name">
+                        <span ><b>initializeForm</b></span>
+                        <a href="#initializeForm"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>initializeForm()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="42"
+                                    class="link-to-prism">apps/myfrontend/src/components/user-profile-edit/user-profile-edit.component.ts:42</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="loadProfile"></a>
+                    <span class="name">
+                        <span ><b>loadProfile</b></span>
+                        <a href="#loadProfile"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>loadProfile()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="58"
+                                    class="link-to-prism">apps/myfrontend/src/components/user-profile-edit/user-profile-edit.component.ts:58</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="ngOnInit"></a>
+                    <span class="name">
+                        <span ><b>ngOnInit</b></span>
+                        <a href="#ngOnInit"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>ngOnInit()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="37"
+                                    class="link-to-prism">apps/myfrontend/src/components/user-profile-edit/user-profile-edit.component.ts:37</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="onSubmit"></a>
+                    <span class="name">
+                        <span ><b>onSubmit</b></span>
+                        <a href="#onSubmit"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>onSubmit()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="91"
+                                    class="link-to-prism">apps/myfrontend/src/components/user-profile-edit/user-profile-edit.component.ts:91</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="setFormValues"></a>
+                    <span class="name">
+                        <span ><b>setFormValues</b></span>
+                        <a href="#setFormValues"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>setFormValues(profile: <a href="../interfaces/UserProfile.html" target="_self">UserProfile</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="83"
+                                    class="link-to-prism">apps/myfrontend/src/components/user-profile-edit/user-profile-edit.component.ts:83</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>profile</td>
+                                            <td>
+                                                            <code><a href="../interfaces/UserProfile.html" target="_self" >UserProfile</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+    <section data-compodoc="block-properties">
+    
+    <h3 id="inputs">
+        Properties
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="error"></a>
+                    <span class="name">
+                        <span ><b>error</b></span>
+                        <a href="#error"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>string | null</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>null</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="29" class="link-to-prism">apps/myfrontend/src/components/user-profile-edit/user-profile-edit.component.ts:29</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="isLoading"></a>
+                    <span class="name">
+                        <span ><b>isLoading</b></span>
+                        <a href="#isLoading"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>true</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="30" class="link-to-prism">apps/myfrontend/src/components/user-profile-edit/user-profile-edit.component.ts:30</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="profile"></a>
+                    <span class="name">
+                        <span ><b>profile</b></span>
+                        <a href="#profile"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>UserProfile | null</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>null</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="27" class="link-to-prism">apps/myfrontend/src/components/user-profile-edit/user-profile-edit.component.ts:27</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="profileForm"></a>
+                    <span class="name">
+                        <span ><b>profileForm</b></span>
+                        <a href="#profileForm"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>FormGroup</code>
+
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="26" class="link-to-prism">apps/myfrontend/src/components/user-profile-edit/user-profile-edit.component.ts:26</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="successMessage"></a>
+                    <span class="name">
+                        <span ><b>successMessage</b></span>
+                        <a href="#successMessage"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>string | null</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>null</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="28" class="link-to-prism">apps/myfrontend/src/components/user-profile-edit/user-profile-edit.component.ts:28</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+</section>
+
+</div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import { Component, OnInit } from &#x27;@angular/core&#x27;;
+import { CommonModule } from &#x27;@angular/common&#x27;;
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from &#x27;@angular/forms&#x27;;
+import { UserProfileService } from &#x27;../../services/user-profile.service&#x27;;
+
+interface UserProfile {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  roleId: number;
+  themePreference: string;
+  createdAt: Date;
+  lastLogin: Date | null;
+}
+
+@Component({
+  selector: &#x27;app-user-profile-edit&#x27;,
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
+  templateUrl: &#x27;./user-profile-edit.component.html&#x27;,
+  styleUrls: [&#x27;./user-profile-edit.component.css&#x27;]
+})
+export class UserProfileEditComponent implements OnInit {
+  profileForm!: FormGroup;
+  profile: UserProfile | null &#x3D; null;
+  successMessage: string | null &#x3D; null;
+  error: string | null &#x3D; null;
+  isLoading &#x3D; true;
+
+  constructor(
+    private fb: FormBuilder,
+    private userProfileService: UserProfileService
+  ) {}
+
+  ngOnInit(): void {
+    this.initializeForm();
+    this.loadProfile();
+  }
+
+  initializeForm(): void {
+    this.profileForm &#x3D; this.fb.group({
+      firstName: [&#x27;&#x27;, [
+        Validators.required,
+        Validators.minLength(2),
+        Validators.maxLength(50)
+      ]],
+      lastName: [&#x27;&#x27;, [
+        Validators.required,
+        Validators.minLength(2),
+        Validators.maxLength(50)
+      ]],
+      themePreference: [&#x27;light&#x27;, [Validators.required]]
+    });
+  }
+
+  loadProfile(): void {
+    this.userProfileService.getProfile().subscribe({
+      next: (profile) &#x3D;&gt; {
+        this.profile &#x3D; profile;
+        this.setFormValues(profile);
+        this.isLoading &#x3D; false;
+      },
+      error: (error) &#x3D;&gt; {
+        console.error(&#x27;Error al cargar el perfil:&#x27;, error);
+
+        // Redirigir al login si es un error de autorización
+        if (error.status &#x3D;&#x3D;&#x3D; 401 || error.status &#x3D;&#x3D;&#x3D; 403) {
+          localStorage.removeItem(&#x27;auth_token&#x27;);
+          sessionStorage.removeItem(&#x27;auth_token&#x27;);
+          localStorage.removeItem(&#x27;user&#x27;);
+          window.location.href &#x3D; &#x27;/login&#x27;; // Redirección directa al login
+          return;
+        }
+
+        this.error &#x3D; &#x27;Error al cargar la información del perfil.&#x27; + (error.message ? &#x60; ${error.message}&#x60; : &#x27;&#x27;);
+        this.isLoading &#x3D; false;
+      }
+    });
+  }
+
+  setFormValues(profile: UserProfile): void {
+    this.profileForm.patchValue({
+      firstName: profile.firstName,
+      lastName: profile.lastName,
+      themePreference: profile.themePreference
+    });
+  }
+
+  onSubmit(): void {
+    if (this.profileForm.invalid) {
+      this.error &#x3D; &#x27;Por favor completa todos los campos requeridos.&#x27;;
+      return;
+    }
+
+    this.successMessage &#x3D; null;
+    this.error &#x3D; null;
+    this.isLoading &#x3D; true;
+
+    const updatedProfile &#x3D; {
+      firstName: this.profileForm.value.firstName,
+      lastName: this.profileForm.value.lastName,
+      themePreference: this.profileForm.value.themePreference
+    };
+
+    this.userProfileService.updateProfile(updatedProfile).subscribe({
+      next: (response) &#x3D;&gt; {
+        this.successMessage &#x3D; &#x27;Perfil actualizado exitosamente.&#x27;;
+        this.isLoading &#x3D; false;
+        
+        // Actualizar el perfil local después de la actualización exitosa
+        if (this.profile) {
+          this.profile.firstName &#x3D; updatedProfile.firstName;
+          this.profile.lastName &#x3D; updatedProfile.lastName;
+          this.profile.themePreference &#x3D; updatedProfile.themePreference;
+        }
+      },
+      error: (error) &#x3D;&gt; {
+        console.error(&#x27;Error al actualizar el perfil:&#x27;, error);
+        this.error &#x3D; &#x27;Error al actualizar el perfil.&#x27; + (error.message ? &#x60; ${error.message}&#x60; : &#x27;&#x27;);
+        this.isLoading &#x3D; false;
+      }
+    });
+  }
+
+  cancel(): void {
+    // Regresar a la vista de perfil o hacer algo según la navegación definida
+    window.history.back();
+  }
+}</code></pre>
+    </div>
+
+    <div class="tab-pane fade " id="templateData">
+        <pre class="line-numbers"><code class="language-html">&lt;div class&#x3D;&quot;max-w-3xl mx-auto p-6 bg-white rounded-lg shadow-md dark:bg-gray-800&quot;&gt;
+  &lt;h2 class&#x3D;&quot;text-lg font-semibold mb-6 text-gray-700 dark:text-gray-100&quot;&gt;Editar Perfil&lt;/h2&gt;
+
+  &lt;!-- Mensaje de éxito --&gt;
+  @if (successMessage) {
+    &lt;div class&#x3D;&quot;p-3 mb-4 bg-green-100 text-green-800 rounded-md dark:bg-green-900 dark:text-green-200&quot;&gt;
+      {{ successMessage }}
+    &lt;/div&gt;
+  }
+
+  &lt;!-- Mensajes de error --&gt;
+  @if (error) {
+    &lt;div class&#x3D;&quot;p-3 mb-4 bg-red-100 text-red-800 rounded-md dark:bg-red-900 dark:text-red-200&quot;&gt;
+      {{ error }}
+    &lt;/div&gt;
+  }
+
+  &lt;!-- Formulario de edición de perfil --&gt;
+  @if (profileForm) {
+    &lt;form [formGroup]&#x3D;&quot;profileForm&quot; (ngSubmit)&#x3D;&quot;onSubmit()&quot; class&#x3D;&quot;space-y-4&quot;&gt;
+      &lt;div class&#x3D;&quot;grid grid-cols-1 gap-4 mb-6 md:grid-cols-2&quot;&gt;
+        &lt;!-- Nombre --&gt;
+        &lt;div class&#x3D;&quot;mb-4&quot;&gt;
+          &lt;label for&#x3D;&quot;firstName&quot; class&#x3D;&quot;block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300&quot;&gt;
+            Nombre *
+          &lt;/label&gt;
+          &lt;input
+            type&#x3D;&quot;text&quot;
+            id&#x3D;&quot;firstName&quot;
+            formControlName&#x3D;&quot;firstName&quot;
+            class&#x3D;&quot;w-full px-3 py-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white&quot;
+            [class.border-red-500]&#x3D;&quot;profileForm.get(&#x27;firstName&#x27;)?.invalid &amp;&amp; profileForm.get(&#x27;firstName&#x27;)?.touched&quot;
+            [class.focus:ring-red-500]&#x3D;&quot;profileForm.get(&#x27;firstName&#x27;)?.invalid &amp;&amp; profileForm.get(&#x27;firstName&#x27;)?.touched&quot;
+          /&gt;
+          @if (profileForm.get(&#x27;firstName&#x27;)?.invalid &amp;&amp; profileForm.get(&#x27;firstName&#x27;)?.touched) {
+            &lt;div class&#x3D;&quot;mt-1 text-sm text-red-600 dark:text-red-400&quot;&gt;
+              @if (profileForm.get(&#x27;firstName&#x27;)?.errors?.[&#x27;required&#x27;]) {
+                &lt;div&gt;
+                  El nombre es requerido
+                &lt;/div&gt;
+              }
+              @if (profileForm.get(&#x27;firstName&#x27;)?.errors?.[&#x27;minlength&#x27;]) {
+                &lt;div&gt;
+                  El nombre debe tener al menos 2 caracteres
+                &lt;/div&gt;
+              }
+              @if (profileForm.get(&#x27;firstName&#x27;)?.errors?.[&#x27;maxlength&#x27;]) {
+                &lt;div&gt;
+                  El nombre no puede exceder los 50 caracteres
+                &lt;/div&gt;
+              }
+            &lt;/div&gt;
+          }
+        &lt;/div&gt;
+
+        &lt;!-- Apellido --&gt;
+        &lt;div class&#x3D;&quot;mb-4&quot;&gt;
+          &lt;label for&#x3D;&quot;lastName&quot; class&#x3D;&quot;block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300&quot;&gt;
+            Apellido *
+          &lt;/label&gt;
+          &lt;input
+            type&#x3D;&quot;text&quot;
+            id&#x3D;&quot;lastName&quot;
+            formControlName&#x3D;&quot;lastName&quot;
+            class&#x3D;&quot;w-full px-3 py-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white&quot;
+            [class.border-red-500]&#x3D;&quot;profileForm.get(&#x27;lastName&#x27;)?.invalid &amp;&amp; profileForm.get(&#x27;lastName&#x27;)?.touched&quot;
+            [class.focus:ring-red-500]&#x3D;&quot;profileForm.get(&#x27;lastName&#x27;)?.invalid &amp;&amp; profileForm.get(&#x27;lastName&#x27;)?.touched&quot;
+          /&gt;
+          @if (profileForm.get(&#x27;lastName&#x27;)?.invalid &amp;&amp; profileForm.get(&#x27;lastName&#x27;)?.touched) {
+            &lt;div class&#x3D;&quot;mt-1 text-sm text-red-600 dark:text-red-400&quot;&gt;
+              @if (profileForm.get(&#x27;lastName&#x27;)?.errors?.[&#x27;required&#x27;]) {
+                &lt;div&gt;
+                  El apellido es requerido
+                &lt;/div&gt;
+              }
+              @if (profileForm.get(&#x27;lastName&#x27;)?.errors?.[&#x27;minlength&#x27;]) {
+                &lt;div&gt;
+                  El apellido debe tener al menos 2 caracteres
+                &lt;/div&gt;
+              }
+              @if (profileForm.get(&#x27;lastName&#x27;)?.errors?.[&#x27;maxlength&#x27;]) {
+                &lt;div&gt;
+                  El apellido no puede exceder los 50 caracteres
+                &lt;/div&gt;
+              }
+            &lt;/div&gt;
+          }
+        &lt;/div&gt;
+
+        &lt;!-- Email (solo lectura) --&gt;
+        &lt;div class&#x3D;&quot;mb-4&quot;&gt;
+          &lt;label for&#x3D;&quot;email&quot; class&#x3D;&quot;block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300&quot;&gt;
+            Email
+          &lt;/label&gt;
+          &lt;input
+            type&#x3D;&quot;email&quot;
+            id&#x3D;&quot;email&quot;
+            [value]&#x3D;&quot;profile?.email&quot;
+            class&#x3D;&quot;w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-gray-900 cursor-not-allowed dark:bg-gray-700 dark:border-gray-600 dark:text-gray-400&quot;
+            readonly
+          /&gt;
+          &lt;p class&#x3D;&quot;mt-1 text-sm text-gray-500 dark:text-gray-400&quot;&gt;
+            El email no puede modificarse directamente. Contacta al administrador para cambiarlo.
+          &lt;/p&gt;
+        &lt;/div&gt;
+
+        &lt;!-- Preferencia de tema --&gt;
+        &lt;div class&#x3D;&quot;mb-4&quot;&gt;
+          &lt;label for&#x3D;&quot;themePreference&quot; class&#x3D;&quot;block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300&quot;&gt;
+            Tema
+          &lt;/label&gt;
+          &lt;select
+            id&#x3D;&quot;themePreference&quot;
+            formControlName&#x3D;&quot;themePreference&quot;
+            class&#x3D;&quot;w-full px-3 py-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white&quot;
+          &gt;
+            &lt;option value&#x3D;&quot;light&quot;&gt;Claro&lt;/option&gt;
+            &lt;option value&#x3D;&quot;dark&quot;&gt;Oscuro&lt;/option&gt;
+          &lt;/select&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;!-- Botones --&gt;
+      &lt;div class&#x3D;&quot;flex justify-end gap-3 mt-6&quot;&gt;
+        &lt;button
+          type&#x3D;&quot;button&quot;
+          (click)&#x3D;&quot;cancel()&quot;
+          class&#x3D;&quot;px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600&quot;
+        &gt;
+          Cancelar
+        &lt;/button&gt;
+        &lt;button
+          type&#x3D;&quot;submit&quot;
+          [disabled]&#x3D;&quot;profileForm.invalid || isLoading&quot;
+          class&#x3D;&quot;px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed&quot;
+        &gt;
+          @if (!isLoading) {
+            &lt;span&gt;Guardar Cambios&lt;/span&gt;
+          } @else {
+            &lt;span&gt;Guardando...&lt;/span&gt;
+          }
+        &lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/form&gt;
+  }
+  @if (isLoading &amp;&amp; !profileForm) {
+    &lt;div class&#x3D;&quot;flex justify-center py-8&quot;&gt;
+      &lt;div class&#x3D;&quot;w-10 h-10 border-b-2 border-indigo-600 rounded-full animate-spin&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  }
+&lt;/div&gt;</code></pre>
+    </div>
+
+    <div class="tab-pane fade " id="styleData">
+                <p class="comment">
+                    <code>./user-profile-edit.component.css</code>
+                </p>
+                <pre class="line-numbers"><code class="language-scss"></code></pre>
+    </div>
+
+    <div class="tab-pane fade " id="tree">
+        <div id="tree-container"></div>
+        <div class="tree-legend">
+            <div class="title">
+                <b>Legend</b>
+            </div>
+            <div>
+                <div class="color htmlelement"></div><span>Html element</span>
+            </div>
+            <div>
+                <div class="color component"></div><span>Component</span>
+            </div>
+            <div>
+                <div class="color directive"></div><span>Html element with directive</span>
+            </div>
+        </div>
+    </div>
+
+    
+</div>
+
+<script src="../js/libs/vis-network.min.js"></script>
+<script src="../js/libs/htmlparser.js"></script>
+<script src="../js/libs/deep-iterator.js"></script>
+<script>
+        var COMPONENT_TEMPLATE = '<div><div class="max-w-3xl mx-auto p-6 bg-white rounded-lg shadow-md dark:bg-gray-800">  <h2 class="text-lg font-semibold mb-6 text-gray-700 dark:text-gray-100">Editar Perfil</h2>  <!-- Mensaje de éxito -->  @if (successMessage) {    <div class="p-3 mb-4 bg-green-100 text-green-800 rounded-md dark:bg-green-900 dark:text-green-200">      {{ successMessage }}    </div>  }  <!-- Mensajes de error -->  @if (error) {    <div class="p-3 mb-4 bg-red-100 text-red-800 rounded-md dark:bg-red-900 dark:text-red-200">      {{ error }}    </div>  }  <!-- Formulario de edición de perfil -->  @if (profileForm) {    <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="space-y-4">      <div class="grid grid-cols-1 gap-4 mb-6 md:grid-cols-2">        <!-- Nombre -->        <div class="mb-4">          <label for="firstName" class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">            Nombre *          </label>          <input            type="text"            id="firstName"            formControlName="firstName"            class="w-full px-3 py-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"            [class.border-red-500]="profileForm.get(\'firstName\')?.invalid && profileForm.get(\'firstName\')?.touched"            [class.focus:ring-red-500]="profileForm.get(\'firstName\')?.invalid && profileForm.get(\'firstName\')?.touched"          />          @if (profileForm.get(\'firstName\')?.invalid && profileForm.get(\'firstName\')?.touched) {            <div class="mt-1 text-sm text-red-600 dark:text-red-400">              @if (profileForm.get(\'firstName\')?.errors?.[\'required\']) {                <div>                  El nombre es requerido                </div>              }              @if (profileForm.get(\'firstName\')?.errors?.[\'minlength\']) {                <div>                  El nombre debe tener al menos 2 caracteres                </div>              }              @if (profileForm.get(\'firstName\')?.errors?.[\'maxlength\']) {                <div>                  El nombre no puede exceder los 50 caracteres                </div>              }            </div>          }        </div>        <!-- Apellido -->        <div class="mb-4">          <label for="lastName" class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">            Apellido *          </label>          <input            type="text"            id="lastName"            formControlName="lastName"            class="w-full px-3 py-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"            [class.border-red-500]="profileForm.get(\'lastName\')?.invalid && profileForm.get(\'lastName\')?.touched"            [class.focus:ring-red-500]="profileForm.get(\'lastName\')?.invalid && profileForm.get(\'lastName\')?.touched"          />          @if (profileForm.get(\'lastName\')?.invalid && profileForm.get(\'lastName\')?.touched) {            <div class="mt-1 text-sm text-red-600 dark:text-red-400">              @if (profileForm.get(\'lastName\')?.errors?.[\'required\']) {                <div>                  El apellido es requerido                </div>              }              @if (profileForm.get(\'lastName\')?.errors?.[\'minlength\']) {                <div>                  El apellido debe tener al menos 2 caracteres                </div>              }              @if (profileForm.get(\'lastName\')?.errors?.[\'maxlength\']) {                <div>                  El apellido no puede exceder los 50 caracteres                </div>              }            </div>          }        </div>        <!-- Email (solo lectura) -->        <div class="mb-4">          <label for="email" class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">            Email          </label>          <input            type="email"            id="email"            [value]="profile?.email"            class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-gray-900 cursor-not-allowed dark:bg-gray-700 dark:border-gray-600 dark:text-gray-400"            readonly          />          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">            El email no puede modificarse directamente. Contacta al administrador para cambiarlo.          </p>        </div>        <!-- Preferencia de tema -->        <div class="mb-4">          <label for="themePreference" class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">            Tema          </label>          <select            id="themePreference"            formControlName="themePreference"            class="w-full px-3 py-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"          >            <option value="light">Claro</option>            <option value="dark">Oscuro</option>          </select>        </div>      </div>      <!-- Botones -->      <div class="flex justify-end gap-3 mt-6">        <button          type="button"          (click)="cancel()"          class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:hover:bg-gray-600"        >          Cancelar        </button>        <button          type="submit"          [disabled]="profileForm.invalid || isLoading"          class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"        >          @if (!isLoading) {            <span>Guardar Cambios</span>          } @else {            <span>Guardando...</span>          }        </button>      </div>    </form>  }  @if (isLoading && !profileForm) {    <div class="flex justify-center py-8">      <div class="w-10 h-10 border-b-2 border-indigo-600 rounded-full animate-spin"></div>    </div>  }</div></div>'
+    var COMPONENTS = [{'name': 'App', 'selector': 'app-root'},{'name': 'DashboardCardsComponent', 'selector': 'app-dashboard-cards'},{'name': 'DashboardComponent', 'selector': 'app-dashboard'},{'name': 'EmailTemplateManagementComponent', 'selector': 'app-email-template-management'},{'name': 'FooterComponent', 'selector': 'app-footer'},{'name': 'ForgotPasswordComponent', 'selector': 'app-forgot-password'},{'name': 'LoaderComponent', 'selector': 'app-loader'},{'name': 'LoginComponent', 'selector': 'app-login'},{'name': 'LogoutComponent', 'selector': 'app-logout'},{'name': 'NavbarComponent', 'selector': 'app-navbar'},{'name': 'PasswordChangeComponent', 'selector': 'app-password-change'},{'name': 'PasswordResetComponent', 'selector': 'app-password-reset'},{'name': 'PermissionManagementComponent', 'selector': 'app-permission-management'},{'name': 'RegisterComponent', 'selector': 'app-register'},{'name': 'ResetPasswordComponent', 'selector': 'app-reset-password'},{'name': 'RoleAssignmentComponent', 'selector': 'app-role-assignment'},{'name': 'RoleCreateComponent', 'selector': 'app-role-create'},{'name': 'RoleDetailsComponent', 'selector': 'app-role-details'},{'name': 'RoleDetailsViewComponent', 'selector': 'app-role-details-view'},{'name': 'RoleManagementComponent', 'selector': 'app-role-management'},{'name': 'SessionManagementComponent', 'selector': 'app-session-management'},{'name': 'SettingsComponent', 'selector': 'app-settings'},{'name': 'StatsComponent', 'selector': 'app-stats'},{'name': 'ThemeDebugComponent', 'selector': 'app-theme-debug'},{'name': 'ThemeDebugFullComponent', 'selector': 'app-theme-debug-full'},{'name': 'ThemeToggleComponent', 'selector': 'app-theme-toggle'},{'name': 'ThemeToggleDebugComponent', 'selector': 'app-theme-toggle-debug'},{'name': 'ThemeToggleTestComponent', 'selector': 'app-theme-toggle-test'},{'name': 'ToastrComponent', 'selector': 'app-toastr'},{'name': 'TokenRefreshComponent', 'selector': 'app-token-refresh'},{'name': 'UserCreateComponent', 'selector': 'app-user-create'},{'name': 'UserEditComponent', 'selector': 'app-user-edit'},{'name': 'UserListComponent', 'selector': 'app-user-list'},{'name': 'UserManagementComponent', 'selector': 'app-user-management'},{'name': 'UserProfileComponent', 'selector': 'app-user-profile'},{'name': 'UserProfileEditComponent', 'selector': 'app-user-profile-edit'},{'name': 'UserProfileViewComponent', 'selector': 'app-user-profile-view'},{'name': 'UserStatusToggleComponent', 'selector': 'app-user-status-toggle'}];
+    var DIRECTIVES = [];
+    var ACTUAL_COMPONENT = {'name': 'UserProfileEditComponent'};
+</script>
+<script src="../js/tree.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'component';
+            var COMPODOC_CURRENT_PAGE_URL = 'UserProfileEditComponent.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+       <script nomodule src="../js/menu-wc_es5.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

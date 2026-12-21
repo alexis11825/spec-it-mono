@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "documento": "Estructura de gastos simulada para el Informe Económico Q4 2026",
+    "elaborado": "2026-12-16",
+    "moneda": "CUP",
+    "periodo": "2026-10-01 → 2026-11-30",
+    "declaracion": "Cifras simuladas: no provienen de la contabilidad real. La Dirección Económica construyó esta estructura (salarios, transportista, electricidad, agua, arrendamiento y otros) para validar el modelo de informe antes de la primera carga contable. Cualquier uso externo debe sustituirlas por el mayor real.",
+    "fuente_ingresos": "kpis_q4_2026.json (dataset simulado SEED-Q4-2026)",
+    "base_supuestos": "Empresa de seis empleados con refuerzo logístico en noviembre, local arrendado en La Habana, un transportista externo con tarifa por envío y pasarela de pago EnZona."
+  },
+  "gastos": [
+    {
+      "categoria": "Salarios y cargas sociales",
+      "tipo": "fijo",
+      "oct": 388000,
+      "nov": 412000,
+      "detalle": "Seis empleados a tiempo completo; en noviembre se incorporó un refuerzo de logística y atención al cliente."
+    },
+    {
+      "categoria": "Logística y transportista",
+      "tipo": "variable",
+      "oct": 86400,
+      "nov": 112000,
+      "detalle": "Transportista externo con tarifa por envío, combustible y mantenimiento del vehículo de reparto propio."
+    },
+    {
+      "categoria": "Arrendamiento",
+      "tipo": "fijo",
+      "oct": 72000,
+      "nov": 72000,
+      "detalle": "Alquiler del local comercial y almacén; contrato anual sin revisión en el trimestre."
+    },
+    {
+      "categoria": "Electricidad",
+      "tipo": "variable",
+      "oct": 47500,
+      "nov": 39800,
+      "detalle": "Tarifa industrial del local; incluye climatización, iluminación y equipos de oficina."
+    },
+    {
+      "categoria": "Agua",
+      "tipo": "fijo",
+      "oct": 14200,
+      "nov": 12800,
+      "detalle": "Servicio de agua del local y aseos; consumo medido por contador."
+    },
+    {
+      "categoria": "Comunicaciones e internet",
+      "tipo": "fijo",
+      "oct": 20600,
+      "nov": 20000,
+      "detalle": "Tres planes empresariales consolidados en noviembre; antes eran seis contratos individuales."
+    },
+    {
+      "categoria": "Software, nube y licencias",
+      "tipo": "fijo",
+      "oct": 32000,
+      "nov": 32000,
+      "detalle": "Hosting, base de datos gestionada, licencias de oficina y servicios de monitoreo."
+    },
+    {
+      "categoria": "Marketing y promoción",
+      "tipo": "variable",
+      "oct": 26000,
+      "nov": 96000,
+      "detalle": "En octubre, publicidad mínima sin campaña; en noviembre, campaña con cupones, reactivación y anuncios con techo de 96.000 CUP."
+    },
+    {
+      "categoria": "Mantenimiento y consumibles",
+      "tipo": "variable",
+      "oct": 18400,
+      "nov": 14600,
+      "detalle": "Reparaciones correctivas en octubre; desde noviembre, plan preventivo mensual y repuestos."
+    },
+    {
+      "categoria": "Impuestos, tasas y seguros",
+      "tipo": "variable",
+      "oct": 31500,
+      "nov": 36000,
+      "detalle": "Seguro de mercancía (18.000), licencias y tasas municipales (9.800) y otros tributos ligados al volumen."
+    },
+    {
+      "categoria": "Comisiones bancarias y de pasarela",
+      "tipo": "variable",
+      "oct": 12300,
+      "nov": 20600,
+      "detalle": "Comisión de EnZona y del banco sobre cobros; crece con el volumen de transacciones."
+    },
+    {
+      "categoria": "Otros gastos generales",
+      "tipo": "variable",
+      "oct": 9100,
+      "nov": 8900,
+      "detalle": "Papelería, limpieza, transporte local menor e imprevistos."
+    }
+  ]
+}

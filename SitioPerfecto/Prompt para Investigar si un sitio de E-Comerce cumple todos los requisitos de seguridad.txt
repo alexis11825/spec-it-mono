@@ -1,0 +1,235 @@
+# Investigación Integral de Ciberseguridad para Sitios de Comercio Electrónico
+
+A continuación, se presenta un prompt detallado y estructurado diseñado para guiar una investigación exhaustiva sobre vulnerabilidades de frontend y backend, así como las protecciones necesarias en sitios de comercio electrónico. Este prompt está alineado con las mejores prácticas de la industria, incluyendo el OWASP Top 10, estándares PCI DSS y amenazas específicas del comercio electrónico.
+
+---
+
+## 📋 **Prompt de Investigación de Ciberseguridad para Comercio Electrónico**
+
+### **Objetivo:**
+Realizar una evaluación integral de seguridad para identificar y mitigar vulnerabilidades conocidas en el frontend y backend de un sitio de comercio electrónico, así como implementar controles de protección robustos contra amenazas cibernéticas comunes.
+
+### **Alcance de la Investigación:**
+- **Frontend:** Aplicación web, interfaces de usuario, formularios de pago, scripts de cliente.
+- **Backend:** Servidores, APIs, bases de datos, servicios de procesamiento de pagos.
+- **Protecciones:** Controles técnicos, operativos y de cumplimiento.
+
+### **Contexto del Sitio:**
+- **Tipo de plataforma:** (Ej: WooCommerce, Shopify, Magento, custom-built).
+- **Tecnologías clave:** (Ej: React, Node.js, PHP, MySQL, AWS).
+- **Volumen de transacciones:** (Ej: 10,000-50,000/mes).
+- **Certificaciones objetivo:** (Ej: PCI DSS Nivel 1, ISO 27001).
+
+---
+
+## 🔍 **1. Vulnerabilidades del Frontend**
+
+### **1.1 Vulnerabilidades Comunes a Investigar:**
+
+| Vulnerabilidad | Descripción | Impacto Potencial | Herramientas de Detección |
+|----------------|-------------|-------------------|---------------------------|
+| **Cross-Site Scripting (XSS)** | Inyección de scripts maliciosos en páginas vistas por usuarios 【turn0search2】. | Robo de sesiones, defacement, distribución de malware. | Burp Suite, OWASP ZAP, manual testing. |
+| **Cross-Site Request Forgery (CSRF)** | Forzar a usuarios autenticados a realizar acciones no deseadas 【turn0search10】. | Cambios no autorizados en cuentas, compras fraudulentas. | OWASP CSRF Tester, token validation testing. |
+| **Insecure Direct Object References (IDOR)** | Acceso no autorizado a objetos internos mediante referencias directas 【turn0search28】. | Exposición de datos de otros usuarios, pedidos o perfiles. | Manual enumeration, access control testing. |
+| **Clickjacking** | Superposición de elementos UI para inducir clics no deseados 【turn0search10】. | Activación involuntaria de funciones sensibles (ej: comprar, borrar). | Clickjacking test pages, UI analysis. |
+| **Content Security Policy (CSP) Bypass** | Evasión de políticas de seguridad para ejecutar contenido no confiable 【turn0search2】. | Ejecución de scripts no autorizados, robo de datos. | CSP evaluation tools, manual testing. |
+
+### **1.2 Áreas Específicas de Comercio Electrónico:**
+- **Formularios de pago:** Vulnerabilidades en campos de entrada para tarjetas de crédito.
+- **Checkout process:** Manipulación de precios, descuentos no autorizados.
+- **Búsqueda y filtros:** Inyecciones en parámetros de búsqueda SQL/NoSQL.
+- **User dashboard:** Acceso no autorizado a historial de pedidos, direcciones.
+
+### **1.3 Protecciones Frontend Requeridas:**
+
+<details>
+<summary>🔧 **Controles Técnicos Frontend**</summary>
+
+1. **Implementación de Content Security Policy (CSP):** Restringir fuentes de scripts, estilos y objetos 【turn0search2】.
+2. **Validación de entradas en cliente:** Verificar datos antes de envío al servidor.
+3. **Sanitización de salidas:** Codificar datos dinámicos para prevenir XSS.
+4. **Tokens anti-CSRF:** Implementar tokens de sincronización en formularios sensibles.
+5. **Verificación de referencias:** Validar que objetos referenciados pertenezcan al usuario actual.
+
+</details>
+
+---
+
+## 🗄️ **2. Vulnerabilidades del Backend**
+
+### **2.1 Vulnerabilidades Críticas a Investigar:**
+
+| Vulnerabilidad | Descripción | Impacto Potencial | Herramientas de Detección |
+|----------------|-------------|-------------------|---------------------------|
+| **SQL Injection (SQLi)** | Inyección de comandos SQL en consultas a base de datos 【turn0search8】. | Robo de bases de datos, manipulación de precios, acceso no autorizado. | SQLMap, manual testing, code review. |
+| **API Security Vulnerabilities** | Exposición de endpoints sensibles sin autenticación adecuada 【turn0search8】. | Fuga de datos masiva, acceso a funciones administrativas. | API security testing, enumeration. |
+| **Insecure Authentication** | Mecanismos de autenticación débiles o mal implementados 【turn0search8】. | Acceso no autorizado, toma de control de cuentas. | Password policy testing, session management review. |
+| **Server-Side Request Forgery (SSRF)** | Forzar al servidor a realizar solicitudes no deseadas 【turn0search10】. | Escaneo interno, acceso a servicios internos, exfiltración de datos. | SSRF detection tools, network monitoring. |
+| **Deserialization Vulnerabilities** | Procesamiento inseguro de datos serializados 【turn0search10】. | Ejecución remota de código, control total del servidor. | Dependency scanning, code analysis. |
+
+### **2.2 Amenazas Específicas de Comercio Electrónico:**
+
+```mermaid
+flowchart TD
+    A[Amenazas Backend eCommerce] --> B[Ataques de Pago]
+    A --> C[Ataques de Datos]
+    A --> D[Ataques de Disponibilidad]
+    
+    B --> B1[Manipulación de precios]
+    B --> B2[Fraude en transacciones]
+    B --> B3[Robo de credenciales de pago]
+    
+    C --> C1[Fuga de bases de datos]
+    C --> C2[Acceso a PII]
+    C --> C3[Robo de información de tarjetas]
+    
+    D --> D1[DDoS attacks]
+    D --> D2[Resource exhaustion]
+    D --> D3[Service disruption]
+```
+
+### **2.3 Protecciones Backend Requeridas:**
+
+<details>
+<summary>⚙️ **Controles Técnicos Backend**</summary>
+
+1. **Parameterized Queries:** Usar consultas preparadas para prevenir SQL injection 【turn0search8】.
+2. **Autenticación robusta:** Implementar OAuth 2.0, JWT con claves complejas 【turn0search8】.
+3. **Rate limiting:** Limitar peticiones por IP/usuario para prevenir DDoS y fuerza bruta 【turn0search8】.
+4. **HTTPS everywhere:** Forzar HTTPS con HSTS para evitar ataques MITM 【turn0search8】.
+5. **Principio de mínimo privilegio:** Restringir accesos a bases de datos y servicios.
+6. **Cifrado de datos sensibles:** Almacenar contraseñas y datos de pago cifrados 【turn0search6】.
+7. **Logging y monitoreo:** Registrar eventos de seguridad para detección de intrusos.
+
+</details>
+
+---
+
+## 💳 **3. Requisitos Específicos de Comercio Electrónico**
+
+### **3.1 Cumplimiento PCI DSS:**
+- **Requisito 1:** Instalar y mantener una configuración de firewall para proteger los datos del titular de la tarjeta 【turn0search15】.
+- **Requisito 2:** No utilizar defaults proporcionados por el proveedor para contraseñas del sistema y otros parámetros de seguridad.
+- **Requisito 3:** Proteger los datos almacenados del titular de la tarjeta.
+- **Requisito 4:** Cifrar los datos del titular de la tarjeta transmitidos a través de redes públicas abiertas.
+- **Requisito 6:** Desarrollar y mantener sistemas y software seguros.
+- **Requisito 10:** Rastrear y monitorear todos los accesos a los recursos de red y datos del titular de la tarjeta.
+
+### **3.2 Protecciones de Pago:**
+- **Tokenización:** Reemplazar datos de tarjetas con tokens no sensibles.
+- **Point-to-Point Encryption (P2PE):** Cifrar datos desde el punto de captura hasta el procesador 【turn0search15】.
+- **Detección de fraude:** Implementar sistemas de scoring de riesgo y machine learning.
+- **Monitoreo de transacciones:** Alertas en tiempo real para patrones sospechosos.
+
+### **3.3 Protección de Datos de Clientes:**
+- **Cifrado de datos sensibles:** Información personal (PII) y datos de pago.
+- **Acceso restringido:** Solo personal autorizado con necesidad de conocer.
+- **Retención de datos:** Políticas claras de borrado seguro de datos innecesarios.
+
+---
+
+## 🛠️ **4. Herramientas y Metodologías**
+
+### **4.1 Herramientas de Escaneo:**
+- **Análisis estático (SAST):** Identificar vulnerabilidades en código fuente.
+- **Análisis dinámico (DAST):** Evaluar aplicación en ejecución.
+- **Software Composition Analysis (SCA):** Detectar vulnerabilidades en dependencias 【turn0search19】【turn0search21】.
+
+### **4.2 Metodologías:**
+- **OWASP Testing Guide:** Metodología estándar para pruebas de seguridad web.
+- **PTES (Penetration Testing Execution Standard):** Marco para pruebas de penetración.
+- **OSSTMM (Open Source Security Testing Methodology Manual):** Enfoque científico para pruebas de seguridad.
+
+### **4.3 Herramientas Específicas para eCommerce:**
+- **Magecart detection tools:** Identificar scripts maliciosos en formularios de pago 【turn0search30】.
+- **Bot management:** Diferenciar tráfico humano de automatizado 【turn0search24】.
+- **API security platforms:** Proteger y monitorear endpoints de API.
+
+---
+
+## 📊 **5. Plan de Implementación**
+
+### **5.1 Fases de Evaluación:**
+
+```mermaid
+timeline
+    title Plan de Implementación de Seguridad eCommerce
+    section Semana 1-2 : Evaluación Inicial
+        Reconocimiento y mapeo
+        Análisis de arquitectura
+        Identificación de activos críticos
+    section Semana 3-4 : Pruebas Técnicas
+        Escaneos automatizados
+        Pruebas manuales de vulnerabilidades
+        Análisis de código (si es posible)
+    section Semana 5-6 : Análisis de Riesgo
+        Clasificación por criticidad
+        Evaluación de impacto
+        Priorización de remediación
+    section Semana 7-8 : Implementación
+        Aplicación de parches críticos
+        Mejora de controles técnicos
+        Actualización de políticas
+    section Continuo : Monitoreo y Mejora
+        Monitoreo continuo
+        Pruebas regulares
+        Actualización de amenazas
+```
+
+### **5.2 Métricas de Éxito:**
+- Reducción del 80% en vulnerabilidades críticas y de alto riesgo.
+- 100% de cumplimiento con requisitos PCI DSS aplicables.
+- Tiempo de respuesta a incidentes < 24 horas.
+- 99.9% de disponibilidad del servicio durante ataques.
+
+---
+
+## 🚨 **6. Amenazas Emergentes y Consideraciones Futuras**
+
+### **6.1 Amenazas Actuales en eCommerce:**
+1. **Magecart y formjacking:** Ataques a formularios de pago para robar datos de tarjetas 【turn0search30】.
+2. **Credential stuffing:** Uso de credenciales robadas para acceso no autorizado.
+3. **API abuse:** Explotación de endpoints mal protegidos para acceso a datos 【turn0search8】.
+4. **Supply chain attacks:** Compromiso de dependencias de software 【turn0search0】【turn0search19】.
+5. **DDoS attacks:** Interrupción del servicio durante picos de venta 【turn0search25】.
+
+### **6.2 Preparación para el Futuro:**
+- **Seguridad de IA y machine learning:** Protección contra ataques a modelos de fraude.
+- **Zero trust architecture:** No confiar en nada dentro o fuera de la red por defecto 【turn0search26】.
+- **Post-quantum cryptography:** Preparación para criptografía resistente a computación cuántica.
+
+---
+
+## ✅ **7. Lista de Verificación Final**
+
+### **7.1 Elementos Críticos a Verificar:**
+
+- [ ] Todos los formularios de pago usan HTTPS con certificados válidos.
+- [ ] Implementación de CSP en todas las páginas sensibles.
+- [ ] Tokens anti-CSRF en formularios de cambio de contraseña y acciones sensibles.
+- [ ] Consultas a base de datos parametrizadas (sin concatenación de strings).
+- [ ] Autenticación robusta con MFA para cuentas administrativas.
+- [ ] Cifrado de datos sensibles en reposo y en tránsito.
+- [ ] Rate limiting implementado en endpoints sensibles.
+- [ ] Monitoreo y alertas para actividades sospechosas.
+- [ ] Plan de respuesta a incidentes documentado y probado.
+- [ ] Cumplimiento con PCI DSS según el nivel de comerciante.
+
+---
+
+## 📈 **8. Conclusión y Recomendaciones**
+
+La seguridad en el comercio electrónico requiere un enfoque de defensa en profundidad que combine:
+1. **Controles técnicos** (firewalls, WAF, cifrado).
+2. **Procesos operativos** (monitoreo, respuesta a incidentes).
+3. **Conciencia humana** (capacitación de empleados, usuarios).
+
+La inversión en ciberseguridad no es un costo, sino una **inversión en la continuidad del negocio y la confianza del cliente**. Un solo incidente de seguridad puede resultar en pérdidas multimillonarias por fraude, multas regulatorias y daño reputacional permanente.
+
+> ⚠️ **Nota Final:** Este prompt debe adaptarse a las características específicas de cada sitio, incluyendo tecnologías utilizadas, volumen de transacciones y requisitos regulatorios aplicables. La seguridad es un proceso continuo, no un estado final.
+
+---
+
+**Prompt generado el:** 2026-09-15  
+**Basado en estándares:** OWASP Top 10 (2021), PCI DSS 4.0, mejores prácticas de la industria.  
+**Para uso en:** Evaluaciones de seguridad, auditorías, hardening de sistemas.

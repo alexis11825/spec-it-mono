@@ -1,0 +1,447 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>spec-it-mono documentation</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+        <link rel="stylesheet" href="../styles/postmark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">spec-it-mono documentation</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search"><input type="text" placeholder="Type to search"></div>            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content component">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Components</li>
+  <li class="breadcrumb-item"
+  >
+  FooterComponent</li>
+</ol>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" class="nav-link"
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+        <li class="nav-item">
+            <a href="#tree" class="nav-link"
+                role="tab" id="tree-tab" data-bs-toggle="tab" data-link="dom-tree">DOM Tree</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info"><p class="comment">
+    <h3>File</h3>
+</p>
+<p class="comment">
+    <code>apps/myfrontend/src/components/footer/footer.component.ts</code>
+</p>
+
+
+
+
+
+
+<section data-compodoc="block-metadata">
+    <h3>Metadata</h3>
+    <table class="table table-sm table-hover metadata">
+        <tbody>
+
+
+
+
+
+
+
+
+
+
+
+
+            <tr>
+                <td class="col-md-3">selector</td>
+                <td class="col-md-9"><code>app-footer</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">standalone</td>
+                <td class="col-md-9"><code>true</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">imports</td>
+                <td class="col-md-9">
+                            <code>CommonModule</code>
+                </td>
+            </tr>
+
+
+
+            <tr>
+                <td class="col-md-3">template</td>
+                <td class="col-md-9"><pre class="line-numbers"><code class="language-html">&lt;footer class&#x3D;&quot;bg-white dark:bg-gray-800&quot;&gt;
+  &lt;div class&#x3D;&quot;max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8&quot;&gt;
+    &lt;div class&#x3D;&quot;grid grid-cols-2 md:grid-cols-4 gap-8&quot;&gt;
+      &lt;div class&#x3D;&quot;col-span-2&quot;&gt;
+        &lt;h3 class&#x3D;&quot;text-lg font-semibold text-gray-900 dark:text-white&quot;&gt;Spec-It&lt;/h3&gt;
+        &lt;p class&#x3D;&quot;mt-4 text-sm text-gray-500 dark:text-gray-400&quot;&gt;
+          Plataforma integral para la gestión de usuarios y dashboards con autenticación segura y roles de acceso.
+        &lt;/p&gt;
+      &lt;/div&gt;
+
+      &lt;div&gt;
+        &lt;h3 class&#x3D;&quot;text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider&quot;&gt;Empresa&lt;/h3&gt;
+        &lt;ul class&#x3D;&quot;mt-4 space-y-4&quot;&gt;
+          &lt;li&gt;&lt;a href&#x3D;&quot;#&quot; class&#x3D;&quot;text-base text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white&quot;&gt;Acerca de&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;a href&#x3D;&quot;#&quot; class&#x3D;&quot;text-base text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white&quot;&gt;Carreras&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;a href&#x3D;&quot;#&quot; class&#x3D;&quot;text-base text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white&quot;&gt;Contacto&lt;/a&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/div&gt;
+
+      &lt;div&gt;
+        &lt;h3 class&#x3D;&quot;text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider&quot;&gt;Soporte&lt;/h3&gt;
+        &lt;ul class&#x3D;&quot;mt-4 space-y-4&quot;&gt;
+          &lt;li&gt;&lt;a href&#x3D;&quot;#&quot; class&#x3D;&quot;text-base text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white&quot;&gt;Centro de ayuda&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;a href&#x3D;&quot;#&quot; class&#x3D;&quot;text-base text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white&quot;&gt;Documentación&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;a href&#x3D;&quot;#&quot; class&#x3D;&quot;text-base text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white&quot;&gt;API&lt;/a&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class&#x3D;&quot;mt-12 border-t border-gray-200 dark:border-gray-700 pt-8 flex flex-col md:flex-row justify-between items-center&quot;&gt;
+      &lt;p class&#x3D;&quot;text-base text-gray-400 dark:text-gray-500&quot;&gt;&amp;copy; 2025 Spec-It. Todos los derechos reservados.&lt;/p&gt;
+      &lt;div class&#x3D;&quot;mt-6 md:mt-0 flex space-x-6&quot;&gt;
+        &lt;a href&#x3D;&quot;#&quot; class&#x3D;&quot;text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-400&quot;&gt;
+          &lt;span class&#x3D;&quot;sr-only&quot;&gt;Facebook&lt;/span&gt;
+          &lt;svg class&#x3D;&quot;h-6 w-6&quot; fill&#x3D;&quot;currentColor&quot; viewBox&#x3D;&quot;0 0 24 24&quot; aria-hidden&#x3D;&quot;true&quot;&gt;
+            &lt;path fill-rule&#x3D;&quot;evenodd&quot; d&#x3D;&quot;M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z&quot; clip-rule&#x3D;&quot;evenodd&quot; /&gt;
+          &lt;/svg&gt;
+        &lt;/a&gt;
+        &lt;a href&#x3D;&quot;#&quot; class&#x3D;&quot;text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-400&quot;&gt;
+          &lt;span class&#x3D;&quot;sr-only&quot;&gt;GitHub&lt;/span&gt;
+          &lt;svg class&#x3D;&quot;h-6 w-6&quot; fill&#x3D;&quot;currentColor&quot; viewBox&#x3D;&quot;0 0 24 24&quot; aria-hidden&#x3D;&quot;true&quot;&gt;
+            &lt;path fill-rule&#x3D;&quot;evenodd&quot; d&#x3D;&quot;M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z&quot; clip-rule&#x3D;&quot;evenodd&quot; /&gt;
+          &lt;/svg&gt;
+        &lt;/a&gt;
+        &lt;a href&#x3D;&quot;#&quot; class&#x3D;&quot;text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-400&quot;&gt;
+          &lt;span class&#x3D;&quot;sr-only&quot;&gt;Twitter&lt;/span&gt;
+          &lt;svg class&#x3D;&quot;h-6 w-6&quot; fill&#x3D;&quot;currentColor&quot; viewBox&#x3D;&quot;0 0 24 24&quot; aria-hidden&#x3D;&quot;true&quot;&gt;
+            &lt;path d&#x3D;&quot;M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84&quot; /&gt;
+          &lt;/svg&gt;
+        &lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/footer&gt;
+</code></pre></td>
+            </tr>
+
+
+
+
+
+
+
+
+
+        </tbody>
+    </table>
+</section>
+
+
+
+
+
+
+
+
+
+</div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import { Component } from &#x27;@angular/core&#x27;;
+import { CommonModule } from &#x27;@angular/common&#x27;;
+
+@Component({
+  selector: &#x27;app-footer&#x27;,
+  standalone: true,
+  imports: [CommonModule],
+  template: &#x60;
+    &lt;footer class&#x3D;&quot;bg-white dark:bg-gray-800&quot;&gt;
+      &lt;div class&#x3D;&quot;max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8&quot;&gt;
+        &lt;div class&#x3D;&quot;grid grid-cols-2 md:grid-cols-4 gap-8&quot;&gt;
+          &lt;div class&#x3D;&quot;col-span-2&quot;&gt;
+            &lt;h3 class&#x3D;&quot;text-lg font-semibold text-gray-900 dark:text-white&quot;&gt;Spec-It&lt;/h3&gt;
+            &lt;p class&#x3D;&quot;mt-4 text-sm text-gray-500 dark:text-gray-400&quot;&gt;
+              Plataforma integral para la gestión de usuarios y dashboards con autenticación segura y roles de acceso.
+            &lt;/p&gt;
+          &lt;/div&gt;
+          
+          &lt;div&gt;
+            &lt;h3 class&#x3D;&quot;text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider&quot;&gt;Empresa&lt;/h3&gt;
+            &lt;ul class&#x3D;&quot;mt-4 space-y-4&quot;&gt;
+              &lt;li&gt;&lt;a href&#x3D;&quot;#&quot; class&#x3D;&quot;text-base text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white&quot;&gt;Acerca de&lt;/a&gt;&lt;/li&gt;
+              &lt;li&gt;&lt;a href&#x3D;&quot;#&quot; class&#x3D;&quot;text-base text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white&quot;&gt;Carreras&lt;/a&gt;&lt;/li&gt;
+              &lt;li&gt;&lt;a href&#x3D;&quot;#&quot; class&#x3D;&quot;text-base text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white&quot;&gt;Contacto&lt;/a&gt;&lt;/li&gt;
+            &lt;/ul&gt;
+          &lt;/div&gt;
+          
+          &lt;div&gt;
+            &lt;h3 class&#x3D;&quot;text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider&quot;&gt;Soporte&lt;/h3&gt;
+            &lt;ul class&#x3D;&quot;mt-4 space-y-4&quot;&gt;
+              &lt;li&gt;&lt;a href&#x3D;&quot;#&quot; class&#x3D;&quot;text-base text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white&quot;&gt;Centro de ayuda&lt;/a&gt;&lt;/li&gt;
+              &lt;li&gt;&lt;a href&#x3D;&quot;#&quot; class&#x3D;&quot;text-base text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white&quot;&gt;Documentación&lt;/a&gt;&lt;/li&gt;
+              &lt;li&gt;&lt;a href&#x3D;&quot;#&quot; class&#x3D;&quot;text-base text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white&quot;&gt;API&lt;/a&gt;&lt;/li&gt;
+            &lt;/ul&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        
+        &lt;div class&#x3D;&quot;mt-12 border-t border-gray-200 dark:border-gray-700 pt-8 flex flex-col md:flex-row justify-between items-center&quot;&gt;
+          &lt;p class&#x3D;&quot;text-base text-gray-400 dark:text-gray-500&quot;&gt;&amp;copy; 2025 Spec-It. Todos los derechos reservados.&lt;/p&gt;
+          &lt;div class&#x3D;&quot;mt-6 md:mt-0 flex space-x-6&quot;&gt;
+            &lt;a href&#x3D;&quot;#&quot; class&#x3D;&quot;text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-400&quot;&gt;
+              &lt;span class&#x3D;&quot;sr-only&quot;&gt;Facebook&lt;/span&gt;
+              &lt;svg class&#x3D;&quot;h-6 w-6&quot; fill&#x3D;&quot;currentColor&quot; viewBox&#x3D;&quot;0 0 24 24&quot; aria-hidden&#x3D;&quot;true&quot;&gt;
+                &lt;path fill-rule&#x3D;&quot;evenodd&quot; d&#x3D;&quot;M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z&quot; clip-rule&#x3D;&quot;evenodd&quot; /&gt;
+              &lt;/svg&gt;
+            &lt;/a&gt;
+            &lt;a href&#x3D;&quot;#&quot; class&#x3D;&quot;text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-400&quot;&gt;
+              &lt;span class&#x3D;&quot;sr-only&quot;&gt;GitHub&lt;/span&gt;
+              &lt;svg class&#x3D;&quot;h-6 w-6&quot; fill&#x3D;&quot;currentColor&quot; viewBox&#x3D;&quot;0 0 24 24&quot; aria-hidden&#x3D;&quot;true&quot;&gt;
+                &lt;path fill-rule&#x3D;&quot;evenodd&quot; d&#x3D;&quot;M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z&quot; clip-rule&#x3D;&quot;evenodd&quot; /&gt;
+              &lt;/svg&gt;
+            &lt;/a&gt;
+            &lt;a href&#x3D;&quot;#&quot; class&#x3D;&quot;text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-400&quot;&gt;
+              &lt;span class&#x3D;&quot;sr-only&quot;&gt;Twitter&lt;/span&gt;
+              &lt;svg class&#x3D;&quot;h-6 w-6&quot; fill&#x3D;&quot;currentColor&quot; viewBox&#x3D;&quot;0 0 24 24&quot; aria-hidden&#x3D;&quot;true&quot;&gt;
+                &lt;path d&#x3D;&quot;M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84&quot; /&gt;
+              &lt;/svg&gt;
+            &lt;/a&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/footer&gt;
+  &#x60;
+})
+export class FooterComponent {}</code></pre>
+    </div>
+
+
+
+    <div class="tab-pane fade " id="tree">
+        <div id="tree-container"></div>
+        <div class="tree-legend">
+            <div class="title">
+                <b>Legend</b>
+            </div>
+            <div>
+                <div class="color htmlelement"></div><span>Html element</span>
+            </div>
+            <div>
+                <div class="color component"></div><span>Component</span>
+            </div>
+            <div>
+                <div class="color directive"></div><span>Html element with directive</span>
+            </div>
+        </div>
+    </div>
+
+    
+</div>
+
+<script src="../js/libs/vis-network.min.js"></script>
+<script src="../js/libs/htmlparser.js"></script>
+<script src="../js/libs/deep-iterator.js"></script>
+<script>
+        var COMPONENT_TEMPLATE = '<div><footer class="bg-white dark:bg-gray-800">  <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">    <div class="grid grid-cols-2 md:grid-cols-4 gap-8">      <div class="col-span-2">        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Spec-It</h3>        <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">          Plataforma integral para la gestión de usuarios y dashboards con autenticación segura y roles de acceso.        </p>      </div>      <div>        <h3 class="text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider">Empresa</h3>        <ul class="mt-4 space-y-4">          <li><a href="#" class="text-base text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">Acerca de</a></li>          <li><a href="#" class="text-base text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">Carreras</a></li>          <li><a href="#" class="text-base text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">Contacto</a></li>        </ul>      </div>      <div>        <h3 class="text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider">Soporte</h3>        <ul class="mt-4 space-y-4">          <li><a href="#" class="text-base text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">Centro de ayuda</a></li>          <li><a href="#" class="text-base text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">Documentación</a></li>          <li><a href="#" class="text-base text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">API</a></li>        </ul>      </div>    </div>    <div class="mt-12 border-t border-gray-200 dark:border-gray-700 pt-8 flex flex-col md:flex-row justify-between items-center">      <p class="text-base text-gray-400 dark:text-gray-500">&copy; 2025 Spec-It. Todos los derechos reservados.</p>      <div class="mt-6 md:mt-0 flex space-x-6">        <a href="#" class="text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-400">          <span class="sr-only">Facebook</span>          <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">            <path fill-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" clip-rule="evenodd" />          </svg>        </a>        <a href="#" class="text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-400">          <span class="sr-only">GitHub</span>          <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">            <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd" />          </svg>        </a>        <a href="#" class="text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-400">          <span class="sr-only">Twitter</span>          <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">            <path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84" />          </svg>        </a>      </div>    </div>  </div></footer></div>'
+    var COMPONENTS = [{'name': 'App', 'selector': 'app-root'},{'name': 'DashboardCardsComponent', 'selector': 'app-dashboard-cards'},{'name': 'DashboardComponent', 'selector': 'app-dashboard'},{'name': 'EmailTemplateManagementComponent', 'selector': 'app-email-template-management'},{'name': 'FooterComponent', 'selector': 'app-footer'},{'name': 'ForgotPasswordComponent', 'selector': 'app-forgot-password'},{'name': 'LoaderComponent', 'selector': 'app-loader'},{'name': 'LoginComponent', 'selector': 'app-login'},{'name': 'LogoutComponent', 'selector': 'app-logout'},{'name': 'NavbarComponent', 'selector': 'app-navbar'},{'name': 'PasswordChangeComponent', 'selector': 'app-password-change'},{'name': 'PasswordResetComponent', 'selector': 'app-password-reset'},{'name': 'PermissionManagementComponent', 'selector': 'app-permission-management'},{'name': 'RegisterComponent', 'selector': 'app-register'},{'name': 'ResetPasswordComponent', 'selector': 'app-reset-password'},{'name': 'RoleAssignmentComponent', 'selector': 'app-role-assignment'},{'name': 'RoleCreateComponent', 'selector': 'app-role-create'},{'name': 'RoleDetailsComponent', 'selector': 'app-role-details'},{'name': 'RoleDetailsViewComponent', 'selector': 'app-role-details-view'},{'name': 'RoleManagementComponent', 'selector': 'app-role-management'},{'name': 'SessionManagementComponent', 'selector': 'app-session-management'},{'name': 'SettingsComponent', 'selector': 'app-settings'},{'name': 'StatsComponent', 'selector': 'app-stats'},{'name': 'ThemeDebugComponent', 'selector': 'app-theme-debug'},{'name': 'ThemeDebugFullComponent', 'selector': 'app-theme-debug-full'},{'name': 'ThemeToggleComponent', 'selector': 'app-theme-toggle'},{'name': 'ThemeToggleDebugComponent', 'selector': 'app-theme-toggle-debug'},{'name': 'ThemeToggleTestComponent', 'selector': 'app-theme-toggle-test'},{'name': 'ToastrComponent', 'selector': 'app-toastr'},{'name': 'TokenRefreshComponent', 'selector': 'app-token-refresh'},{'name': 'UserCreateComponent', 'selector': 'app-user-create'},{'name': 'UserEditComponent', 'selector': 'app-user-edit'},{'name': 'UserListComponent', 'selector': 'app-user-list'},{'name': 'UserManagementComponent', 'selector': 'app-user-management'},{'name': 'UserProfileComponent', 'selector': 'app-user-profile'},{'name': 'UserProfileEditComponent', 'selector': 'app-user-profile-edit'},{'name': 'UserProfileViewComponent', 'selector': 'app-user-profile-view'},{'name': 'UserStatusToggleComponent', 'selector': 'app-user-status-toggle'}];
+    var DIRECTIVES = [];
+    var ACTUAL_COMPONENT = {'name': 'FooterComponent'};
+</script>
+<script src="../js/tree.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'component';
+            var COMPODOC_CURRENT_PAGE_URL = 'FooterComponent.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+       <script nomodule src="../js/menu-wc_es5.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

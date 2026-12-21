@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tienda Profesional — Comercio Electrónico</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#714B67" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span>MiTienda</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="Menú principal">
+        <button class="sidebar-item activo" data-fase="catalogo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Catálogo
+        </button>
+        <button class="sidebar-item" data-fase="carrito">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          Carrito
+          <span class="sidebar-badge" id="sidebarBadge">0</span>
+        </button>
+        <button class="sidebar-item" data-fase="envio">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          Envío
+        </button>
+        <button class="sidebar-item" data-fase="pago">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          Pago
+        </button>
+        <button class="sidebar-item" data-fase="confirmacion">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          Confirmación
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Contenido principal -->
+    <div class="contenido-principal">
+      <!-- Barra superior -->
+      <header class="barra-superior">
+        <div class="stepper" id="stepper">
+          <div class="stepper-paso activo" data-paso="1"><span class="stepper-num">1</span><span class="stepper-texto">Catálogo</span></div>
+          <div class="stepper-linea"></div>
+          <div class="stepper-paso" data-paso="2"><span class="stepper-num">2</span><span class="stepper-texto">Carrito</span></div>
+          <div class="stepper-linea"></div>
+          <div class="stepper-paso" data-paso="3"><span class="stepper-num">3</span><span class="stepper-texto">Envío</span></div>
+          <div class="stepper-linea"></div>
+          <div class="stepper-paso" data-paso="4"><span class="stepper-num">4</span><span class="stepper-texto">Pago</span></div>
+          <div class="stepper-linea"></div>
+          <div class="stepper-paso" data-paso="5"><span class="stepper-num">5</span><span class="stepper-texto">Confirmación</span></div>
+        </div>
+      </header>
+
+      <!-- Fase 1: Catálogo -->
+      <section id="fase-catalogo" class="fase activa">
+        <div class="fase-cabecera">
+          <h2>Catálogo de Productos</h2>
+          <div class="filtros">
+            <input type="text" id="busqueda" placeholder="Buscar productos..." class="input-busqueda">
+            <select id="filtroCategoria" class="select-filtro">
+              <option value="">Todas las categorías</option>
+              <option value="Monitores">Monitores</option>
+              <option value="Periféricos">Periféricos</option>
+              <option value="Audio">Audio</option>
+              <option value="Almacenamiento">Almacenamiento</option>
+              <option value="Mobiliario">Mobiliario</option>
+            </select>
+          </div>
+        </div>
+        <div class="tabla-contenedor">
+          <table class="tabla" id="tablaProductos">
+            <thead>
+              <tr>
+                <th>Imagen</th>
+                <th>SKU</th>
+                <th>Nombre</th>
+                <th>Categoría</th>
+                <th>Stock</th>
+                <th>Precio</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tablaBody">
+              <!-- Se genera dinámicamente -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Fase 2: Carrito -->
+      <section id="fase-carrito" class="fase">
+        <h2>Tu Carrito de Compras</h2>
+        <div class="carrito-layout">
+          <div class="carrito-tabla-contenedor">
+            <div id="carritoVacio" class="carrito-vacio oculto">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="1.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+              <p>Tu carrito está vacío</p>
+              <button class="btn btn-primario" id="btnVolverCatalogo2">Ver productos</button>
+            </div>
+            <table class="tabla" id="tablaCarrito">
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>Cantidad</th>
+                  <th>Precio unit.</th>
+                  <th>Subtotal</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="carritoBody"></tbody>
+            </table>
+          </div>
+          <aside class="panel-resumen">
+            <h3>Resumen del Pedido</h3>
+            <div class="resumen-lineas">
+              <div class="resumen-linea"><span>Subtotal</span><span id="resSubtotal">$0.00</span></div>
+              <div class="resumen-linea"><span>IVA (19%)</span><span id="resIva">$0.00</span></div>
+              <div class="resumen-linea"><span>Envío</span><span id="resEnvio">$0.00</span></div>
+              <div class="resumen-linea resumen-total"><span>Total</span><span id="resTotal">$0.00</span></div>
+            </div>
+            <button class="btn btn-primario btn-bloque" id="btnIrPagar">Ir a pagar</button>
+            <button class="btn btn-secundario btn-bloque" id="btnSeguirComprando">Seguir comprando</button>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Fase 3: Envío -->
+      <section id="fase-envio" class="fase">
+        <h2>Datos de Envío</h2>
+        <form id="formEnvio" class="formulario" novalidate>
+          <div class="form-fila">
+            <div class="campo">
+              <label for="envNombre">Nombre completo *</label>
+              <input type="text" id="envNombre" required autocomplete="name">
+              <span class="campo-error" id="errNombre"></span>
+            </div>
+            <div class="campo">
+              <label for="envEmail">Correo electrónico *</label>
+              <input type="email" id="envEmail" required autocomplete="email">
+              <span class="campo-error" id="errEmail"></span>
+            </div>
+          </div>
+          <div class="campo">
+            <label for="envTelefono">Teléfono *</label>
+            <input type="tel" id="envTelefono" required autocomplete="tel">
+            <span class="campo-error" id="errTelefono"></span>
+          </div>
+          <div class="campo">
+            <label for="envDireccion1">Dirección línea 1 *</label>
+            <input type="text" id="envDireccion1" required autocomplete="address-line1">
+            <span class="campo-error" id="errDireccion1"></span>
+          </div>
+          <div class="campo">
+            <label for="envDireccion2">Dirección línea 2</label>
+            <input type="text" id="envDireccion2" autocomplete="address-line2">
+          </div>
+          <div class="form-fila">
+            <div class="campo">
+              <label for="envCiudad">Ciudad *</label>
+              <input type="text" id="envCiudad" required autocomplete="address-level2">
+              <span class="campo-error" id="errCiudad"></span>
+            </div>
+            <div class="campo">
+              <label for="envProvincia">Provincia *</label>
+              <input type="text" id="envProvincia" required autocomplete="address-level1">
+              <span class="campo-error" id="errProvincia"></span>
+            </div>
+          </div>
+          <div class="campo">
+            <label for="envCP">Código postal</label>
+            <input type="text" id="envCP" autocomplete="postal-code">
+          </div>
+          <div class="campo-check">
+            <input type="checkbox" id="guardarDireccion">
+            <label for="guardarDireccion">Guardar dirección para futuras compras</label>
+          </div>
+          <div class="form-acciones">
+            <button type="button" class="btn btn-secundario" id="btnVolverCarrito">← Volver al carrito</button>
+            <button type="submit" class="btn btn-primario">Continuar al pago →</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Fase 4: Pago -->
+      <section id="fase-pago" class="fase">
+        <h2>Método de Pago</h2>
+        <div class="metodos-grid">
+          <label class="metodo-card activo">
+            <input type="radio" name="metodoPago" value="tarjeta" checked>
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            <span>Tarjeta</span>
+          </label>
+          <label class="metodo-card">
+            <input type="radio" name="metodoPago" value="transferencia">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            <span>Transferencia</span>
+          </label>
+          <label class="metodo-card">
+            <input type="radio" name="metodoPago" value="movil">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <span>Pago móvil</span>
+          </label>
+        </div>
+
+        <div id="pagoTarjeta" class="pago-formulario">
+          <form id="formTarjeta" novalidate>
+            <div class="campo">
+              <label for="tarNumero">Número de tarjeta *</label>
+              <input type="text" id="tarNumero" placeholder="0000 0000 0000 0000" maxlength="19" required>
+              <span class="campo-error" id="errTarNumero"></span>
+            </div>
+            <div class="form-fila">
+              <div class="campo">
+                <label for="tarVencimiento">Vencimiento *</label>
+                <input type="text" id="tarVencimiento" placeholder="MM/AA" maxlength="5" required>
+                <span class="campo-error" id="errTarVenc"></span>
+              </div>
+              <div class="campo">
+                <label for="tarCVV">CVV *</label>
+                <input type="text" id="tarCVV" placeholder="123" maxlength="4" required>
+                <span class="campo-error" id="errTarCVV"></span>
+              </div>
+            </div>
+            <div class="campo">
+              <label for="tarTitular">Nombre del titular *</label>
+              <input type="text" id="tarTitular" required>
+              <span class="campo-error" id="errTarTitular"></span>
+            </div>
+          </form>
+        </div>
+
+        <div id="pagoTransferencia" class="pago-formulario oculto">
+          <div class="panel-info">
+            <h3>Datos para transferencia bancaria</h3>
+            <div class="info-grid">
+              <span>Banco:</span><strong>Banco Nacional de Cuba</strong>
+              <span>Cuenta:</span><strong>0000-0000-00-00000000</strong>
+              <span>Titular:</span><strong>MiTienda S.A.</strong>
+              <span>Concepto:</span><strong id="conceptoPago">Pedido #---</strong>
+            </div>
+          </div>
+        </div>
+
+        <div id="pagoMovil" class="pago-formulario oculto">
+          <form id="formMovil" novalidate>
+            <div class="campo">
+              <label for="movTelefono">Número de teléfono *</label>
+              <input type="tel" id="movTelefono" placeholder="5XXX XXXX" required>
+              <span class="campo-error" id="errMovTel"></span>
+            </div>
+            <div class="campo">
+              <label for="movPIN">PIN de confirmación *</label>
+              <input type="password" id="movPIN" maxlength="4" required>
+              <span class="campo-error" id="errMovPIN"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="form-acciones">
+          <button type="button" class="btn btn-secundario" id="btnVolverEnvio">← Volver a envío</button>
+          <button type="button" class="btn btn-primario btn-grande" id="btnConfirmarPago">Confirmar pago</button>
+        </div>
+      </section>
+
+      <!-- Fase 5: Confirmación -->
+      <section id="fase-confirmacion" class="fase">
+        <div class="confirmacion-exito">
+          <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#4caf50" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <h2>¡Pedido confirmado!</h2>
+          <p class="orden-num">Orden: <strong id="numOrden">#000000</strong></p>
+        </div>
+
+        <div class="confirmacion-grid">
+          <div class="panel panel-productos">
+            <h3>Resumen de Productos</h3>
+            <table class="tabla tabla-mini">
+              <thead><tr><th>Producto</th><th>Cant.</th><th>Subtotal</th></tr></thead>
+              <tbody id="confProductos"></tbody>
+            </table>
+          </div>
+          <div class="panel panel-envio">
+            <h3>Datos de Envío</h3>
+            <div id="confEnvio"></div>
+          </div>
+          <div class="panel panel-pago">
+            <h3>Método de Pago</h3>
+            <div id="confPago"></div>
+          </div>
+          <div class="panel panel-total">
+            <div class="total-grande"><span>Total pagado</span><span id="confTotal">$0.00</span></div>
+          </div>
+        </div>
+
+        <div class="confirmacion-acciones">
+          <button class="btn btn-secundario" id="btnImprimir">🖨️ Imprimir</button>
+          <button class="btn btn-secundario" id="btnDescargar">📄 Descargar recibo</button>
+          <button class="btn btn-primario btn-grande" id="btnVolverInicio">Volver al catálogo</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

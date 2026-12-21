@@ -1,0 +1,305 @@
+openapi: 3.0.0
+info:
+  title: API de Usuarios para Web User Dashboard
+  description: Contrato de la API para la gestión de usuarios y preferencias
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000/api
+    description: Servidor local de desarrollo
+
+paths:
+  /users/profile:
+    get:
+      summary: Obtener perfil del usuario
+      description: Obtiene la información del perfil del usuario autenticado
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Perfil de usuario obtenido exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          description: No autorizado - Token inválido o expirado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      summary: Actualizar perfil del usuario
+      description: Actualiza la información del perfil del usuario autenticado
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+      responses:
+        '200':
+          description: Perfil actualizado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          description: Solicitud inválida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: No autorizado - Token inválido o expirado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflicto - Email ya existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /users/theme:
+    put:
+      summary: Actualizar preferencia de tema
+      description: Actualiza la preferencia de tema del usuario (claro/oscuro)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - theme
+              properties:
+                theme:
+                  type: string
+                  enum: [light, dark]
+                  description: Preferencia de tema
+                  example: "dark"
+      responses:
+        '200':
+          description: Preferencia de tema actualizada exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Preferencia de tema actualizada"
+                  theme:
+                    type: string
+                    enum: [light, dark]
+                    example: "dark"
+        '400':
+          description: Solicitud inválida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: No autorizado - Token inválido o expirado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /users:
+    get:
+      summary: Listar usuarios (solo administradores)
+      description: Obtiene una lista de usuarios (requiere rol de administrador)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          description: Número de página para paginación
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+          description: Límite de resultados por página
+      responses:
+        '200':
+          description: Lista de usuarios obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/UserResponse'
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                        example: 1
+                      limit:
+                        type: integer
+                        example: 10
+                      total:
+                        type: integer
+                        example: 50
+        '401':
+          description: No autorizado - Token inválido o expirado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Prohibido - No tiene permisos suficientes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /users/{id}:
+    get:
+      summary: Obtener un usuario específico
+      description: Obtiene la información de un usuario específico (requiere rol de administrador)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID del usuario
+      responses:
+        '200':
+          description: Usuario obtenido exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          description: No autorizado - Token inválido o expirado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Prohibido - No tiene permisos suficientes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Usuario no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: number
+          description: ID único del usuario
+          example: 1
+        email:
+          type: string
+          format: email
+          description: Correo electrónico del usuario
+          example: "usuario@ejemplo.com"
+        firstName:
+          type: string
+          description: Nombre del usuario
+          example: "Juan"
+        lastName:
+          type: string
+          description: Apellido del usuario
+          example: "Pérez"
+        roleId:
+          type: number
+          description: ID del rol del usuario
+          example: 1
+        profilePicture:
+          type: string
+          description: URL de la imagen de perfil
+          example: "/uploads/profiles/user1.jpg"
+        createdAt:
+          type: string
+          format: date-time
+          description: Fecha de creación del usuario
+          example: "2023-01-01T00:00:00.000Z"
+        lastLogin:
+          type: string
+          format: date-time
+          description: Fecha del último inicio de sesión
+          example: "2023-01-01T00:00:00.000Z"
+        isActive:
+          type: boolean
+          description: Estado de la cuenta del usuario
+          example: true
+        themePreference:
+          type: string
+          description: Preferencia de tema del usuario
+          example: "light"
+    
+    UserUpdate:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          description: Nuevo correo electrónico del usuario
+          example: "nuevoemail@ejemplo.com"
+        firstName:
+          type: string
+          maxLength: 50
+          description: Nuevo nombre del usuario
+          example: "Carlos"
+        lastName:
+          type: string
+          maxLength: 50
+          description: Nuevo apellido del usuario
+          example: "García"
+        profilePicture:
+          type: string
+          description: Nueva URL de imagen de perfil
+          example: "/uploads/profiles/user1.jpg"
+
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Mensaje de error descriptivo
+          example: "No tiene permisos suficientes"
+        error:
+          type: string
+          description: Tipo de error
+          example: "Forbidden"
+        statusCode:
+          type: number
+          description: Código de estado HTTP
+          example: 403

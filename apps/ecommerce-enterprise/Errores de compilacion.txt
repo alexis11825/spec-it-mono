@@ -1,0 +1,143 @@
+---------------------
+Nx read the output from the cache instead of running the command for 1 out of 1 tasks.
+[4] d:\spec-it-mono\node_modules\@nx\js\src\executors\node\node.impl.js:351
+[3] d:\spec-it-mono\node_modules\@nx\js\src\executors\node\node.impl.js:351
+[3]     throw new Error(`Could not find ${fileToRun}. Make sure your build succeeded.`);
+[3]           ^
+[3] Error: Could not find d:\spec-it-mono\dist\apps\ecommerce-enterprise\backend\services\payment-service\main.js. Make sure your build succeeded.
+[3]     at fileToRunCorrectPath (d:\spec-it-mono\node_modules\@nx\js\src\executors\node\node.impl.js:351:11)
+[3]     at d:\spec-it-mono\node_modules\@nx\js\src\executors\node\node.impl.js:122:49
+[3]     at new Promise (<anonymous>)
+[3]     at Object.start (d:\spec-it-mono\node_modules\@nx\js\src\executors\node\node.impl.js:113:36)
+[3]     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+[3]     at async processQueue (d:\spec-it-mono\node_modules\@nx\js\src\executors\node\node.impl.js:78:13)
+[3]     at async Timeout._onTimeout (d:\spec-it-mono\node_modules\@nx\js\src\executors\node\lib\coalescing-debounce.js:24:40)
+[3] Node.js v22.17.0
+[2] > nx run inventory-service:build:development  [local cache]
+[2] > npx webpack --config webpack.config.js --mode development
+[2] [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[2] chunk (runtime: main) main.js (main) 18.4 KiB [entry] [rendered]
+[2] webpack compiled successfully (8d09b4a772cf25b9)
+[2]  NX   Successfully ran target build for project inventory-service
+[2] Nx read the output from the cache instead of running the command for 1 out of 1 tasks.
+[4]     throw new Error(`Could not find ${fileToRun}. Make sure your build succeeded.`);
+[4]           ^
+[4] Error: Could not find d:\spec-it-mono\dist\apps\ecommerce-enterprise\backend\services\notification-service\main.js. Make sure your build succeeded.
+[4]     at fileToRunCorrectPath (d:\spec-it-mono\node_modules\@nx\js\src\executors\node\node.impl.js:351:11)
+[4]     at d:\spec-it-mono\node_modules\@nx\js\src\executors\node\node.impl.js:122:49
+[4]     at new Promise (<anonymous>)
+[4]     at Object.start (d:\spec-it-mono\node_modules\@nx\js\src\executors\node\node.impl.js:113:36)
+[4]     at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+[4]     at async processQueue (d:\spec-it-mono\node_modules\@nx\js\src\executors\node\node.impl.js:78:13)
+[4]     at async Timeout._onTimeout (d:\spec-it-mono\node_modules\@nx\js\src\executors\node\lib\coalescing-debounce.js:24:40)
+[4] Node.js v22.17.0
+---------------------
+
+
+
+
+     1 "dev:all-services": "concurrently \
+     2   \"cmd /k \\\"set PORT=3001 && nx serve product-service\\\"\" \
+     3   \"cmd /k \\\"set PORT=3002 && nx serve order-service\\\"\" \
+     4   \"cmd /k \\\"set PORT=3003 && nx serve payment-service\\\"\""
+En ventanas diferentes:
+"scripts": {
+          /*  ▶  Lanza product‑service (puerto 3001) y order‑service (puerto 3002) en paralelo,
+              cada uno en su propia ventana de consola (CMD) de Windows.
+              Se usan los comandos nativos de Windows **start** y **cmd /k** para que la
+              ventana permanezca abierta después de que el proceso arranque. */
+          "dev:product‑order": "concurrently \"cmd /k \\\"set PORT=3001 && nx serve product-service\\\"\" \"cmd /k
+       \\\"set PORT=3002 && nx serve order-service\\\"\""
+}
+
+En la misma ventana:
+ "dev:product‑order": "concurrently \"set PORT=3001 && nx serve product-service\" \"set PORT=3002 && nx serve
+       order-service\""
+npx nx reset
+     2 yarn nx build inventory-service
+     3 yarn nx build order-service
+     4 yarn nx build payment-service
+     5 yarn nx build product-service
+     6 yarn nx build notification-service
+
+Veo que el servicio de notificacion se carga desde el puerto 3000: yarn nx serve notification-service  con http://localhost:3000/api/v1
+aunque en el README.md lo hace asi: yarn nx serve notification-service  # http://localhost:3005  cual de los 2 es el correcto?
+
+qwen --resume 5e59dba9-a924-4c03-856a-a63e79059103
+
+Para crear la BD ejecutar:
+
+psql -U postgres -f apps/ecommerce-enterprise/backend/create-ecommerce-db.sql
+
+Del proyecto ecommerce-enterprise crear un archivo en apps/ecommerce-enterprise/grafico-ecommerce.mmdc que muestre las relaciones entre el backend y frontend
+apps/ecommerce-enterprise
+
+ @tailwindcss/postcss  	
+ 
+ yarn add @tailwindcss/postcss --legacy-peer-deps -D
+compila el proyecto que esta en apps\ecommerce-enterprise\frontend
+
+
+  ✦ Plan para resolver la dependencia
+
+     1. Instalar @tailwindcss/postcss usando la opción --legacy-peer-deps (evita conflictos con Angular 20).
+     2. Crear / actualizar postcss.config.js dentro de apps/ecommerce-enterprise/frontend/ con la configuración correcta.
+	 
+	  qwen --resume  5e59dba9-a924-4c03-856a-a63e79059103
+	  La compilación del frontend falló porque falta el plugin de PostCSS que Tailwind ahora requiere:
+
+     1 Error: It looks like you're trying to use `tailwindcss` directly as a PostCSS plugin.
+     2 The PostCSS plugin has moved to a separate package, so to continue using Tailwind CSS
+     3 with PostCSS you'll need to install `@tailwindcss/postcss` and update your PostCSS
+     4 configuration.
+
+    Y la compilación del backend falló porque webpack-cli no está disponible:
+
+     1 "webpack-cli" no se reconoce como un comando interno o externo
+
+    Qué hacer ahora (según tu preferencia de no instalar dependencias automáticamente):
+
+     1. Instalar los paquetes necesarios
+        - npm install -D @tailwindcss/postcss
+        - npm install -D webpack-cli
+
+     2. Configurar PostCSS
+       Crea o actualiza postcss.config.js en la raíz del proyecto (o en apps/ecommerce-enterprise/frontend si tienes
+    una configuración local) con:
+
+     1    module.exports = {
+     2      plugins: {
+     3        tailwindcss: {},
+     4        autoprefixer: {},
+     5      },
+     6    };
+
+       Asegúrate de que el paquete @tailwindcss/postcss esté listado en devDependencies.
+
+     3. Re‑intentar la compilación
+        - Frontend: npx nx build ecommerce-frontend
+        - Backend: npx nx build ecommerce-backend
+
+    Una vez instaladas esas dependencias y actualizada la configuración, los comandos de compilación deberían
+    completarse sin errores. Avísame cuando hayas ejecutado la instalación o si necesitas ayuda para crear/ajustar el
+    archivo postcss.config.js.
+	
+	
+	 Problemas preexistentes (no causados por los cambios de hoy)
+
+
+    ┌─────┬─────────────────────────────────────────────────┬───────────────────────────────────────────────────────────────────────────────────────────────────┐
+    │ #   │ Problema                                        │ Detalle                                                                                           │
+    ├─────┼─────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────┤
+    │ 1   │ 9 de 12 endpoints del frontend no existen en el │ /api/products, /api/orders, /api/auth/* son scaffolds vacíos que solo retornan { message: 'Hello  │
+    │     │  backend                                        │ API' }                                                                                            │
+    ├─────┼─────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────┤
+    │ 2   │ No hay API Gateway                              │ No existe routing entre /api/products → product-service, /api/orders → order-service, etc.        │
+    ├─────┼─────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────┤
+    │ 3   │ proxy.conf.json no coincide                     │ Proxy redirige /ecommerce-backend → localhost:3333, pero los servicios llaman /api/*              │
+    ├─────┼─────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────┤
+    │ 4   │ payment-service tiene DI roto                   │ PaymentService no está registrado en AppModule; sus dependencias (EnzonaService, OdooService,     │
+    │     │                                                 │ RedisService) tampoco                                                                             │
+    ├─────┼─────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────┤
+    │ 5   │ Environment `apiUrl` no se usa                  │ OdooHttpService y AuthService tienen '/api' hardcodeado en vez de leer de environment.ts          │
+    └─────┴─────────────────────────────────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────────────┘
