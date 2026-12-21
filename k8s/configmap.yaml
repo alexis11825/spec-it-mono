@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ecommerce-config
+  namespace: ecommerce
+data:
+  NODE_ENV: "production"
+  DB_HOST: "postgres"
+  DB_PORT: "5432"
+  DB_NAME: "ecommerce"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  PRODUCT_SERVICE_URL: "http://product-service:3001"
+  ORDER_SERVICE_URL: "http://order-service:3002"
+  PAYMENT_SERVICE_URL: "http://payment-service:3003"
+  INVENTORY_SERVICE_URL: "http://inventory-service:3004"
+  NOTIFICATION_SERVICE_URL: "http://notification-service:3005"
+  OTEL_ENABLED: "true"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4318"
+  CORS_ORIGINS: "https://ecommerce.cu"
+  FRONTEND_URL: "https://ecommerce.cu"
+  # notify_url pública de EnZona; debe ser alcanzable desde Internet.
+  PAYMENT_WEBHOOK_URL: "https://ecommerce.cu/api/v1/payments/webhook"
+  LOG_LEVEL: "info"
+  ENZONA_ENV: "production"
+  ENZONA_BASE_URL: "https://api.enzona.net"
+  # QR estático desactivado en k8s: no hay ENZONA_FUNDING_SOURCE_UUID configurado.
+  # Con false, EnvValidatorService no exige el funding source al arrancar.
+  ENZONA_STATIC_QR_ENABLED: "false"
+  ENZONA_PAYMENT_PATH: "/payment/v1.0.0/payments"
+  ENZONA_REJECT_UNAUTHORIZED: "true"
+  ODOO_LOCATION_NAME: "AL4/Existencias/Estanteria A"
+  ODOO_CURRENCY_ID: "1"
+  ODOO_PROVIDER_ID: "1"
+  ODOO_PARTNER_ID: "1"
+  ODOO_PAYMENT_METHOD_ID: "212"
+# El Secret `ecommerce-secrets` NO se define aquí: los manifiestos solo
+# referencian su nombre (secretRef). Se crea fuera del repositorio con
+# `kubectl create secret generic` o con un gestor (Sealed Secrets, External
+# Secrets). Ver k8s/secrets.example.yaml para la lista de claves.
+

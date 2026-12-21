@@ -1,0 +1,423 @@
+name: CI/CD E-Commerce Enterprise
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      deploy_environment:
+        description: 'Ambiente de deploy (staging o production)'
+        required: false
+        default: ''
+
+env:
+  NODE_VERSION: '20'
+  REGISTRY: ghcr.io
+  IMAGE_PREFIX: ${{ github.repository }}
+
+jobs:
+  # ─────────────── Versionado semántico ───────────────
+  version:
+    name: Compute Version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Determine version from git tags
+        id: version
+        run: |
+          TAG=$(git describe --tags --exact-match 2>/dev/null || echo "")
+          if [ -n "$TAG" ]; then
+            VERSION="${TAG#v}"
+          else
+            SHA=$(git rev-parse --short HEAD)
+            VERSION="0.0.0-dev.${SHA}"
+          fi
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "Version: $VERSION"
+
+  # ─────────────── Dependency Audit ───────────────
+  audit:
+    name: Dependency Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - name: Run yarn audit (high + critical)
+        run: yarn audit --level high || true
+      - name: Fail on critical vulnerabilities
+        run: |
+          CRITICAL=$(yarn audit --level critical --json 2>/dev/null | grep -c '"severity":"critical"' || echo "0")
+          if [ "$CRITICAL" -gt 0 ]; then
+            echo "::error::Found $CRITICAL critical vulnerabilities. Run 'yarn audit' for details."
+            exit 1
+          fi
+          echo "No critical vulnerabilities found."
+
+  # ─────────────── Lint ───────────────
+  lint:
+    name: Lint
+    needs: audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - run: npx nx run-many --target=lint --all --parallel=3
+
+  # ─────────────── SAST (Semgrep) ───────────────
+  sast:
+    name: SAST Scan
+    needs: audit
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Semgrep SAST Scan
+        uses: returntocorp/semgrep-action@v1
+        with:
+          config: >-
+            p/default
+            p/owasp-top-ten
+            p/xss
+            p/injection
+            p/jwt
+            p/expressjs
+          publishToken: ${{ secrets.SEMGREP_APP_TOKEN }}
+          generateSarif: "1"
+      - name: Upload SAST results
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep-sast
+
+  # ─────────────── Unit Tests ───────────────
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    needs: [lint, sast]
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: ecommerce_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - run: npx nx run-many --target=test --all --parallel=3 --coverage
+        env:
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
+          DB_NAME: ecommerce_test
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
+          JWT_SECRET: test-jwt-secret
+          JWT_REFRESH_SECRET: test-refresh-secret
+          SEED_USER_PASSWORD: Test1234!
+
+  # ─────────────── E2E Tests ───────────────
+  e2e:
+    name: E2E Tests
+    runs-on: ubuntu-latest
+    needs: test
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: ecommerce_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - run: npx nx run-many --target=e2e --all --parallel=1
+        env:
+          RUN_E2E: 1
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
+          DB_NAME: ecommerce_test
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
+          JWT_SECRET: test-jwt-secret
+          JWT_REFRESH_SECRET: test-refresh-secret
+          SEED_USER_PASSWORD: Test1234!
+          PAYMENT_WEBHOOK_URL: https://ci.example.test/api/v1/payments/webhook
+
+  # ─────────────── Build ───────────────
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    needs: e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - run: npx nx run-many --target=build --all --configuration=production --parallel=3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  # ─────────────── Docker Build & Push (7 imágenes) ───────────────
+  docker:
+    name: Docker Build & Push
+    runs-on: ubuntu-latest
+    needs: [build, version]
+    if: github.ref == 'refs/heads/main' || github.event_name == 'release'
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - service: gateway
+            dockerfile: apps/ecommerce-enterprise/backend/Dockerfile
+            build_args: ''
+          - service: product-service
+            dockerfile: apps/ecommerce-enterprise/backend/services/Dockerfile
+            build_args: 'SERVICE_NAME=product-service'
+          - service: order-service
+            dockerfile: apps/ecommerce-enterprise/backend/services/Dockerfile
+            build_args: 'SERVICE_NAME=order-service'
+          - service: payment-service
+            dockerfile: apps/ecommerce-enterprise/backend/services/Dockerfile
+            build_args: 'SERVICE_NAME=payment-service'
+          - service: inventory-service
+            dockerfile: apps/ecommerce-enterprise/backend/services/Dockerfile
+            build_args: 'SERVICE_NAME=inventory-service'
+          - service: notification-service
+            dockerfile: apps/ecommerce-enterprise/backend/services/Dockerfile
+            build_args: 'SERVICE_NAME=notification-service'
+          - service: frontend
+            dockerfile: apps/ecommerce-enterprise/frontend/Dockerfile
+            build_args: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push ${{ matrix.service }}
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: true
+          build-args: ${{ matrix.build_args }}
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/${{ matrix.service }}:latest
+            ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/${{ matrix.service }}:${{ needs.version.outputs.version }}
+
+  # ─────────────── Security Scan ───────────────
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    needs: [docker, version]
+    if: github.ref == 'refs/heads/main' || github.event_name == 'release'
+    permissions:
+      security-events: write
+      contents: read
+    strategy:
+      matrix:
+        service:
+          - gateway
+          - product-service
+          - order-service
+          - payment-service
+          - inventory-service
+          - notification-service
+          - frontend
+    steps:
+      - name: Scan ${{ matrix.service }}
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: '${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/${{ matrix.service }}:${{ needs.version.outputs.version }}'
+          format: 'sarif'
+          output: 'trivy-${{ matrix.service }}.sarif'
+          exit-code: '1'
+          severity: 'CRITICAL'
+      - name: Upload Trivy scan results
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: 'trivy-${{ matrix.service }}.sarif'
+          category: 'trivy-${{ matrix.service }}'
+
+  # ─────────────── DAST (Dynamic Application Security Testing) ───────────────
+  dast:
+    name: DAST Scan
+    runs-on: ubuntu-latest
+    needs: deploy-staging
+    if: github.ref == 'refs/heads/main'
+    environment: staging
+    services:
+      zap:
+        image: ghcr.io/zaproxy/zaproxy:stable
+        ports:
+          - 8080:8080
+          - 8090:8090
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for staging deployment
+        run: sleep 30
+      - name: ZAP Baseline Scan
+        run: |
+          docker run --rm -t ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t ${{ secrets.STAGING_URL || 'http://staging:80' }} \
+            -J zap-report.json \
+            -w zap-report.md \
+            -r zap-report.html \
+            --hook=/zap/hooks/minimum.py \
+            -c config.ini || true
+      - name: Upload DAST results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dast-report
+          path: zap-report.*
+
+  # ─────────────── Deploy Staging ───────────────
+  deploy-staging:
+    name: Deploy Staging
+    runs-on: ubuntu-latest
+    needs: security-scan
+    if: github.ref == 'refs/heads/main'
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy via SSH to staging
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.STAGING_HOST }}
+          username: ${{ secrets.STAGING_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          script: |
+            cd /opt/ecommerce
+            docker compose -f docker-compose.yml -f docker-compose.staging.yml --env-file .env.staging pull
+            docker compose -f docker-compose.yml -f docker-compose.staging.yml --env-file .env.staging up -d --remove-orphans
+            docker system prune -f
+
+  # ─────────────── Smoke E2E Staging ───────────────
+  # Tras cada despliegue a staging: catálogo → orden → pago mock → orden pagada → stock descontado.
+  smoke-staging:
+    name: Smoke E2E Staging
+    runs-on: ubuntu-latest
+    needs: deploy-staging
+    if: github.ref == 'refs/heads/main'
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - name: Esperar a que staging responda
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "${STAGING_URL}/health" > /dev/null; then
+              echo "Staging arriba"
+              exit 0
+            fi
+            echo "Esperando staging... ($i/30)"
+            sleep 5
+          done
+          echo "Staging no respondió a tiempo" >&2
+          exit 1
+        env:
+          STAGING_URL: ${{ secrets.STAGING_URL || 'http://staging:80' }}
+      - name: Smoke E2E (catálogo → orden → pago mock → orden pagada → stock descontado)
+        run: yarn smoke:e2e
+        env:
+          SMOKE_BASE_URL: ${{ secrets.STAGING_URL || 'http://staging:80' }}
+          SMOKE_EMAIL: ${{ secrets.SMOKE_EMAIL }}
+          SMOKE_PASSWORD: ${{ secrets.SMOKE_PASSWORD }}
+          SMOKE_TIMEOUT_MS: '45000'
+
+  # ─────────────── Deploy Production ───────────────
+  deploy-production:
+    name: Deploy Production
+    runs-on: ubuntu-latest
+    needs: security-scan
+    if: github.event_name == 'release'
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy via SSH to production
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.PRODUCTION_HOST }}
+          username: ${{ secrets.PRODUCTION_USER }}
+          key: ${{ secrets.PRODUCTION_SSH_KEY }}
+          script: |
+            cd /opt/ecommerce
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.production pull
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.production up -d --remove-orphans
+            docker system prune -f

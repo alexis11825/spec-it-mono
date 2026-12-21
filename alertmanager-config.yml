@@ -1,0 +1,52 @@
+# ──────────────────────────────────────────────────────────────
+# Alertmanager — E-Commerce Enterprise
+#
+# Se monta como /etc/alertmanager/config.yml y el contenedor arranca con
+#   --config.file=/etc/alertmanager/config.yml
+# (el nombre por defecto es alertmanager.yml: si no se pasa el flag,
+#  Alertmanager no arranca y las alertas nunca llegan).
+#
+# Receptor: notification-service → POST /api/v1/alerts
+#   - Si ALERTMANAGER_WEBHOOK_TOKEN está definido en notification-service,
+#     Alertmanager debe enviar el mismo valor en `http_config.authorization`.
+# ──────────────────────────────────────────────────────────────
+global:
+  resolve_timeout: 5m
+
+route:
+  group_by: ['alertname', 'job']
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 4h
+  receiver: 'notification-service'
+  routes:
+    # Las alertas críticas se notifican antes y se repiten con más frecuencia.
+    - matchers:
+        - severity = critical
+      receiver: 'notification-service'
+      group_wait: 5s
+      group_interval: 30s
+      repeat_interval: 1h
+      continue: false
+
+receivers:
+  - name: 'notification-service'
+    webhook_configs:
+      - url: 'http://notification-service:3005/api/v1/alerts'
+        send_resolved: true
+        max_alerts: 0
+        # Autorización opcional: descomentar si notification-service define
+        # ALERTMANAGER_WEBHOOK_TOKEN.
+        # http_config:
+        #   authorization:
+        #     type: Bearer
+        #     credentials: '<ALERTMANAGER_WEBHOOK_TOKEN>'
+
+# Evita ruido: si un servicio está caído, no hace falta avisar además de
+# errores/latencia mientras dure la caída.
+inhibit_rules:
+  - source_matchers:
+      - alertname = ServiceDown
+    target_matchers:
+      - alertname =~ 'HighErrorRate|CriticalErrorRate|SlowResponses|VerySlowResponses'
+    equal: ['job']

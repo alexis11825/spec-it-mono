@@ -1,0 +1,385 @@
+version: '3.8'
+
+services:
+  # ─────────────── Infraestructura ───────────────
+  postgres:
+    image: postgres:15-alpine
+    container_name: ecommerce-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ${DB_NAME:-ecommerce}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD es obligatoria}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - ecommerce-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: ecommerce-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-}
+    networks:
+      - ecommerce-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  odoo:
+    image: odoo:18
+    container_name: ecommerce-odoo
+    ports:
+      - "8069:8069"
+    environment:
+      HOST: postgres
+      USER: ${DB_USERNAME:-postgres}
+      PASSWORD: ${DB_PASSWORD:-postgres}
+    volumes:
+      - odoo-data:/var/lib/odoo
+      - ./odoo/custom-addons:/mnt/extra-addons
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  # ─────────────── Microservicios ───────────────
+  product-service:
+    build:
+      context: .
+      dockerfile: apps/ecommerce-enterprise/backend/services/Dockerfile
+      args:
+        SERVICE_NAME: product-service
+    container_name: ecommerce-product-service
+    user: "1000:1000"
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: production
+      SERVICE_NAME: product-service
+      PORT: 3001
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DB_NAME: ${DB_NAME:-ecommerce}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      ODOO_URL: http://odoo:8069
+      ODOO_DB: ${ODOO_DB:-odoo}
+      ODOO_USER: ${ODOO_USER:-api_user}
+      ODOO_API_KEY: ${ODOO_API_KEY}
+      ODOO_LOCATION_NAME: ${ODOO_LOCATION_NAME:-AL4/Existencias/Estanteria A}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - ecommerce-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3001/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+
+  order-service:
+    build:
+      context: .
+      dockerfile: apps/ecommerce-enterprise/backend/services/Dockerfile
+      args:
+        SERVICE_NAME: order-service
+    container_name: ecommerce-order-service
+    user: "1000:1000"
+    ports:
+      - "3002:3002"
+    environment:
+      NODE_ENV: production
+      SERVICE_NAME: order-service
+      PORT: 3002
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DB_NAME: ${DB_NAME:-ecommerce}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:4200}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - ecommerce-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3002/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: apps/ecommerce-enterprise/backend/services/Dockerfile
+      args:
+        SERVICE_NAME: payment-service
+    container_name: ecommerce-payment-service
+    user: "1000:1000"
+    ports:
+      - "3003:3003"
+    environment:
+      NODE_ENV: production
+      SERVICE_NAME: payment-service
+      PORT: 3003
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DB_NAME: ${DB_NAME:-ecommerce}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      ODOO_URL: http://odoo:8069
+      ODOO_DB: ${ODOO_DB:-odoo}
+      ODOO_USER: ${ODOO_USER:-api_user}
+      ODOO_API_KEY: ${ODOO_API_KEY}
+      ENZONA_MERCHANT_UUID: ${ENZONA_MERCHANT_UUID}
+      ENZONA_MOCK: ${ENZONA_MOCK:-false}
+      ENZONA_API_KEY: ${ENZONA_API_KEY}
+      ENZONA_SECRET: ${ENZONA_SECRET}
+      CONSUMER_KEY: ${CONSUMER_KEY}
+      CONSUMER_SECRET: ${CONSUMER_SECRET}
+      ENZONA_ENV: ${ENZONA_ENV:-sandbox}
+      # false = no se exige ENZONA_FUNDING_SOURCE_UUID al arrancar
+      ENZONA_STATIC_QR_ENABLED: ${ENZONA_STATIC_QR_ENABLED:-true}
+      PAYMENT_WEBHOOK_URL: ${PAYMENT_WEBHOOK_URL}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - ecommerce-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3003/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+
+  inventory-service:
+    build:
+      context: .
+      dockerfile: apps/ecommerce-enterprise/backend/services/Dockerfile
+      args:
+        SERVICE_NAME: inventory-service
+    container_name: ecommerce-inventory-service
+    user: "1000:1000"
+    ports:
+      - "3004:3004"
+    environment:
+      NODE_ENV: production
+      SERVICE_NAME: inventory-service
+      PORT: 3004
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DB_NAME: ${DB_NAME:-ecommerce}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      ODOO_URL: http://odoo:8069
+      ODOO_DB: ${ODOO_DB:-odoo}
+      ODOO_USER: ${ODOO_USER:-api_user}
+      ODOO_API_KEY: ${ODOO_API_KEY}
+      ODOO_LOCATION_NAME: ${ODOO_LOCATION_NAME:-AL4/Existencias/Estanteria A}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - ecommerce-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3004/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: apps/ecommerce-enterprise/backend/services/Dockerfile
+      args:
+        SERVICE_NAME: notification-service
+    container_name: ecommerce-notification-service
+    user: "1000:1000"
+    ports:
+      - "3005:3005"
+    environment:
+      NODE_ENV: production
+      SERVICE_NAME: notification-service
+      PORT: 3005
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DB_NAME: ${DB_NAME:-ecommerce}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:4200}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - ecommerce-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3005/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+
+  # ─────────────── API Gateway ───────────────
+  gateway:
+    build:
+      context: .
+      dockerfile: apps/ecommerce-enterprise/backend/Dockerfile
+    container_name: ecommerce-gateway
+    user: "1000:1000"
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      SERVICE_NAME: api-gateway
+      PORT: 3000
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DB_NAME: ${DB_NAME:-ecommerce}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET es obligatorio}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET es obligatorio}
+      PRODUCT_SERVICE_URL: http://product-service:3001
+      ORDER_SERVICE_URL: http://order-service:3002
+      PAYMENT_SERVICE_URL: http://payment-service:3003
+      INVENTORY_SERVICE_URL: http://inventory-service:3004
+      NOTIFICATION_SERVICE_URL: http://notification-service:3005
+      SEED_USER_PASSWORD: ${SEED_USER_PASSWORD:?SEED_USER_PASSWORD es obligatorio}
+      ODOO_URL: http://odoo:8069
+      ODOO_DB: ${ODOO_DB:-odoo}
+      ODOO_USER: ${ODOO_USER:-api_user}
+      ODOO_API_KEY: ${ODOO_API_KEY}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      product-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+      payment-service:
+        condition: service_healthy
+      inventory-service:
+        condition: service_healthy
+      notification-service:
+        condition: service_healthy
+    networks:
+      - ecommerce-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+
+  # ─────────────── Frontend ───────────────
+  frontend:
+    build:
+      context: .
+      dockerfile: apps/ecommerce-enterprise/frontend/Dockerfile
+    container_name: ecommerce-frontend
+    user: "1000:1000"
+    ports:
+      - "4200:80"
+    environment:
+      BACKEND_URL: http://gateway:3000
+    depends_on:
+      - gateway
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+  # ─────────────── Backup ───────────────
+  backup:
+    image: postgres:15-alpine
+    container_name: ecommerce-backup
+    environment:
+      PGHOST: postgres
+      PGPORT: 5432
+      PGUSER: ${DB_USERNAME:-postgres}
+      PGPASSWORD: ${DB_PASSWORD:-postgres}
+      PGDATABASE: ${DB_NAME:-ecommerce}
+      REDIS_HOST: redis
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-7}
+    volumes:
+      - ./scripts/backup.sh:/usr/local/bin/backup.sh:ro
+      - backup-data:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - ecommerce-network
+    entrypoint: ["/bin/sh", "/usr/local/bin/backup.sh"]
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+    driver: local
+  redis-data:
+    driver: local
+  odoo-data:
+    driver: local
+  backup-data:
+    driver: local
+
+networks:
+  ecommerce-network:
+    driver: bridge

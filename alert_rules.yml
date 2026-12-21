@@ -1,0 +1,147 @@
+# ──────────────────────────────────────────────────────────────
+# Reglas de Prometheus — E-Commerce Enterprise
+#
+# Se cargan desde prometheus.yml (`rule_files`). El fichero debe montarse
+# dentro del contenedor de Prometheus (/etc/prometheus/alert_rules.yml);
+# de lo contrario Prometheus arranca sin reglas y no hay alertas.
+#
+# Convenciones:
+#   - `job` = servicio (gateway, order-service, payment-service, …)
+#   - Los umbrales de SLO están en docs/operacion/SLO.md
+# ──────────────────────────────────────────────────────────────
+groups:
+  # ── Indicadores SLO precalculados (los usa el panel de Grafana) ──
+  - name: ecommerce_slo_recording
+    interval: 30s
+    rules:
+      - record: slo:http_error_ratio5m
+        expr: |
+          sum by (job) (rate(http_requests_total{status_code=~"5.."}[5m]))
+          /
+          clamp_min(sum by (job) (rate(http_requests_total[5m])), 1e-9)
+
+      - record: slo:http_latency_p95_5m
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (job, le) (rate(http_request_duration_seconds_bucket[5m]))
+          )
+
+      - record: slo:http_latency_p99_5m
+        expr: |
+          histogram_quantile(
+            0.99,
+            sum by (job, le) (rate(http_request_duration_seconds_bucket[5m]))
+          )
+
+      - record: slo:http_requests_per_second5m
+        expr: sum by (job) (rate(http_requests_total[5m]))
+
+      - record: slo:outbox_pending
+        expr: max by (channel) (outbox_pending_messages)
+
+      - record: slo:outbox_dead_lettered
+        expr: sum by (channel) (outbox_dead_lettered_messages)
+
+  # ── Alertas ───────────────────────────────────────────────────
+  - name: ecommerce_alerts
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Servicio {{ $labels.job }} caído"
+          description: "{{ $labels.job }} no responde a los scrapes de Prometheus desde hace más de 1 minuto."
+          runbook: "docs/operacion/RUNBOOKS.md"
+
+      - alert: HighErrorRate
+        expr: slo:http_error_ratio5m > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tasa de error 5xx elevada en {{ $labels.job }}"
+          description: "{{ $value | humanizePercentage }} de las peticiones de {{ $labels.job }} fallan con 5xx (umbral 5 % durante 5 min)."
+
+      - alert: CriticalErrorRate
+        expr: slo:http_error_ratio5m > 0.20
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Tasa de error 5xx crítica en {{ $labels.job }}"
+          description: "{{ $value | humanizePercentage }} de las peticiones de {{ $labels.job }} fallan con 5xx (umbral 20 % durante 2 min)."
+
+      - alert: SlowResponses
+        expr: slo:http_latency_p95_5m > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latencia p95 alta en {{ $labels.job }}"
+          description: "P95 = {{ $value }}s en {{ $labels.job }} (SLO: < 1 s; aviso a partir de 2 s durante 5 min)."
+
+      - alert: VerySlowResponses
+        expr: slo:http_latency_p95_5m > 5
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Latencia p95 crítica en {{ $labels.job }}"
+          description: "P95 = {{ $value }}s en {{ $labels.job }} (umbral 5 s durante 2 min). Revisa DB/Redis/Odoo."
+
+      - alert: HighMemoryUsage
+        expr: ecommerce_process_resident_memory_bytes / 1024 / 1024 > 400
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Consumo de memoria alto en {{ $labels.job }}"
+          description: "{{ $value | printf \"%.0f\" }} MB residentes en {{ $labels.job }} (umbral 400 MB)."
+
+      - alert: OutboxBacklog
+        expr: slo:outbox_pending > 20
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Outbox acumulando mensajes ({{ $labels.channel }})"
+          description: "{{ $value }} mensajes pendientes en el canal {{ $labels.channel }} durante 10 min. Revisa Redis Streams y los consumidores."
+
+      - alert: OutboxStalled
+        expr: slo:outbox_pending > 0
+        for: 15m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Outbox atascada ({{ $labels.channel }})"
+          description: "Hay {{ $value }} mensajes en {{ $labels.channel }} sin publicarse desde hace 15 min. El flujo de eventos está detenido."
+
+      - alert: OutboxDeadLettered
+        expr: slo:outbox_dead_lettered > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Mensajes en la DLQ del Outbox ({{ $labels.channel }})"
+          description: "{{ $value }} mensajes en la Dead Letter Queue del canal {{ $labels.channel }}. Requiere reproceso manual: docs/operacion/RUNBOOK_DLQ_MENSAJES.md"
+
+      - alert: PostgresDown
+        expr: pg_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL no responde"
+          description: "postgres_exporter no puede conectar con PostgreSQL desde hace 1 minuto."
+
+      - alert: RedisDown
+        expr: redis_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Redis no responde"
+          description: "redis_exporter no puede conectar con Redis desde hace 1 minuto. Sin Redis Streams no hay eventos."

@@ -1,0 +1,242 @@
+# docker-compose.prod.yml
+# Usar: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# Override para ambiente de producción con resource limits y sin exposición de puertos internos
+
+version: '3.8'
+
+services:
+  gateway:
+    environment:
+      NODE_ENV: production
+      # Fail-fast: en producción no se aceptan valores por defecto (4.5).
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD es obligatoria en producción}
+      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS es obligatoria en producción}
+      OTEL_ENABLED: "true"
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318}
+      OTEL_SERVICE_NAME: api-gateway
+      LOG_LEVEL: info
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: "1.0"
+        reservations:
+          memory: 256M
+    restart: always
+
+  product-service:
+    environment:
+      NODE_ENV: production
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD es obligatoria en producción}
+      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS es obligatoria en producción}
+      OTEL_ENABLED: "true"
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318}
+      OTEL_SERVICE_NAME: product-service
+      LOG_LEVEL: info
+    ports: !override
+      - "3001"     # Solo interno, sin mapeo al host
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: "0.5"
+        reservations:
+          memory: 256M
+    restart: always
+
+  order-service:
+    environment:
+      NODE_ENV: production
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD es obligatoria en producción}
+      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS es obligatoria en producción}
+      FRONTEND_URL: ${FRONTEND_URL:?FRONTEND_URL es obligatoria en producción}
+      OTEL_ENABLED: "true"
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318}
+      OTEL_SERVICE_NAME: order-service
+      LOG_LEVEL: info
+    ports: !override
+      - "3002"
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: "0.5"
+        reservations:
+          memory: 256M
+    restart: always
+
+  payment-service:
+    environment:
+      NODE_ENV: production
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD es obligatoria en producción}
+      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS es obligatoria en producción}
+      OTEL_ENABLED: "true"
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318}
+      OTEL_SERVICE_NAME: payment-service
+      ENZONA_ENV: production
+      LOG_LEVEL: info
+    ports: !override
+      - "3003"
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: "0.5"
+        reservations:
+          memory: 256M
+    restart: always
+
+  inventory-service:
+    environment:
+      NODE_ENV: production
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD es obligatoria en producción}
+      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS es obligatoria en producción}
+      OTEL_ENABLED: "true"
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318}
+      OTEL_SERVICE_NAME: inventory-service
+      LOG_LEVEL: info
+    ports: !override
+      - "3004"
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: "0.5"
+        reservations:
+          memory: 256M
+    restart: always
+
+  notification-service:
+    environment:
+      NODE_ENV: production
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD es obligatoria en producción}
+      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS es obligatoria en producción}
+      FRONTEND_URL: ${FRONTEND_URL:?FRONTEND_URL es obligatoria en producción}
+      OTEL_ENABLED: "true"
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318}
+      OTEL_SERVICE_NAME: notification-service
+      LOG_LEVEL: info
+    ports: !override
+      - "3005"
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: "0.5"
+        reservations:
+          memory: 256M
+    restart: always
+
+  frontend:
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "0.5"
+        reservations:
+          memory: 128M
+    restart: always
+
+  postgres:
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: "2.0"
+        reservations:
+          memory: 512M
+    restart: always
+
+  redis:
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD} --maxmemory 512mb --maxmemory-policy allkeys-lru
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: "1.0"
+        reservations:
+          memory: 256M
+    restart: always
+
+  # Sin Odoo en producción — usar instancia externa
+  odoo: !override
+    profiles:
+      - with-odoo
+
+  # ─────────────── Observabilidad ───────────────
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    container_name: ecommerce-otel-collector
+    command: ["--config=/etc/otel-collector-config.yaml"]
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otel-collector-config.yaml:ro
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    networks:
+      - ecommerce-network
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    restart: always
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: ecommerce-prometheus
+    # Sin el montaje de alert_rules.yml no se cargan reglas (ni SLO ni alertas).
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - ecommerce-network
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+    restart: always
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: ecommerce-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD es obligatorio en producción}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3001:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - ecommerce-network
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    restart: always
+
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: ecommerce-alertmanager
+    # El config por defecto es alertmanager.yml; con este flag se carga el nuestro.
+    command: ["--config.file=/etc/alertmanager/config.yml"]
+    volumes:
+      - ./alertmanager-config.yml:/etc/alertmanager/config.yml:ro
+    ports:
+      - "9093:9093"
+    networks:
+      - ecommerce-network
+    restart: always
+
+volumes:
+  prometheus-data:
+    driver: local
+  grafana-data:
+    driver: local
