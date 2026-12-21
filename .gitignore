@@ -55,6 +55,10 @@ backups/
 # Coverage
 coverage
 
+# Python
+__pycache__/
+*.pyc
+
 # Misc
 *.tgz
 

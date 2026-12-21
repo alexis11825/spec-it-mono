@@ -1,0 +1,1300 @@
+{
+  "pageBg": "rgb(244, 246, 249)",
+  "bodyFont": "\"Plus Jakarta Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+  "bodyTextColor": "rgb(15, 23, 42)",
+  "header": {
+    "backgroundColor": "rgba(255, 255, 255, 0.94)",
+    "backgroundImage": "none",
+    "color": "rgb(15, 23, 42)",
+    "fontFamily": "\"Plus Jakarta Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "400",
+    "lineHeight": "23.25px",
+    "borderRadius": "999px",
+    "padding": "0px 10px 0px 16px",
+    "margin": "0px 14px",
+    "boxShadow": "rgba(15, 23, 42, 0.07) 0px 2px 14px 0px",
+    "border": "1px solid rgba(15, 23, 42, 0.07)",
+    "display": "flex",
+    "gap": "6px",
+    "gridTemplateColumns": "none",
+    "justifyContent": "normal",
+    "alignItems": "center",
+    "maxWidth": "1380px",
+    "textAlign": "start",
+    "letterSpacing": "normal",
+    "textTransform": "none",
+    "_rect": {
+      "x": 30,
+      "y": 12,
+      "w": 1380,
+      "h": 60
+    },
+    "_tag": "header",
+    "_cls": "es-barra",
+    "_text": "ENTREGAR EN La Habana Casillero Tienda Express Descargar APP Ayuda Pedidos HOLA, Inicia se"
+  },
+  "headerInner": {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(37, 99, 235)",
+    "fontFamily": "\"Plus Jakarta Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "400",
+    "lineHeight": "23.25px",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "margin": "0px 4px 0px 0px",
+    "boxShadow": "none",
+    "border": "0px none rgb(37, 99, 235)",
+    "display": "flex",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "justifyContent": "normal",
+    "alignItems": "center",
+    "maxWidth": "none",
+    "textAlign": "start",
+    "letterSpacing": "normal",
+    "textTransform": "none",
+    "_rect": {
+      "x": 47,
+      "y": 25,
+      "w": 34,
+      "h": 34
+    },
+    "_tag": "a",
+    "_cls": "es-barra__logo",
+    "_text": ""
+  },
+  "headerChildren": [
+    {
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "backgroundImage": "none",
+      "color": "rgb(37, 99, 235)",
+      "fontFamily": "\"Plus Jakarta Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+      "fontSize": "15px",
+      "fontWeight": "400",
+      "lineHeight": "23.25px",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "margin": "0px 4px 0px 0px",
+      "boxShadow": "none",
+      "border": "0px none rgb(37, 99, 235)",
+      "display": "flex",
+      "gap": "normal",
+      "gridTemplateColumns": "none",
+      "justifyContent": "normal",
+      "alignItems": "center",
+      "maxWidth": "none",
+      "textAlign": "start",
+      "letterSpacing": "normal",
+      "textTransform": "none",
+      "_rect": {
+        "x": 47,
+        "y": 25,
+        "w": 34,
+        "h": 34
+      },
+      "_tag": "a",
+      "_cls": "es-barra__logo",
+      "_text": ""
+    },
+    {
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "backgroundImage": "none",
+      "color": "rgb(15, 23, 42)",
+      "fontFamily": "\"Plus Jakarta Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+      "fontSize": "15px",
+      "fontWeight": "400",
+      "lineHeight": "23.25px",
+      "borderRadius": "999px",
+      "padding": "0px 12px 0px 11px",
+      "margin": "0px 6px 0px 0px",
+      "boxShadow": "none",
+      "border": "0px none rgb(15, 23, 42)",
+      "display": "flex",
+      "gap": "8px",
+      "gridTemplateColumns": "none",
+      "justifyContent": "normal",
+      "alignItems": "center",
+      "maxWidth": "none",
+      "textAlign": "left",
+      "letterSpacing": "normal",
+      "textTransform": "none",
+      "_rect": {
+        "x": 91,
+        "y": 20,
+        "w": 139,
+        "h": 44
+      },
+      "_tag": "button",
+      "_cls": "es-barra__destino",
+      "_text": "ENTREGAR EN La Habana"
+    },
+    {
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "backgroundImage": "none",
+      "color": "rgb(15, 23, 42)",
+      "fontFamily": "\"Plus Jakarta Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+      "fontSize": "15px",
+      "fontWeight": "400",
+      "lineHeight": "23.25px",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "margin": "0px",
+      "boxShadow": "none",
+      "border": "0px none rgb(15, 23, 42)",
+      "display": "flex",
+      "gap": "2px",
+      "gridTemplateColumns": "none",
+      "justifyContent": "normal",
+      "alignItems": "center",
+      "maxWidth": "none",
+      "textAlign": "start",
+      "letterSpacing": "normal",
+      "textTransform": "none",
+      "_rect": {
+        "x": 242,
+        "y": 22,
+        "w": 814,
+        "h": 40
+      },
+      "_tag": "nav",
+      "_cls": "es-barra__nav",
+      "_text": "Casillero Tienda Express Descargar APP Ayuda"
+    },
+    {
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "backgroundImage": "none",
+      "color": "rgb(15, 23, 42)",
+      "fontFamily": "\"Plus Jakarta Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+      "fontSize": "15px",
+      "fontWeight": "400",
+      "lineHeight": "23.25px",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "margin": "0px",
+      "boxShadow": "none",
+      "border": "0px none rgb(15, 23, 42)",
+      "display": "flex",
+      "gap": "2px",
+      "gridTemplateColumns": "none",
+      "justifyContent": "normal",
+      "alignItems": "center",
+      "maxWidth": "none",
+      "textAlign": "start",
+      "letterSpacing": "normal",
+      "textTransform": "none",
+      "_rect": {
+        "x": 1062,
+        "y": 21,
+        "w": 337,
+        "h": 42
+      },
+      "_tag": "div",
+      "_cls": "es-barra__fin",
+      "_text": "Pedidos HOLA, Inicia sesión"
+    }
+  ],
+  "topbarLinks": [
+    {
+      "text": "",
+      "tag": "a",
+      "color": "rgb(37, 99, 235)",
+      "fontSize": "15px",
+      "fontWeight": "400",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "_rect": {
+        "x": 47,
+        "y": 25,
+        "w": 34,
+        "h": 34
+      },
+      "_tag": "a",
+      "_cls": "es-barra__logo",
+      "_text": ""
+    },
+    {
+      "text": "ENTREGAR EN La Habana",
+      "tag": "button",
+      "color": "rgb(15, 23, 42)",
+      "fontSize": "15px",
+      "fontWeight": "400",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderRadius": "999px",
+      "padding": "0px 12px 0px 11px",
+      "_rect": {
+        "x": 91,
+        "y": 20,
+        "w": 139,
+        "h": 44
+      },
+      "_tag": "button",
+      "_cls": "es-barra__destino",
+      "_text": "ENTREGAR EN La Habana"
+    },
+    {
+      "text": "Casillero",
+      "tag": "button",
+      "color": "rgb(51, 65, 85)",
+      "fontSize": "14.5px",
+      "fontWeight": "600",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderRadius": "999px",
+      "padding": "9px 14px",
+      "_rect": {
+        "x": 242,
+        "y": 22,
+        "w": 105,
+        "h": 40
+      },
+      "_tag": "button",
+      "_cls": "es-barra__item es-barra__item--panel",
+      "_text": "Casillero"
+    },
+    {
+      "text": "Tienda Express",
+      "tag": "button",
+      "color": "rgb(51, 65, 85)",
+      "fontSize": "14.5px",
+      "fontWeight": "600",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderRadius": "999px",
+      "padding": "9px 14px",
+      "_rect": {
+        "x": 349,
+        "y": 22,
+        "w": 148,
+        "h": 40
+      },
+      "_tag": "button",
+      "_cls": "es-barra__item es-barra__item--panel",
+      "_text": "Tienda Express"
+    },
+    {
+      "text": "Descargar APP",
+      "tag": "button",
+      "color": "rgb(51, 65, 85)",
+      "fontSize": "14.5px",
+      "fontWeight": "600",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderRadius": "999px",
+      "padding": "9px 14px",
+      "_rect": {
+        "x": 499,
+        "y": 22,
+        "w": 148,
+        "h": 40
+      },
+      "_tag": "button",
+      "_cls": "es-barra__item es-barra__item--panel",
+      "_text": "Descargar APP"
+    },
+    {
+      "text": "Ayuda",
+      "tag": "button",
+      "color": "rgb(51, 65, 85)",
+      "fontSize": "14.5px",
+      "fontWeight": "600",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderRadius": "999px",
+      "padding": "9px 14px",
+      "_rect": {
+        "x": 649,
+        "y": 22,
+        "w": 89,
+        "h": 40
+      },
+      "_tag": "button",
+      "_cls": "es-barra__item es-barra__item--panel",
+      "_text": "Ayuda"
+    },
+    {
+      "text": "",
+      "tag": "button",
+      "color": "rgb(15, 23, 42)",
+      "fontSize": "14px",
+      "fontWeight": "600",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderRadius": "999px",
+      "padding": "0px 11px",
+      "_rect": {
+        "x": 1062,
+        "y": 21,
+        "w": 42,
+        "h": 42
+      },
+      "_tag": "button",
+      "_cls": "es-barra__icono",
+      "_text": ""
+    },
+    {
+      "text": "Pedidos",
+      "tag": "button",
+      "color": "rgb(15, 23, 42)",
+      "fontSize": "14px",
+      "fontWeight": "600",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderRadius": "999px",
+      "padding": "0px 11px",
+      "_rect": {
+        "x": 1106,
+        "y": 21,
+        "w": 104,
+        "h": 42
+      },
+      "_tag": "button",
+      "_cls": "es-barra__icono es-barra__icono--texto",
+      "_text": "Pedidos"
+    },
+    {
+      "text": "Pedidos ExpressLo que compraste en la ti",
+      "tag": "a",
+      "color": "rgb(15, 23, 42)",
+      "fontSize": "15px",
+      "fontWeight": "400",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderRadius": "13px",
+      "padding": "11px 12px",
+      "_rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "_tag": "a",
+      "_cls": "",
+      "_text": "Pedidos ExpressLo que compraste en la tienda"
+    },
+    {
+      "text": "Pedidos CasilleroLo que traemos de EE. U",
+      "tag": "a",
+      "color": "rgb(15, 23, 42)",
+      "fontSize": "15px",
+      "fontWeight": "400",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderRadius": "13px",
+      "padding": "11px 12px",
+      "_rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "_tag": "a",
+      "_cls": "",
+      "_text": "Pedidos CasilleroLo que traemos de EE. UU."
+    },
+    {
+      "text": "",
+      "tag": "a",
+      "color": "rgb(15, 23, 42)",
+      "fontSize": "14px",
+      "fontWeight": "600",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderRadius": "999px",
+      "padding": "0px 11px",
+      "_rect": {
+        "x": 1212,
+        "y": 21,
+        "w": 42,
+        "h": 42
+      },
+      "_tag": "a",
+      "_cls": "es-barra__icono es-barra__icono--carrito",
+      "_text": ""
+    },
+    {
+      "text": "HOLA, Inicia sesión",
+      "tag": "a",
+      "color": "rgb(15, 23, 42)",
+      "fontSize": "15px",
+      "fontWeight": "400",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "_rect": {
+        "x": 1258,
+        "y": 21,
+        "w": 141,
+        "h": 42
+      },
+      "_tag": "a",
+      "_cls": "es-amz-acc-hdr es-amz-acc-hdr--guest",
+      "_text": "HOLA, Inicia sesión"
+    },
+    {
+      "text": "Filtros",
+      "tag": "button",
+      "color": "rgb(0, 0, 0)",
+      "fontSize": "13.3333px",
+      "fontWeight": "400",
+      "backgroundColor": "rgb(240, 240, 240)",
+      "borderRadius": "0px",
+      "padding": "1px 6px",
+      "_rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "_tag": "button",
+      "_cls": "es-shop-mbar-btn is-filters",
+      "_text": "Filtros"
+    },
+    {
+      "text": "Novedades",
+      "tag": "button",
+      "color": "rgb(0, 0, 0)",
+      "fontSize": "13.3333px",
+      "fontWeight": "400",
+      "backgroundColor": "rgb(240, 240, 240)",
+      "borderRadius": "0px",
+      "padding": "1px 6px",
+      "_rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "_tag": "button",
+      "_cls": "es-shop-mbar-btn is-sort",
+      "_text": "Novedades"
+    },
+    {
+      "text": "Ofertas",
+      "tag": "a",
+      "color": "rgb(37, 99, 235)",
+      "fontSize": "15px",
+      "fontWeight": "400",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "_rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "_tag": "a",
+      "_cls": "es-shop-mbar-btn is-offers",
+      "_text": "Ofertas"
+    }
+  ],
+  "h1": {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(15, 23, 42)",
+    "fontFamily": "\"Plus Jakarta Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+    "fontSize": "30px",
+    "fontWeight": "600",
+    "lineHeight": "34.5px",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "margin": "0px",
+    "boxShadow": "none",
+    "border": "0px none rgb(15, 23, 42)",
+    "display": "block",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "maxWidth": "none",
+    "textAlign": "start",
+    "letterSpacing": "-0.6px",
+    "textTransform": "none",
+    "_rect": {
+      "x": 384,
+      "y": 115,
+      "w": 980,
+      "h": 35
+    },
+    "_tag": "h1",
+    "_cls": "es-shop-title",
+    "_text": "Productos"
+  },
+  "breadcrumb": null,
+  "filtersBar": {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(15, 23, 42)",
+    "fontFamily": "\"Plus Jakarta Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "400",
+    "lineHeight": "23.25px",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "margin": "0px",
+    "boxShadow": "none",
+    "border": "",
+    "display": "none",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "maxWidth": "none",
+    "textAlign": "start",
+    "letterSpacing": "normal",
+    "textTransform": "none",
+    "_rect": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+    },
+    "_tag": "details",
+    "_cls": "es-shop-sec es-shop-sort",
+    "_text": "Ordenar porRecomendadosMás vendidosMejor valoradosNovedadesMenor precioMayor precio"
+  },
+  "grid": {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(15, 23, 42)",
+    "fontFamily": "\"Plus Jakarta Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "400",
+    "lineHeight": "23.25px",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "margin": "0px",
+    "boxShadow": "none",
+    "border": "0px none rgb(15, 23, 42)",
+    "display": "grid",
+    "gap": "16px",
+    "gridTemplateColumns": "233px 233px 233px 233px",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "maxWidth": "none",
+    "textAlign": "start",
+    "letterSpacing": "normal",
+    "textTransform": "none",
+    "_rect": {
+      "x": 384,
+      "y": 219,
+      "w": 980,
+      "h": 2044
+    },
+    "_tag": "ul",
+    "_cls": "products columns-1",
+    "_text": "-17% EcoFlow DELTA 3 Classic (1024 Wh) Estación de energía portátil 5.0 Calificado 5 de 5 "
+  },
+  "gridParent": {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "color": "rgb(15, 23, 42)",
+    "fontFamily": "\"Plus Jakarta Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "400",
+    "lineHeight": "23.25px",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "margin": "0px",
+    "boxShadow": "none",
+    "border": "0px none rgb(15, 23, 42)",
+    "display": "grid",
+    "gap": "normal 32px",
+    "gridTemplateColumns": "276px 980px",
+    "justifyContent": "normal",
+    "alignItems": "start",
+    "maxWidth": "none",
+    "textAlign": "start",
+    "letterSpacing": "normal",
+    "textTransform": "none",
+    "_rect": {
+      "x": 76,
+      "y": 90,
+      "w": 1288,
+      "h": 2216
+    },
+    "_tag": "main",
+    "_cls": "es-tienda__main",
+    "_text": "Categorías Accesorios y Gadgets Electrodomésticos Componentes de PC Celulares Electrónica "
+  },
+  "gridChildCount": 20,
+  "card": {
+    "card": {
+      "backgroundColor": "rgb(255, 255, 255)",
+      "backgroundImage": "none",
+      "color": "rgb(15, 23, 42)",
+      "fontFamily": "\"Plus Jakarta Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+      "fontSize": "15px",
+      "fontWeight": "400",
+      "lineHeight": "23.25px",
+      "borderRadius": "16px",
+      "padding": "8px",
+      "margin": "0px",
+      "boxShadow": "rgba(15, 23, 42, 0.04) 0px 1px 2px 0px",
+      "border": "1px solid rgb(231, 235, 240)",
+      "display": "flex",
+      "gap": "normal",
+      "gridTemplateColumns": "none",
+      "justifyContent": "normal",
+      "alignItems": "normal",
+      "maxWidth": "100%",
+      "textAlign": "start",
+      "letterSpacing": "normal",
+      "textTransform": "none",
+      "_rect": {
+        "x": 1131,
+        "y": 219,
+        "w": 233,
+        "h": 414
+      },
+      "_tag": "li",
+      "_cls": "product type-product post-162736 status-publish first instock product_cat-hotwav has-post-thumbnail shipping-taxable purchasable product-type-variable es-amz-pr",
+      "_text": "HOTWAV Note 13 Pro (8+256Gb) 40+ comprados el mes pasado $152.37 Entrega: En menos de 48 h"
+    },
+    "img": {
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "backgroundImage": "none",
+      "color": "rgb(15, 23, 42)",
+      "fontFamily": "\"Plus Jakarta Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+      "fontSize": "15px",
+      "fontWeight": "400",
+      "lineHeight": "23.25px",
+      "borderRadius": "12px",
+      "padding": "19.3438px",
+      "margin": "0px 0px 6px",
+      "boxShadow": "none",
+      "border": "0px none rgb(15, 23, 42)",
+      "display": "block",
+      "gap": "normal",
+      "gridTemplateColumns": "none",
+      "justifyContent": "normal",
+      "alignItems": "normal",
+      "maxWidth": "100%",
+      "textAlign": "start",
+      "letterSpacing": "normal",
+      "textTransform": "none",
+      "_rect": {
+        "x": 1140,
+        "y": 228,
+        "w": 215,
+        "h": 215
+      },
+      "_tag": "img",
+      "_cls": "attachment-woocommerce_thumbnail size-woocommerce_thumbnail",
+      "_text": ""
+    },
+    "title": {
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "backgroundImage": "none",
+      "color": "rgb(15, 23, 42)",
+      "fontFamily": "\"Plus Jakarta Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+      "fontSize": "15px",
+      "fontWeight": "400",
+      "lineHeight": "23.25px",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "margin": "0px",
+      "boxShadow": "none",
+      "border": "0px none rgb(15, 23, 42)",
+      "display": "flex",
+      "gap": "4px",
+      "gridTemplateColumns": "none",
+      "justifyContent": "normal",
+      "alignItems": "normal",
+      "maxWidth": "none",
+      "textAlign": "start",
+      "letterSpacing": "normal",
+      "textTransform": "none",
+      "_rect": {
+        "x": 1140,
+        "y": 228,
+        "w": 215,
+        "h": 352
+      },
+      "_tag": "a",
+      "_cls": "woocommerce-LoopProduct-link woocommerce-loop-product__link",
+      "_text": "HOTWAV Note 13 Pro (8+256Gb) 40+ comprados el mes pasado $152.37 Entrega: En menos de 48 h"
+    },
+    "prices": [
+      {
+        "color": "rgb(37, 99, 235)",
+        "fontSize": "18px",
+        "fontWeight": "700",
+        "textDecorationLine": "none",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px",
+        "padding": "0px",
+        "fontFamily": "\"Plus Jakarta Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "_rect": {
+          "x": 1140,
+          "y": 517,
+          "w": 215,
+          "h": 22
+        },
+        "_tag": "span",
+        "_cls": "price",
+        "_text": "$152.37"
+      },
+      {
+        "color": "rgb(37, 99, 235)",
+        "fontSize": "18px",
+        "fontWeight": "700",
+        "textDecorationLine": "none",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px",
+        "padding": "0px",
+        "fontFamily": "\"Plus Jakarta Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "_rect": {
+          "x": 1140,
+          "y": 517,
+          "w": 67,
+          "h": 22
+        },
+        "_tag": "span",
+        "_cls": "woocommerce-Price-amount amount",
+        "_text": "$152.37"
+      }
+    ],
+    "buttons": [
+      {
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "color": "rgb(15, 23, 42)",
+        "fontFamily": "\"Plus Jakarta Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "fontSize": "15px",
+        "fontWeight": "400",
+        "lineHeight": "23.25px",
+        "borderRadius": "0px",
+        "padding": "0px",
+        "margin": "0px",
+        "boxShadow": "none",
+        "border": "0px none rgb(15, 23, 42)",
+        "display": "flex",
+        "gap": "4px",
+        "gridTemplateColumns": "none",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "maxWidth": "none",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "textTransform": "none",
+        "_rect": {
+          "x": 1140,
+          "y": 228,
+          "w": 215,
+          "h": 352
+        },
+        "_tag": "a",
+        "_cls": "woocommerce-LoopProduct-link woocommerce-loop-product__link",
+        "_text": "HOTWAV Note 13 Pro (8+256Gb) 40+ comprados el mes pasado $152.37 Entrega: En menos de 48 h"
+      },
+      {
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(135deg, rgb(30, 64, 175), rgb(37, 99, 235) 55%, rgb(59, 130, 246))",
+        "color": "rgb(255, 255, 255)",
+        "fontFamily": "\"Plus Jakarta Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "fontSize": "12.5px",
+        "fontWeight": "600",
+        "lineHeight": "12.5px",
+        "borderRadius": "999px",
+        "padding": "0px 12px",
+        "margin": "10px 0px 0px",
+        "boxShadow": "rgba(37, 99, 235, 0.18) 0px 3px 8px 0px",
+        "border": "0px none rgb(255, 255, 255)",
+        "display": "flex",
+        "gap": "normal",
+        "gridTemplateColumns": "none",
+        "justifyContent": "center",
+        "alignItems": "center",
+        "maxWidth": "none",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "textTransform": "none",
+        "_rect": {
+          "x": 1140,
+          "y": 590,
+          "w": 215,
+          "h": 34
+        },
+        "_tag": "a",
+        "_cls": "button product_type_variable add_to_cart_button ajax_add_to_cart add-to-cart-loop",
+        "_text": "Agregar al carrito"
+      }
+    ],
+    "badges": []
+  },
+  "products": [
+    {
+      "name": "EcoFlow DELTA 3 Classic (1024 Wh) Estación de energía portátil",
+      "img": "https://expresssolutions.com/wp-content/uploads/2026/02/ecoflow-ecoflow-delta-3-classic-portable-power-station-delta-3-classic-1193262710_2000x-1-1-400x480.webp",
+      "imgAlt": "EcoFlow DELTA 3 Classic (1024 Wh) Estación de energía portátil",
+      "texts": [
+        "-17%",
+        "5.0",
+        "5",
+        "3",
+        "(3)",
+        "4.476+ comprados el mes pasado",
+        "El precio original era: $720.00.",
+        "El precio actual es: $598.29."
+      ],
+      "links": [
+        "https://expresssolutions.com/product/ecoflow-delta-3-classic-1024-wh-estacion-de-energia-portatil/",
+        "/productos/?add-to-cart=93913"
+      ]
+    },
+    {
+      "name": "Insignia TV 40 Pulgadas 1080P Full HD",
+      "img": "https://expresssolutions.com/wp-content/uploads/2026/10/91Mp056fXiL._AC_SX679_-400x480.jpg",
+      "imgAlt": "Insignia TV 40 Pulgadas 1080P Full HD",
+      "texts": [
+        "Insignia TV 40 Pulgadas 1080P Full HD",
+        "120+ comprados el mes pasado",
+        "Entrega: En menos de 48 horas."
+      ],
+      "links": [
+        "https://expresssolutions.com/product/insignia-tv-40-pulgadas-1080p-full-hd/",
+        "/productos/?add-to-cart=162789"
+      ]
+    },
+    {
+      "name": "HOTWAV Note 18 GT (8+256Gb)",
+      "img": "https://expresssolutions.com/wp-content/uploads/2026/11/Note18GT_11zon-400x480.webp",
+      "imgAlt": "HOTWAV Note 18 GT (8+256Gb)",
+      "texts": [
+        "HOTWAV Note 18 GT (8+256Gb)",
+        "12+ comprados el mes pasado",
+        "Entrega: En menos de 48 horas."
+      ],
+      "links": [
+        "https://expresssolutions.com/product/hotwav-note-18-gt-8256gb/",
+        "/productos/?add-to-cart=173197&variation_id=173199&attribute_color=Titan%20Gold"
+      ]
+    },
+    {
+      "name": "HOTWAV Note 13 Pro (8+256Gb)",
+      "img": "https://expresssolutions.com/wp-content/uploads/2026/11/Note13Pro-product-1_17b365a9-c9fb-4473-a0c4-9b21ea6c3da4-531677-400x480.webp",
+      "imgAlt": "HOTWAV Note 13 Pro (8+256Gb)",
+      "texts": [
+        "HOTWAV Note 13 Pro (8+256Gb)",
+        "40+ comprados el mes pasado",
+        "Entrega: En menos de 48 horas."
+      ],
+      "links": [
+        "https://expresssolutions.com/product/hotwav-note-13-pro-8256gb/",
+        "/productos/?add-to-cart=162736&variation_id=162738&attribute_color=Violet"
+      ]
+    },
+    {
+      "name": "Uniqcell Video Call camara C3",
+      "img": "https://expresssolutions.com/wp-content/uploads/2026/11/b33b903d-5798-4c98-b26b-22914f1e4e11-400x480.png",
+      "imgAlt": "Uniqcell Video Call camara C3",
+      "texts": [
+        "Uniqcell Video Call camara C3",
+        "Entrega: En menos de 48 horas."
+      ],
+      "links": [
+        "https://expresssolutions.com/product/uniqcell-video-call-camara-c3/",
+        "/productos/?add-to-cart=179805"
+      ]
+    },
+    {
+      "name": "TP-Link TL-SG105S-M2 | Switch Ethernet Multi-Gigabit 2.5G de 5 puertos",
+      "img": "https://expresssolutions.com/wp-content/uploads/2026/11/61cP-hVZEPL._AC_SL1500_-1-400x480.jpg",
+      "imgAlt": "TP-Link TL-SG105S-M2 | Switch Ethernet Multi-Gigabit 2.5G de 5 puertos",
+      "texts": [
+        "4+ comprados el mes pasado",
+        "Entrega: En menos de 48 horas."
+      ],
+      "links": [
+        "https://expresssolutions.com/product/tp-link-tl-sg105s-m2-switch-ethernet-multi-gigabit-2-5g-de-5-puertos/",
+        "/productos/?add-to-cart=179791"
+      ]
+    },
+    {
+      "name": "MikroTik hAP Lite RB941-2nD — Access Point Wi-Fi 2.4 GHz (RouterOS L4)",
+      "img": "https://expresssolutions.com/wp-content/uploads/2026/10/2990-4__04736.1706492548-400x480.jpg",
+      "imgAlt": "MikroTik hAP Lite RB941-2nD — Access Point Wi-Fi 2.4 GHz (RouterOS L4)",
+      "texts": [
+        "40+ comprados el mes pasado",
+        "Entrega: En menos de 48 horas."
+      ],
+      "links": [
+        "https://expresssolutions.com/product/mikrotik-hap-lite-rb941-2nd-access-point-wi-fi-2-4-ghz-routeros-l4/",
+        "/productos/?add-to-cart=166191"
+      ]
+    },
+    {
+      "name": "Redmi A7 Pro (4+64)",
+      "img": "https://expresssolutions.com/wp-content/uploads/2026/05/Redmi-A7-Pro-4G-1-400x480.webp",
+      "imgAlt": "Redmi A7 Pro (4+64)",
+      "texts": [
+        "Redmi A7 Pro (4+64)",
+        "60+ comprados el mes pasado",
+        "Entrega: En menos de 48 horas."
+      ],
+      "links": [
+        "https://expresssolutions.com/product/redmi-a7-pro-464/",
+        "/productos/?add-to-cart=95906&variation_id=95907&attribute_color=Azul%20Bruma"
+      ]
+    },
+    {
+      "name": "Galaxy F07 (4+64Gb)",
+      "img": "https://expresssolutions.com/wp-content/uploads/2026/02/in-galaxy-f07-sm-f075-sm-e075fzgdins-549296801-400x480.png",
+      "imgAlt": "Galaxy F07 (4+64Gb)",
+      "texts": [
+        "-3%",
+        "Galaxy F07 (4+64Gb)",
+        "276+ comprados el mes pasado",
+        "El precio original era: $150.00.",
+        "El precio actual es: $145.59.",
+        "Entrega: En menos de 48 horas."
+      ],
+      "links": [
+        "https://expresssolutions.com/product/galaxy-f07-464gb/",
+        "/productos/?add-to-cart=93393&variation_id=93397&attribute_color=Green%20(Verde)"
+      ]
+    },
+    {
+      "name": "Tablet CUBOT Tab 65 WiFi (4+128Gb)",
+      "img": "https://expresssolutions.com/wp-content/uploads/2026/11/cubot-tablet-tab-65-4gb-128gb-10.1-400x480.webp",
+      "imgAlt": "Tablet CUBOT Tab 65 WiFi (4+128Gb)",
+      "texts": [
+        "Tablet CUBOT Tab 65 WiFi (4+128Gb)",
+        "16+ comprados el mes pasado",
+        "Entrega: En menos de 48 horas."
+      ],
+      "links": [
+        "https://expresssolutions.com/product/tablet-cubot-tab-65-wifi-4128gb/",
+        "/productos/?add-to-cart=179769&variation_id=179771&attribute_color=Gray"
+      ]
+    },
+    {
+      "name": "ALCATEL A33 (3+64Gb)",
+      "img": "https://expresssolutions.com/wp-content/uploads/2026/11/e9a2651b-fffa-41fa-9def-970a974ee974-400x480.webp",
+      "imgAlt": "ALCATEL A33 (3+64Gb)",
+      "texts": [
+        "ALCATEL A33 (3+64Gb)",
+        "8+ comprados el mes pasado",
+        "Entrega: En menos de 48 horas."
+      ],
+      "links": [
+        "https://expresssolutions.com/product/alcatel-a33-364gb/",
+        "/productos/?add-to-cart=179760&variation_id=179764&attribute_color=Naranja"
+      ]
+    },
+    {
+      "name": "Brother INKvestment 1365 inalambrico Color Inkjet All-in-One Printer con Automatic Duplex Printing y 1.8” Color pantalla MFCJ1365DW",
+      "img": "https://expresssolutions.com/wp-content/uploads/2026/11/producto-1-6-400x480.webp",
+      "imgAlt": "Brother INKvestment 1365 inalambrico Color Inkjet All-in-One Printer con Automatic Duplex Printing y 1.8” Color pantalla MFCJ1365DW",
+      "texts": [
+        "Entrega: En menos de 48 horas."
+      ],
+      "links": [
+        "https://expresssolutions.com/product/brother-inkvestment-1365-inalambrico-color-inkjet-all-in-one-printer-con-automatic-duplex-printing-y-1-8-color-pantalla-mfcj1365dw/",
+        "/productos/?add-to-cart=179747"
+      ]
+    },
+    {
+      "name": "Insignia™ – 24″ Class F20 Series LED HD Smart Fire TV",
+      "img": "https://expresssolutions.com/wp-content/uploads/2026/11/aos-400x480.png",
+      "imgAlt": "Insignia™ - 24\" Class F20 Series LED HD Smart Fire TV",
+      "texts": [
+        "36+ comprados el mes pasado",
+        "Entrega: En menos de 48 horas."
+      ],
+      "links": [
+        "https://expresssolutions.com/product/insignia-24-class-f20-series-led-hd-smart-fire-tv/",
+        "/productos/?add-to-cart=179725"
+      ]
+    },
+    {
+      "name": "Cajita Digital EVERIZ 1080p Full HD – DTMB – Caja descodificadora",
+      "img": "https://expresssolutions.com/wp-content/uploads/2026/02/Alibaba0a1a5e4dc759e4f63cba195cbdeb81c0_original-1-400x480.webp",
+      "imgAlt": "Cajita Digital EVERIZ 1080p Full HD - DTMB - Caja descodificadora",
+      "texts": [
+        "-17%",
+        "400+ comprados el mes pasado",
+        "El precio original era: $34.99.",
+        "El precio actual es: $28.99.",
+        "Entrega: En menos de 48 horas."
+      ],
+      "links": [
+        "https://expresssolutions.com/product/cajita-digital-everiz-1080p-full-hd-dtmb-cuba/",
+        "/productos/?add-to-cart=93443"
+      ]
+    },
+    {
+      "name": "ASUS Vivobook 16 16” 2K computadora portatil AMD Ryzen 5 3501U (2026) 8GB Memory 256GB Storage",
+      "img": "https://expresssolutions.com/wp-content/uploads/2026/11/c6e9aa9d-fc8c-4e8e-a455-8beb31b3041f.jpgmaxHeight1920maxWidth900-400x480.webp",
+      "imgAlt": "ASUS Vivobook 16 16” 2K computadora portatil AMD Ryzen 5 3501U (2026) 8GB Memory 256GB Storage",
+      "texts": [
+        "Entrega: En menos de 48 horas."
+      ],
+      "links": [
+        "https://expresssolutions.com/product/asus-vivobook-16-16-2k-computadora-portatil-amd-ryzen-5-3501u-2026-8gb-memory-256gb-storage/",
+        "/productos/?add-to-cart=173328"
+      ]
+    },
+    {
+      "name": "Control inalámbrico PlayStation 5 Dual Shock",
+      "img": "https://expresssolutions.com/wp-content/uploads/2026/11/dualsense-white-main-400x480.webp",
+      "imgAlt": "Control inalámbrico PlayStation 5 Dual Shock",
+      "texts": [
+        "Entrega: En menos de 48 horas."
+      ],
+      "links": [
+        "https://expresssolutions.com/product/control-inalambrico-playstation-5-dual-shock/",
+        "/productos/?add-to-cart=173286&variation_id=173288&attribute_color=Black"
+      ]
+    },
+    {
+      "name": "Samsung Galaxy Tab A11 modelo WiFi (versión internacional), 8.7 pulgadas, 64 GB + 4 GB con número de",
+      "img": "https://expresssolutions.com/wp-content/uploads/2026/10/producto-1-15.webp",
+      "imgAlt": "Samsung Galaxy Tab A11 modelo WiFi (versión internacional), 8.7 pulgadas, 64 GB + 4 GB con número de",
+      "texts": [
+        "-1%",
+        "28+ comprados el mes pasado",
+        "El precio original era: $163.89.",
+        "El precio actual es: $162.73.",
+        "Entrega: En menos de 48 horas."
+      ],
+      "links": [
+        "https://expresssolutions.com/product/samsung-galaxy-tab-a11-modelo-wifi-version-internacional-8-7-pulgadas-64-gb-4-gb-con-numero-de/",
+        "/productos/?add-to-cart=162799"
+      ]
+    },
+    {
+      "name": "Cubot A50 (6+128Gb)",
+      "img": "https://expresssolutions.com/wp-content/uploads/2026/11/fcaddf6f6db577cd6bc0419f4dd2f87e-400x480.png",
+      "imgAlt": "Cubot A50 (6+128Gb)",
+      "texts": [
+        "Cubot A50 (6+128Gb)",
+        "Entrega: En menos de 48 horas."
+      ],
+      "links": [
+        "https://expresssolutions.com/product/cubot-a50-6128gb/",
+        "/productos/?add-to-cart=173219&variation_id=173223&attribute_color=Black"
+      ]
+    },
+    {
+      "name": "Cubot A20 (4+128Gb)",
+      "img": "https://expresssolutions.com/wp-content/uploads/2026/11/A20-4G-LTE-Ai-Compatible-with-Tmobile-Mint-Tello-Global-128GB-4GB-6-7-48MP-Cam-Dual-SIM-1-83-Rear-Screen-Pink_92e45d96-0bbc-413c-8cb5-962219ad5547.2b8e1009c0ae12d4132522c5046abd88-400x480.png",
+      "imgAlt": "Cubot A20 (4+128Gb)",
+      "texts": [
+        "Cubot A20 (4+128Gb)",
+        "Entrega: En menos de 48 horas."
+      ],
+      "links": [
+        "https://expresssolutions.com/product/cubot-a20-4128gb/",
+        "/productos/?add-to-cart=173212&variation_id=173214&attribute_color=Pink"
+      ]
+    },
+    {
+      "name": "HOTWAV X100 GT (8+256Gb)",
+      "img": "https://expresssolutions.com/wp-content/uploads/2026/11/X100GT_11zon-400x480.webp",
+      "imgAlt": "HOTWAV X100 GT (8+256Gb)",
+      "texts": [
+        "HOTWAV X100 GT (8+256Gb)",
+        "Entrega: En menos de 48 horas."
+      ],
+      "links": [
+        "https://expresssolutions.com/product/hotwav-x100-gt-8256gb/",
+        "/productos/?add-to-cart=173207&variation_id=173209&attribute_color=Sunset%20Orange"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "padding": "16px",
+      "margin": "0px",
+      "maxWidth": "none",
+      "_rect": {
+        "x": 76,
+        "y": 765,
+        "w": 276,
+        "h": 225
+      },
+      "_tag": "section",
+      "_cls": "es-shop-trust",
+      "_text": "Por qué comprar en Express Solutions Envíos rápidos A toda Cuba Compra segura Tus datos pr"
+    }
+  ],
+  "footer": {
+    "backgroundColor": "rgb(11, 18, 32)",
+    "backgroundImage": "none",
+    "color": "rgba(255, 255, 255, 0.74)",
+    "fontFamily": "\"Plus Jakarta Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "lineHeight": "21.7px",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "margin": "56px 0px 0px",
+    "boxShadow": "none",
+    "border": "0px none rgba(255, 255, 255, 0.74)",
+    "display": "block",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "maxWidth": "none",
+    "textAlign": "start",
+    "letterSpacing": "normal",
+    "textTransform": "none",
+    "_rect": {
+      "x": 0,
+      "y": 2380,
+      "w": 1440,
+      "h": 433
+    },
+    "_tag": "footer",
+    "_cls": "es-pie main-footer site-footer wd-footer",
+    "_text": "Todo Express Solutions en tu teléfono Compra, recarga Cubacel y sigue cada paquete con un "
+  },
+  "footerCols": [
+    {
+      "heading": "COMPRAR",
+      "links": [
+        "Tienda Express",
+        "Casillero en Miami",
+        "Recargas a Cuba",
+        "Descargar la app"
+      ]
+    },
+    {
+      "heading": "AYUDA",
+      "links": [
+        "Centro de ayuda",
+        "Rastrear mi pedido",
+        "Garantías y devoluciones",
+        "Contactar con soporte"
+      ]
+    },
+    {
+      "heading": "EMPRESA",
+      "links": [
+        "Programa de afiliados",
+        "Noticias y guías"
+      ]
+    },
+    {
+      "heading": "LEGAL",
+      "links": [
+        "Términos y condiciones",
+        "Términos del casillero",
+        "Privacidad y cookies"
+      ]
+    }
+  ],
+  "trustBar": [
+    {
+      "heading": "Por qué comprar en Express Solutions",
+      "items": []
+    }
+  ],
+  "colorsUsed": [
+    [
+      "rgb(15, 23, 42)",
+      4792
+    ],
+    [
+      "rgb(0, 0, 0)",
+      904
+    ],
+    [
+      "rgb(244, 246, 249)",
+      812
+    ],
+    [
+      "rgb(255, 255, 255)",
+      697
+    ],
+    [
+      "rgba(255, 255, 255, 0.74)",
+      337
+    ],
+    [
+      "rgb(37, 99, 235)",
+      308
+    ],
+    [
+      "rgba(15, 23, 42, 0.5)",
+      276
+    ],
+    [
+      "rgb(51, 65, 85)",
+      139
+    ],
+    [
+      "rgb(11, 18, 32)",
+      125
+    ],
+    [
+      "rgb(17, 27, 33)",
+      110
+    ],
+    [
+      "rgb(246, 248, 251)",
+      91
+    ],
+    [
+      "rgb(237, 240, 246)",
+      86
+    ]
+  ],
+  "fontsUsed": [
+    [
+      "\"Plus Jakarta Sans\" | 15px | 400",
+      191
+    ],
+    [
+      "\"Plus Jakarta Sans\" | 14px | 500",
+      86
+    ],
+    [
+      "\"Plus Jakarta Sans\" | 18px | 700",
+      72
+    ],
+    [
+      "\"Plus Jakarta Sans\" | 12px | 500",
+      33
+    ],
+    [
+      "\"Plus Jakarta Sans\" | 13px | 600",
+      27
+    ],
+    [
+      "\"Plus Jakarta Sans\" | 12.5px | 600",
+      20
+    ],
+    [
+      "\"Plus Jakarta Sans\" | 14px | 400",
+      18
+    ],
+    [
+      "\"Plus Jakarta Sans\" | 14.5px | 600",
+      13
+    ],
+    [
+      "\"Plus Jakarta Sans\" | 14px | 600",
+      12
+    ],
+    [
+      "\"Plus Jakarta Sans\" | 11px | 700",
+      12
+    ],
+    [
+      "\"Plus Jakarta Sans\" | 11.5px | 700",
+      12
+    ],
+    [
+      "\"Plus Jakarta Sans\" | 12.5px | 700",
+      11
+    ],
+    [
+      "\"Plus Jakarta Sans\" | 14px | 700",
+      11
+    ],
+    [
+      "\"Plus Jakarta Sans\" | 12.5px | 400",
+      11
+    ]
+  ]
+}
