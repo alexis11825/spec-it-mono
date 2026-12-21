@@ -1,0 +1,375 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Tipografía (Plus Jakarta Sans, subset latin + latin-ext)
+   ========================================================================== */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/plus-jakarta-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
+
+  --color-brand: #ffd54c;
+  --color-brand-hover: #ffde70;
+  --color-brand-soft: #fff4d2;
+  --color-dark: #232f3f;
+  --color-navy: #131a22;
+  --color-footer: #232f3e;
+  --color-ink: #3e444a;
+  --color-link: #00529e;
+  --color-alert: #c00;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: #fff;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer components {
+  /* Contenedor del sitio: 1180px con 15px de padding lateral (1150 útiles) */
+  .container-home {
+    width: 100%;
+    max-width: 1180px;
+    margin-inline: auto;
+    padding-inline: 15px;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Título de sección con la línea gris de fondo */
+  .section-title {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 23px;
+  }
+  .section-title::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    height: 1px;
+    width: 100%;
+    background-color: #e9e9e9;
+    transform: translateY(-50%);
+  }
+  .section-title h2 {
+    position: relative;
+    margin: 0;
+    padding-right: 20px;
+    background-color: #fff;
+    font-size: 26px;
+    line-height: 33px;
+    font-weight: 400;
+    color: var(--color-ink);
+  }
+  .section-title h2 span {
+    margin-right: 8px;
+    font-weight: 500;
+  }
+  .section-title-light::before {
+    display: none;
+  }
+  .section-title-light h2 {
+    background-color: transparent;
+    font-weight: 500;
+    color: #fff;
+  }
+
+  /* Pestañas de "Nuestros productos" */
+  .tab-pill {
+    display: flex;
+    align-items: center;
+    margin-left: 180px;
+    padding: 0 15px;
+    border: 1px solid #e9e9e9;
+    border-radius: 25px;
+    background-color: #fff;
+  }
+  .tab-pill li {
+    display: flex;
+    align-items: center;
+  }
+  .tab-pill li + li::before {
+    content: "";
+    display: block;
+    width: 15px;
+    height: 1px;
+    margin: 0 0 0 0;
+    background-color: #d6d6d6;
+  }
+  .tab-pill a {
+    display: block;
+    padding: 0 15px;
+    font-size: 17px;
+    line-height: 30px;
+    font-weight: 300;
+    color: #000;
+    cursor: pointer;
+  }
+  .tab-pill a:hover {
+    color: var(--color-ink);
+  }
+  .tab-pill a[aria-selected="true"] {
+    font-weight: 800;
+    color: var(--color-alert);
+  }
+
+  /* Rejillas de banners */
+  .banners-grid-4 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    grid-template-areas:
+      "first second fourth"
+      "first third fourth";
+    gap: 20px;
+  }
+  .banners-grid-4 .first {
+    grid-area: first;
+    aspect-ratio: 488 / 400;
+  }
+  .banners-grid-4 .second {
+    grid-area: second;
+    aspect-ratio: 488 / 190;
+  }
+  .banners-grid-4 .third {
+    grid-area: third;
+    aspect-ratio: 488 / 190;
+  }
+  .banners-grid-4 .fourth {
+    grid-area: fourth;
+    aspect-ratio: 488 / 400;
+  }
+  .banners-grid-line {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: 1fr;
+    gap: 20px;
+  }
+  .banners-grid-line > a {
+    aspect-ratio: 361 / 185;
+  }
+  .banner-tile {
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+  .banner-tile img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Tarjeta de producto */
+  .product-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 10px 0;
+    border: 1px solid #f0f0f0;
+    border-radius: 5px;
+    background-color: #fff;
+  }
+  .product-card .product-name {
+    display: -webkit-box;
+    height: 35px;
+    margin: 12px 0 7px;
+    overflow: hidden;
+    font-size: 15px;
+    line-height: 17px;
+    color: var(--color-link);
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    transition: color 0.3s;
+  }
+  .product-card .product-name:hover {
+    color: var(--color-ink);
+  }
+
+  /* Selector de cantidad */
+  .qty-control {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    height: 100%;
+    border: 1px solid #a9a9a9;
+    border-radius: 5px;
+    background-color: #f5f5f5;
+    overflow: hidden;
+  }
+  .qty-control button {
+    display: flex;
+    align-items: center;
+    border: none;
+    border-radius: 4px;
+    background-color: #fff;
+    padding: 6px;
+  }
+  .qty-control button:hover:not(:disabled) {
+    background-color: var(--color-brand-hover);
+  }
+  .qty-control button:disabled {
+    cursor: not-allowed;
+  }
+  .qty-control input {
+    width: 30px;
+    min-width: 30px;
+    border: none;
+    background: transparent;
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+    font-size: 13px;
+  }
+  .qty-control input::-webkit-outer-spin-button,
+  .qty-control input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Chips de categorías */
+  .chip {
+    flex: 0 0 auto;
+    border-radius: 4px;
+    background-color: #fff;
+    padding: 0.5px 9.5px;
+    font-size: 15px;
+    line-height: 17px;
+    font-weight: 500;
+    color: #0c1f66;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+  }
+  .chip:hover {
+    text-decoration: underline;
+  }
+
+  /* Puntos del slider */
+  .slider-dot {
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #3e444a;
+  }
+  .slider-dot.is-active {
+    position: relative;
+    background-color: #3e444a;
+  }
+  .slider-dot.is-active::before {
+    content: "";
+    position: absolute;
+    left: -3px;
+    top: -3px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: var(--color-brand);
+  }
+
+  /* Carrusel horizontal estático (scroll nativo, sin JS) */
+  .shelf {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 4px;
+  }
+  .shelf > * {
+    flex: 0 0 214px;
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .tab-pill {
+    margin-left: 0;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  .section-title {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .banners-grid-4 {
+    grid-template-columns: 1fr;
+    grid-template-rows: 2fr auto auto;
+    grid-template-areas: "first" "second" "third";
+    gap: 10px 0;
+  }
+  .banners-grid-4 .fourth {
+    display: none;
+  }
+  .banners-grid-line {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+  .section-title h2 {
+    font-size: 22px;
+    line-height: 24px;
+    padding-right: 0;
+  }
+  .tab-pill {
+    width: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+    border-radius: 20px;
+    scrollbar-width: none;
+  }
+  .tab-pill a {
+    padding: 0 10px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .shelf > * {
+    flex-basis: 160px;
+  }
+}
+
+/* En pantallas muy estrechas el selector de cantidad se reduce a solo el número
+   (mismo comportamiento que .xxs-no-controls del sitio original). */
+@media (max-width: 479.98px) {
+  .qty-control button {
+    display: none;
+  }
+  .qty-control input {
+    width: 100%;
+  }
+}
