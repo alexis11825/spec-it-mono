@@ -11,8 +11,8 @@ export default {
   // Umbral de cobertura Fase 3 (3.2): objetivo 80 % para servicios de dinero.
   // Cobertura medida (2026-12-21): 98.89/91.93/92.98/98.94 % tras ampliar las
   // pruebas de InventorySyncService (ver ESTADO_PRUEBAS.md). Se fija el suelo
-  // en el objetivo del 80 % para que no baje.
+  // en el valor medido para que no baje.
   coverageThreshold: {
-    global: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    global: { statements: 98.89, branches: 91.93, functions: 92.98, lines: 98.94 },
   },
 };

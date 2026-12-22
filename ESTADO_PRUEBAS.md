@@ -11,7 +11,7 @@
 | # | Acción | Estado |
 |---|--------|--------|
 | 3.1 | Suite completa ejecutada y registrada | ✅ 210 suites / 2.663 tests, 0 fallos, 7 saltados |
-| 3.2 | Umbral de cobertura en CI (60 % global / 80 % en servicios de dinero) | ✅ Objetivo alcanzado en los 11 proyectos (medido el 22/12/2026); umbrales configurados con ratchet (pendiente elevarlos, salvo inventory a 80/80/80/80) |
+| 3.2 | Umbral de cobertura en CI (60 % global / 80 % en servicios de dinero) | ✅ Objetivo alcanzado en los 11 proyectos (medido el 22/12/2026); umbrales subidos a los valores medidos |
 | 3.3 | Cobertura de las 6 rutas de dinero (≥ 1 test por ruta) | ✅ Cubiertas a nivel de servicio y de controlador |
 | 3.4 | Pruebas de contrato gateway ↔ microservicios | ✅ `gateway-contracts.spec.ts` (12 tests) |
 | 3.5 | Smoke E2E de staging en un solo comando | ✅ `yarn smoke:e2e` + job `smoke-staging` en CI |
@@ -75,28 +75,28 @@ alguna métrica baja del umbral → el job falla → **el pipeline falla por deb
 consola y en los logs de CI (antes solo se generaba HTML). `scripts/coverage-summary.ps1` extrae los
 totales de los informes HTML por proyecto.
 
-**Política aplicada:** objetivo del plan (60 % global; 80 % en payment/order/inventory) donde la
-cobertura medida lo alcanza; en las métricas por debajo se fija un **ratchet** (suelo = valor medido)
-para que no bajen, y la brecha queda listada abajo. Ningún umbral se bajó respecto al valor anterior.
+**Política aplicada:** objetivo del plan (60 % global; 80 % en payment/order/inventory) y, una vez
+alcanzado en todos los proyectos, **suelo fijado en el valor medido el 22/12/2026** (ratchet) para que
+ninguna métrica baje. Ningún umbral se bajó respecto al valor anterior.
 
 | Proyecto | Stmts | Branch | Funcs | Lines | Umbral (S/B/F/L) | Objetivo | Brecha |
 |---|---|---|---|---|---|---|---|
-| payment-service | 97,9 | 88,8 | 99,5 | 98,3 | 72 / 59 / 52 / 75 | 80 | ✅ (todas ≥ 80) |
-| order-service | 91,1 | 85,1 | 88,6 | 91,0 | 80 / 64 / 72 / 81 | 80 | ✅ (todas ≥ 80) |
-| inventory-service | 98,9 | 91,9 | 93,0 | 98,9 | 80 / 80 / 80 / 80 | 80 | ✅ (todas ≥ 80) |
-| ecommerce-backend | 87,2 | 71,7 | 79,3 | 87,4 | 72 / 57 / 63 / 73 | 60 | ✅ |
-| notification-service | 81,6 | 71,0 | 64,4 | 81,2 | 77 / 66 / 60 / 77 | 60 | ✅ |
-| product-service | 92,6 | 71,0 | 88,9 | 93,6 | 70 / 60 / 60 / 71 | 60 | ✅ |
-| ecommerce-frontend | 80,5 | 60,1 | 72,5 | 81,7 | 68 / 43 / 59 / 69 | 60 | ✅ (branches 60,1) |
-| env-validator | 93,3 | 87,7 | 100 | 96,6 | 91 / 86 / 95 / 93 | 60 | ✅ |
-| observability | 81,1 | 60,7 | 68,8 | 80,0 | 78 / 60 / 66 / 77 | 60 | ✅ |
-| service-auth | 100 | 96,7 | 100 | 100 | 60 / 60 / 50 / 60 | 60 | ✅ |
-| shared-models | 100 | 100 | 100 | 100 | 95 / 95 / 95 / 95 | 60 | ✅ |
+| payment-service | 97,9 | 88,8 | 99,5 | 98,3 | 97,92 / 88,81 / 99,53 / 98,31 | 80 | ✅ (todas ≥ 80) |
+| order-service | 91,1 | 85,1 | 88,6 | 91,0 | 91,11 / 85,08 / 88,62 / 90,99 | 80 | ✅ (todas ≥ 80) |
+| inventory-service | 98,9 | 91,9 | 93,0 | 98,9 | 98,89 / 91,93 / 92,98 / 98,94 | 80 | ✅ (todas ≥ 80) |
+| ecommerce-backend | 87,2 | 71,7 | 79,3 | 87,4 | 87,24 / 71,69 / 79,3 / 87,44 | 60 | ✅ |
+| notification-service | 81,6 | 71,0 | 64,4 | 81,2 | 81,64 / 71,01 / 64,4 / 81,15 | 60 | ✅ |
+| product-service | 92,6 | 71,0 | 88,9 | 93,6 | 92,62 / 70,97 / 88,88 / 93,6 | 60 | ✅ |
+| ecommerce-frontend | 80,5 | 60,1 | 72,5 | 81,7 | 80,46 / 60,1 / 72,53 / 81,72 | 60 | ✅ (branches 60,1) |
+| env-validator | 93,3 | 87,7 | 100 | 96,6 | 93,26 / 87,67 / 100 / 96,62 | 60 | ✅ |
+| observability | 81,1 | 60,7 | 68,8 | 80,0 | 81,11 / 60,65 / 68,75 / 80 | 60 | ✅ |
+| service-auth | 100 | 96,7 | 100 | 100 | 100 / 96,66 / 100 / 100 | 60 | ✅ |
+| shared-models | 100 | 100 | 100 | 100 | 100 / 100 / 100 / 100 | 60 | ✅ |
 
 **Estado frente al objetivo (medición del 22/12/2026):** los **11 proyectos cumplen el objetivo**
-(60 % global; 80 % en payment, order e inventory) en las cuatro métricas. Los `coverageThreshold`
-configurados siguen en valores ratchet anteriores salvo `inventory-service` (80 / 80 / 80 / 80);
-elevarlos para reflejar la cobertura medida es el siguiente paso pendiente (no bloquea la suite).
+(60 % global; 80 % en payment, order e inventory) en las cuatro métricas y el `coverageThreshold` de
+cada uno está fijado en el valor medido; la suite completa con cobertura vuelve a pasar con esos
+umbrales.
 
 ---
 

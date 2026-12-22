@@ -8,11 +8,10 @@ export default {
   moduleFileExtensions: ['ts', 'js', 'html'],
   coverageDirectory:
     '../../../../../coverage/apps/ecommerce-enterprise/backend/services/payment-service',
-  // Umbral de cobertura Fase 3 (3.2): objetivo 80 % para servicios de dinero.
-  // La cobertura medida (2026-12-19) es 72.2/59.1/53.0/75.2 %: se fija el suelo
-  // en el valor medido (ratchet) para que no baje mientras se cierra la brecha
-  // hacia el 80 % (ver ESTADO_PRUEBAS.md).
+  // Umbral de cobertura Fase 3 (3.2): objetivo 80 % para servicios de dinero
+  // (cumplido en todas las métricas). Suelo fijado en la cobertura medida el
+  // 22/12/2026 (97.92/88.81/99.53/98.31 %) para que no baje.
   coverageThreshold: {
-    global: { statements: 72, branches: 59, functions: 52, lines: 75 },
+    global: { statements: 97.92, branches: 88.81, functions: 99.53, lines: 98.31 },
   },
 };

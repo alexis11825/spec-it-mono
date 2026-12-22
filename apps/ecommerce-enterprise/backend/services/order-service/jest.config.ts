@@ -8,10 +8,10 @@ export default {
   moduleFileExtensions: ['ts', 'js', 'html'],
   coverageDirectory:
     '../../../../../coverage/apps/ecommerce-enterprise/backend/services/order-service',
-  // Umbral de cobertura Fase 3 (3.2): objetivo 80 % para servicios de dinero.
-  // statements y lines ya cumplen el 80 %; branches/functions se fijan en el
-  // suelo medido (2026-12-19: 64.7 % y 72.6 %) para no bajar mientras se suben.
+  // Umbral de cobertura Fase 3 (3.2): objetivo 80 % para servicios de dinero
+  // (cumplido en todas las métricas). Suelo fijado en la cobertura medida el
+  // 22/12/2026 (91.11/85.08/88.62/90.99 %) para que no baje.
   coverageThreshold: {
-    global: { statements: 80, branches: 64, functions: 72, lines: 81 },
+    global: { statements: 91.11, branches: 85.08, functions: 88.62, lines: 90.99 },
   },
 };

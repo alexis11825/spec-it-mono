@@ -14,10 +14,10 @@ export default {
   // Los specs de los microservicios se ejecutan en su propio proyecto; sin este
   // filtro, `nx test ecommerce-backend` los duplicaba (rootDir = backend).
   testPathIgnorePatterns: ['/node_modules/', '<rootDir>/services/'],
-  // Umbral de cobertura Fase 3 (3.2): objetivo global 60 %. Se aplica el máximo
-  // entre el suelo alcanzado y el objetivo; branches queda en 57 % (medido 57.2 %
-  // solo con código del gateway) a la espera de subirlo al 60 %.
+  // Umbral de cobertura Fase 3 (3.2): objetivo global 60 % (cumplido en todas
+  // las métricas). Suelo fijado en la cobertura medida el 22/12/2026
+  // (87.24/71.69/79.30/87.44 %) para que no baje.
   coverageThreshold: {
-    global: { statements: 72, branches: 57, functions: 63, lines: 73 },
+    global: { statements: 87.24, branches: 71.69, functions: 79.3, lines: 87.44 },
   },
 };

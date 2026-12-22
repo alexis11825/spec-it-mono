@@ -3,11 +3,11 @@ export default {
   preset: '../../../jest.preset.js',
   setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
   coverageDirectory: '../../../coverage/apps/ecommerce-enterprise/frontend',
-  // Umbral de cobertura Fase 3 (3.2): objetivo global 60 %. statements y lines
-  // ya lo cumplen; branches (43.2 %) y functions (59.3 %) se fijan en el suelo
-  // medido (2026-12-19) para no bajar mientras se cierra la brecha al 60 %.
+  // Umbral de cobertura Fase 3 (3.2): objetivo global 60 % (cumplido).
+  // Suelo fijado en la cobertura medida el 22/12/2026
+  // (80.46/60.10/72.53/81.72 %) para que no baje.
   coverageThreshold: {
-    global: { statements: 68, branches: 43, functions: 59, lines: 69 },
+    global: { statements: 80.46, branches: 60.1, functions: 72.53, lines: 81.72 },
   },
   moduleNameMapper: {
     '^@environments/(.*)$': '<rootDir>/src/environments/$1',

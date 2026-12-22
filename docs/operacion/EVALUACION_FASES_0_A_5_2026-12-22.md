@@ -2,9 +2,10 @@
 
 **Fecha de la evaluación:** 22 de diciembre de 2026
 > **Nota posterior (mismo 22/12/2026):** los 7 fallos descritos en este informe se corrigieron
-> (sección 4) y la suite completa quedó en verde: **210 suites / 2 663 tests / 0 fallos / 7 saltados**,
-> con cobertura suficiente en los 11 proyectos (`ecommerce-frontend` branches 60,1 %) y
-> `ESTADO_PRUEBAS.md` actualizado. La evaluación se conserva como corte del momento de la revisión.
+> (sección 4), los `coverageThreshold` se elevaron a los valores medidos y la suite completa quedó en
+> verde: **210 suites / 2 663 tests / 0 fallos / 7 saltados**, con cobertura suficiente en los 11
+> proyectos (`ecommerce-frontend` branches 60,1 %) y `ESTADO_PRUEBAS.md` actualizado. La evaluación
+> se conserva como corte del momento de la revisión.
 **Plan de referencia:** [`PLAN_MEJORA_ECOMMERCE_ENTERPRISE.md`](./PLAN_MEJORA_ECOMMERCE_ENTERPRISE.md) (16/12/2026)
 **Evaluación anterior:** [`EVALUACION_FASES_0_A_5_2026-12-21.md`](./EVALUACION_FASES_0_A_5_2026-12-21.md) (84/100)
 **Método:** contraste ítem por ítem contra el plan, con verificación directa en el repositorio
