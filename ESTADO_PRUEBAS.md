@@ -1,6 +1,6 @@
 # ESTADO_PRUEBAS.md — Fase 3: Calidad y pruebas
 
-**Fecha de ejecución:** 19/12/2026
+**Fecha de ejecución:** 19/12/2026 (actualizaciones: 21/12/2026 `inventory-service` al 80 %; 22/12/2026 suite completa en verde y objetivos de cobertura cumplidos).
 **Entorno:** Windows 11, Node/Yarn local, PostgreSQL (5432) y Redis (6379) locales, sin `ENZONA_MOCK`.
 **Alcance:** ítems 3.1 a 3.5 del plan de la Fase 3.
 
@@ -10,8 +10,8 @@
 
 | # | Acción | Estado |
 |---|--------|--------|
-| 3.1 | Suite completa ejecutada y registrada | ✅ 200 suites / 2.140 tests, 0 fallos, 7 saltados (2m 42s) |
-| 3.2 | Umbral de cobertura en CI (60 % global / 80 % en servicios de dinero) | ✅ Mecanismo activo en todos los proyectos; brecha documentada en 4 métricas |
+| 3.1 | Suite completa ejecutada y registrada | ✅ 210 suites / 2.663 tests, 0 fallos, 7 saltados |
+| 3.2 | Umbral de cobertura en CI (60 % global / 80 % en servicios de dinero) | ✅ Objetivo alcanzado en los 11 proyectos (medido el 22/12/2026); umbrales configurados con ratchet (pendiente elevarlos, salvo inventory a 80/80/80/80) |
 | 3.3 | Cobertura de las 6 rutas de dinero (≥ 1 test por ruta) | ✅ Cubiertas a nivel de servicio y de controlador |
 | 3.4 | Pruebas de contrato gateway ↔ microservicios | ✅ `gateway-contracts.spec.ts` (12 tests) |
 | 3.5 | Smoke E2E de staging en un solo comando | ✅ `yarn smoke:e2e` + job `smoke-staging` en CI |
@@ -30,18 +30,24 @@ npx nx run-many --target=test --all --parallel=3 --coverage
 
 | Proyecto | Suites | Tests | Tiempo | Resultado |
 |---|---|---|---|---|
-| service-auth | 1 | 11 | 11,1 s | ✅ |
-| observability | 2 | 6 | 13,5 s | ✅ |
-| env-validator | 2 | 52 | 13,0 s | ✅ |
-| payment-service | 7 | 159 | 38,9 s | ✅ |
-| inventory-service | 6 (1 skip) | 45 (3 skip) | 36,6 s | ✅ |
-| order-service | 27 | 262 | 80,8 s | ✅ |
-| notification-service | 7 | 75 | 33,3 s | ✅ |
-| shared-models | 1 | 1 | 4,9 s | ✅ |
-| product-service | 14 | 102 | 52,1 s | ✅ |
-| ecommerce-frontend | 79 | 826 | 45,9 s | ✅ |
-| ecommerce-backend (gateway) | 54 | 601 (4 skip) | 62,1 s | ✅ |
-| **Total** | **200** | **2.140 (7 skip)** | **2m 42s** | **✅ 0 fallos** |
+| service-auth | 2 | 18 | 13,2 s | ✅ |
+| observability | 2 | 6 | 13,2 s | ✅ |
+| env-validator | 2 | 52 | 12,3 s | ✅ |
+| payment-service | 10 | 343 | 40,3 s | ✅ |
+| inventory-service | 8 (1 skip) | 219 (3 skip) | 37,5 s | ✅ |
+| order-service | 27 | 302 | 75,7 s | ✅ |
+| notification-service | 7 | 75 | 30,9 s | ✅ |
+| shared-models | 1 | 1 | 8,1 s | ✅ |
+| product-service | 14 | 102 | 45,8 s | ✅ |
+| ecommerce-frontend | 82 | 906 | 51,4 s | ✅ |
+| ecommerce-backend (gateway) | 55 | 639 (4 skip) | 93,2 s | ✅ |
+| **Total** | **210** | **2.663 (7 skip)** | **~2m 30s** | **✅ 0 fallos** |
+
+> **Actualización 22/12/2026:** ejecución completa (`--coverage --skip-nx-cache`): **210 suites / 2.663 tests / 0 fallos / 7 saltados**. Se añadieron tests de cobertura en payment (+184), order (+40), gateway (+38), frontend (+80), service-auth (+7) e inventory (+174), y se corrigieron los 3 specs que habían dejado 7 fallos (zona horaria en `analytics.service.ts`, doble carga de puntos de recogida y fallbacks en checkout, mock de `File`/`FormData` en admin).
+>
+> **Actualización 21/12/2026:** `inventory-service` pasó de 6 suites / 45 tests a **8 suites / 219 tests**
+> (216 en verde, 3 skip de las pruebas que requieren PostgreSQL real) y de 44,5 % a **98,9 % de
+> statements** tras añadir `__tests__/inventory-sync-extended.spec.ts`.
 
 **Notas de la ejecución:**
 
@@ -75,28 +81,22 @@ para que no bajen, y la brecha queda listada abajo. Ningún umbral se bajó resp
 
 | Proyecto | Stmts | Branch | Funcs | Lines | Umbral (S/B/F/L) | Objetivo | Brecha |
 |---|---|---|---|---|---|---|---|
-| payment-service | 75,2 | 61,7 | 57,1 | 78,2 | 72 / 59 / 52 / 75 | 80 | −4,8 / −18,3 / −22,9 / −1,8 |
-| order-service | 83,6 | 64,7 | 72,6 | 84,1 | 80 / 64 / 72 / 81 | 80 | ✅ / −15,3 / −7,4 / ✅ |
-| inventory-service | 44,5 | 20,5 | 40,4 | 45,9 | 44 / 20 / 40 / 45 | 80 | −35,5 / −59,5 / −39,6 / −34,1 |
-| ecommerce-backend | 75,2 | 57,2 | 69,1 | 76,7 | 72 / 57 / 63 / 73 | 60 | ✅ (solo branches −2,8) |
+| payment-service | 97,9 | 88,8 | 99,5 | 98,3 | 72 / 59 / 52 / 75 | 80 | ✅ (todas ≥ 80) |
+| order-service | 91,1 | 85,1 | 88,6 | 91,0 | 80 / 64 / 72 / 81 | 80 | ✅ (todas ≥ 80) |
+| inventory-service | 98,9 | 91,9 | 93,0 | 98,9 | 80 / 80 / 80 / 80 | 80 | ✅ (todas ≥ 80) |
+| ecommerce-backend | 87,2 | 71,7 | 79,3 | 87,4 | 72 / 57 / 63 / 73 | 60 | ✅ |
 | notification-service | 81,6 | 71,0 | 64,4 | 81,2 | 77 / 66 / 60 / 77 | 60 | ✅ |
 | product-service | 92,6 | 71,0 | 88,9 | 93,6 | 70 / 60 / 60 / 71 | 60 | ✅ |
-| ecommerce-frontend | 71,1 | 43,2 | 59,3 | 72,2 | 68 / 43 / 59 / 69 | 60 | ✅ / −16,8 / −0,7 / ✅ |
+| ecommerce-frontend | 80,5 | 60,1 | 72,5 | 81,7 | 68 / 43 / 59 / 69 | 60 | ✅ (branches 60,1) |
 | env-validator | 93,3 | 87,7 | 100 | 96,6 | 91 / 86 / 95 / 93 | 60 | ✅ |
 | observability | 81,1 | 60,7 | 68,8 | 80,0 | 78 / 60 / 66 / 77 | 60 | ✅ |
-| service-auth | 95,7 | 86,7 | 50,0 | 100 | 60 / 60 / 50 / 60 | 60 | ✅ / ✅ / −10 / ✅ |
+| service-auth | 100 | 96,7 | 100 | 100 | 60 / 60 / 50 / 60 | 60 | ✅ |
 | shared-models | 100 | 100 | 100 | 100 | 95 / 95 / 95 / 95 | 60 | ✅ |
 
-**Brechas pendientes de cerrar hasta el objetivo** (el umbral ya impide retroceder):
-
-1. `inventory-service` → 80 %: el mayor hueco (branches 20,5 %). Requiere tests de `inventory-sync.service.ts`
-   (deducción de stock, reservas, DLQ, sincronización Odoo).
-2. `payment-service` → 80 %: branches/functions (61,7 / 57,1). Los flujos de QR estático y polling son los
-   principales candidatos.
-3. `order-service` → 80 %: branches 64,7 y functions 72,6 (statements y lines ya cumplen).
-4. `ecommerce-backend` → 60 %: branches 57,2 (módulo `app/roles` sin tests: 0 % de branches).
-5. `ecommerce-frontend` → 60 %: branches 43,2 (componentes de admin/checkout).
-6. `service-auth` → 60 %: functions 50 %.
+**Estado frente al objetivo (medición del 22/12/2026):** los **11 proyectos cumplen el objetivo**
+(60 % global; 80 % en payment, order e inventory) en las cuatro métricas. Los `coverageThreshold`
+configurados siguen en valores ratchet anteriores salvo `inventory-service` (80 / 80 / 80 / 80);
+elevarlos para reflejar la cobertura medida es el siguiente paso pendiente (no bloquea la suite).
 
 ---
 
@@ -114,7 +114,7 @@ Todas tienen como mínimo un test a nivel de servicio **y** de controlador. Los 
 | 5 | Webhook KO | `payment.service.spec.ts` › *webhook con status=failed publica payment.failed, NO payment.completed*; *doble verificación que cambia completed→failed*; `app.controller.spec.ts` › *webhook — pago fallido*; contrato: *Webhook EnZona KO* |
 | 6 | Reembolso | `payment.service.spec.ts` › *refund* y *refundManual* (EnZona, evento `payment.refunded`, transición atómica); `app.controller.spec.ts` › *refundPago* y *refundManualPago*; contrato: *Reembolso* |
 
-Tests relevantes en verde: payment-service 159, order-service 262, gateway contrato 12.
+Tests relevantes en verde: payment-service 343, order-service 302, inventory-service 219, gateway contrato 12.
 
 ---
 

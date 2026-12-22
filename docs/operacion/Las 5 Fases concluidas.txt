@@ -1,3 +1,17 @@
+El 2026-12-21 se cerró la Fase 0 (higiene de repositorio y secretos) en la rama `004-web-user-dashboard` con 12 commits temáticos que versionaron 2003 archivos (el repo solo tenía 10 antes).
+
+Hecho:
+- `.gitignore`: eliminadas las negaciones `!.env.staging` / `!.env.production`; añadidos `.qwen/`, `settings.local.json`, `set/`, `setin/`, `logs/`, `backups/`, `output.json`, `__pycache__/`, `*.pyc`
+- `.gitattributes` creado: `* text=auto eol=lf`, CRLF para `*.bat/*.cmd/*.ps1`, binarios marcados, `.env* -diff`
+- `.env.example` creado en la raíz documentando todas las variables sin valores
+- `scripts/list-wh-stock.ts` saneado: credenciales Odoo reales que estaban hardcoded ahora leen `ODOO_USER` / `ODOO_API_KEY` del entorno
+- Ref roto `refs/heads/master` (objeto 4bcc343 inexistente) eliminado con `git update-ref -d`
+- Auditoría: la historia git NUNCA tuvo secrets versionados; los plaintext actuales eran la clave Odoo en list-wh-stock.ts y las API keys de LLM en `settings.local.json`/`set/`/`setin/` (ahora ignoradas)
+
+Pendiente (acción del usuario):
+- **0.1 Rotación**: clave API Odoo (`alexis11824@gmail.com`), y las credenciales de despliegue (JWT, ENZONA_*, SMTP, DB) donde vivan sus valores reales
+- **0.7 Protección de rama**: el repo NO tiene remote configurado; requiere crear el repo en GitHub, push, y luego configurar branch protection + CI obligatorio
+-----------------------------------------------------------------------------------
 ◆︎ Fase 1 cerrada. Resumen de lo que encontré y lo que cambié.
 
 Lo que ya estaba implementado
