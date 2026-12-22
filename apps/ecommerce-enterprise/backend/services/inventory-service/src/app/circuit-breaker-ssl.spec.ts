@@ -43,4 +43,12 @@ describe('CircuitBreakerService — SSL/TLS', () => {
     await service.buscarRegistrosOdoo('product.product', []);
     expect(mockOdooService.searchRead).toHaveBeenCalledWith('product.product', [], undefined, undefined);
   });
+
+  it('carga el certificado CA si existe y tolera una ruta inválida', () => {
+    process.env.INTERNAL_CA_CERT = require('path').resolve('package.json');
+    expect(() => new CircuitBreakerService(mockOdooService as OdooService)).not.toThrow();
+
+    process.env.INTERNAL_CA_CERT = 'C:/ruta/que/no/existe.pem';
+    expect(() => new CircuitBreakerService(mockOdooService as OdooService)).not.toThrow();
+  });
 });

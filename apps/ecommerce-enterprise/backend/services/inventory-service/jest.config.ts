@@ -9,10 +9,10 @@ export default {
   coverageDirectory:
     '../../../../../coverage/apps/ecommerce-enterprise/backend/services/inventory-service',
   // Umbral de cobertura Fase 3 (3.2): objetivo 80 % para servicios de dinero.
-  // La cobertura medida (2026-12-19) es 44.5/20.5/40.4/45.9 %: se fija el suelo
-  // en el valor medido (ratchet) para que no baje mientras se cierra la brecha
-  // hacia el 80 % (ver ESTADO_PRUEBAS.md).
+  // Cobertura medida (2026-12-21): 98.89/91.93/92.98/98.94 % tras ampliar las
+  // pruebas de InventorySyncService (ver ESTADO_PRUEBAS.md). Se fija el suelo
+  // en el objetivo del 80 % para que no baje.
   coverageThreshold: {
-    global: { statements: 44, branches: 20, functions: 40, lines: 45 },
+    global: { statements: 80, branches: 80, functions: 80, lines: 80 },
   },
 };

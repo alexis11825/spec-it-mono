@@ -1858,5 +1858,966 @@ describe('PaymentService', () => {
         expect.objectContaining({ orderId: 42 }),
       );
     });
+
+    it('rechaza un webhook del QR estático sin transaction_id', async () => {
+      const res = await service.procesarWebhook(
+        {
+          transactionId: '',
+          status: 'completed',
+          rawPayload: { vendor_identity_code: 'vendor-1' },
+        } as WebhookPagoDto,
+        'sha256=firma',
+      );
+
+      expect(res).toEqual({ received: true });
+      expect(mockPollingService.registrarWebhookEvent).toHaveBeenCalledWith(
+        expect.objectContaining({ status: 'failed' }),
+      );
+      expect(mockStaticQrService.registrarRecibido).not.toHaveBeenCalled();
+    });
+
+    it('envía a la bandeja si no hay candidato único', async () => {
+      mockPaymentRepo.find.mockResolvedValue([]);
+
+      const res = await service.procesarWebhook(dtoStatico(), 'sha256=firma');
+
+      expect(res).toEqual({ received: true });
+      expect(mockStaticQrService.registrarRecibido).toHaveBeenCalledWith(
+        expect.objectContaining({ transactionId: 'tx-static-1', currency: 'CUP' }),
+      );
+    });
+
+    it('registra en bandeja si otro proceso reclamó el pago (affected 0)', async () => {
+      mockPaymentRepo.find.mockResolvedValue([
+        makePayment({
+          id: 9,
+          orderId: 42,
+          method: 'enzona_qr_statico',
+          status: 'pending_verification',
+          amount: 25,
+          currency: 'CUP',
+        }),
+      ]);
+      mockUpdateQb.execute.mockResolvedValueOnce({ affected: 0 });
+
+      const res = await service.procesarWebhook(dtoStatico(), 'sha256=firma');
+
+      expect(res).toEqual({ received: true });
+      expect(mockStaticQrService.registrarRecibido).toHaveBeenCalledWith(
+        expect.objectContaining({ transactionId: 'tx-static-1', currency: 'CUP' }),
+      );
+      expect(mockOutbox.guardar).not.toHaveBeenCalled();
+    });
+
+    it('deja el pago en pending_verification si EnZona no lo confirma al instante', async () => {
+      mockPaymentRepo.find.mockResolvedValue([
+        makePayment({ id: 9, orderId: 42, method: 'enzona_qr_statico', status: 'pending_verification', amount: 25 }),
+      ]);
+      mockCb.consultarEstadoEnzona.mockResolvedValue({ status_code: 1113 });
+
+      const res = await service.procesarWebhook(dtoStatico(), 'sha256=firma');
+
+      expect(res).toEqual({ received: true });
+      expect(mockOutbox.guardar).not.toHaveBeenCalled();
+      expect(mockStaticQrService.registrarRecibido).toHaveBeenCalledWith(
+        expect.objectContaining({ status: 'assigned', orderId: 42 }),
+      );
+    });
+
+    it('reconoce el QR estático por merchant_op_id configurado y por monto/ventana', async () => {
+      process.env.ENZONA_STATIC_QR_VENDOR_ID = 'vendor-cfg';
+      try {
+        mockPaymentRepo.find.mockResolvedValue([]);
+        const res = await service.procesarWebhook(
+          {
+            transactionId: 'tx-static-2',
+            status: 'completed',
+            amount: 'no-num',
+            rawPayload: {
+              transaction_id: 'tx-static-2',
+              merchant_op_id: 'vendor-cfg',
+              currency: 'USD',
+            },
+          } as unknown as WebhookPagoDto,
+          'sha256=firma',
+        );
+        expect(res).toEqual({ received: true });
+        expect(mockStaticQrService.registrarRecibido).toHaveBeenCalledWith(
+          expect.objectContaining({ currency: 'USD', merchantOpId: 'vendor-cfg' }),
+        );
+      } finally {
+        delete process.env.ENZONA_STATIC_QR_VENDOR_ID;
+      }
+    });
+
+    it('respeta la ventana configurada o inválida y descarta montos no coincidentes', async () => {
+      process.env.ENZONA_STATIC_QR_WINDOW_MINUTES = '0';
+      try {
+        mockPaymentRepo.find.mockResolvedValue([
+          makePayment({ amount: 25, currency: 'MLC' }),
+          makePayment({ amount: 30, currency: 'CUP' }),
+        ]);
+        const res = await service.procesarWebhook(
+          {
+            transactionId: 'tx-static-3',
+            status: 'completed',
+            amount: 25,
+            rawPayload: { vendor_identity_code: 'v', currency: 'CUP' },
+          } as WebhookPagoDto,
+          'sha256=firma',
+        );
+        expect(res).toEqual({ received: true });
+        expect(mockPaymentRepo.find).toHaveBeenCalledWith(
+          expect.objectContaining({
+            where: expect.objectContaining({ method: 'enzona_qr_statico' }),
+          }),
+        );
+      } finally {
+        delete process.env.ENZONA_STATIC_QR_WINDOW_MINUTES;
+      }
+    });
+  });
+
+  describe('resolución de IDs Odoo y caché (privado)', () => {
+    it('getResolvedId devuelve null sin caché y número con caché', async () => {
+      mockRedisService.get.mockResolvedValueOnce(null);
+      await expect((service as any).getResolvedId('k')).resolves.toBeNull();
+      mockRedisService.get.mockResolvedValueOnce('42');
+      await expect((service as any).getResolvedId('k')).resolves.toBe(42);
+    });
+
+    it('resolveOdooId usa la caché si existe', async () => {
+      mockRedisService.get.mockResolvedValueOnce('55');
+      await expect((service as any).resolveOdooId('k', 'res.currency', 'ODOO_CURRENCY_ID')).resolves.toBe(55);
+      expect(mockCb.buscarRegistrosOdoo).not.toHaveBeenCalled();
+    });
+
+    it('resolveOdooId valida el ID configurado y lo cachea', async () => {
+      mockCb.buscarRegistrosOdoo.mockResolvedValueOnce([{ id: 9 }]);
+      await expect((service as any).resolveOdooId('k', 'res.currency', 'ODOO_CURRENCY_ID')).resolves.toBe(9);
+      expect(mockRedisService.set).toHaveBeenCalledWith('odoo:resolved:k', '9', 3600);
+    });
+
+    it('resolveOdooId busca alternativa si el configurado falla o no existe', async () => {
+      mockCb.buscarRegistrosOdoo
+        .mockRejectedValueOnce(new Error('odoo'))
+        .mockResolvedValueOnce([{ id: 12 }]);
+      await expect((service as any).resolveOdooId('k', 'm', 'KEY', [['active', '=', true]])).resolves.toBe(12);
+
+      mockCb.buscarRegistrosOdoo.mockResolvedValueOnce([]).mockResolvedValueOnce([{ id: 13 }]);
+      await expect((service as any).resolveOdooId('k2', 'm', 'KEY', [['active', '=', true]])).resolves.toBe(13);
+    });
+
+    it('resolveOdooId cae al valor configurado si fallback falla o no hay registros', async () => {
+      mockCb.buscarRegistrosOdoo.mockResolvedValueOnce([]).mockRejectedValueOnce(new Error('odoo'));
+      await expect((service as any).resolveOdooId('k', 'm', 'KEY')).resolves.toBe(1);
+      expect(mockRedisService.set).toHaveBeenCalledWith('odoo:resolved:k', '1', 3600);
+    });
+
+    it('invalidateResolvedIds borra claves y tolera Redis caído', async () => {
+      mockRedisService.keys.mockResolvedValueOnce(['odoo:resolved:a', 'odoo:resolved:b']);
+      await (service as any).invalidateResolvedIds();
+      expect(mockRedisService.del).toHaveBeenCalledWith('odoo:resolved:a', 'odoo:resolved:b');
+
+      mockRedisService.keys.mockRejectedValueOnce(new Error('redis down'));
+      await expect((service as any).invalidateResolvedIds()).resolves.toBeUndefined();
+    });
+  });
+
+  describe('crearPago — ramas de payload y errores', () => {
+    const dtoBase = (overrides: Partial<CrearPagoDto> = {}): CrearPagoDto =>
+      ({ orderId: 100, amount: 250, ...overrides }) as CrearPagoDto;
+
+    afterEach(() => {
+      delete process.env.ENZONA_TERMINAL_ID;
+      delete process.env.TRANSFERMOVIL_MERCHANT_UUID;
+      delete process.env.ENZONA_MERCHANT_UUID;
+    });
+
+    it('genera payload sin items, con moneda MLC→USD, descuento y terminal por env', async () => {
+      process.env.ENZONA_TERMINAL_ID = '999';
+      mockCb.crearPagoEnzona.mockResolvedValueOnce({ status_code: 1113, transaction_uuid: 'tx-sin-items' });
+
+      await service.crearPago(
+        dtoBase({ currency: 'MLC', discountAmount: 2, items: undefined, return_url: undefined, cancel_url: undefined }),
+      );
+
+      const payload = mockCb.crearPagoEnzona.mock.calls[0][0];
+      expect(payload.currency).toBe('USD');
+      expect(payload.description).toBe('Pago orden 100');
+      expect(payload.return_url).toBe('');
+      expect(payload.cancel_url).toBe('');
+      expect(payload.terminal_id).toBe(999);
+      expect(payload.amount.details.discount).toBe('2.00');
+      expect(payload.items).toEqual([
+        expect.objectContaining({
+          name: 'Orden 100',
+          description: 'Pago correspondiente a la orden 100',
+          quantity: 1,
+          tax: '0.01',
+        }),
+      ]);
+    });
+
+    it('sanea nombres/descripciones de items y usa escala 1 si el subtotal es 0', async () => {
+      mockCb.crearPagoEnzona.mockResolvedValueOnce({ status_code: 1113, transaction_uuid: 'tx-items' });
+
+      await service.crearPago(
+        dtoBase({
+          items: [{ productId: 5, quantity: 2, price: 0, description: 'Prod-#1' } as any],
+        }),
+      );
+
+      const payload = mockCb.crearPagoEnzona.mock.calls[0][0];
+      expect(payload.items[0]).toMatchObject({
+        name: 'Producto 5',
+        description: 'Prod No.1',
+        quantity: 2,
+        price: '0.00',
+      });
+    });
+
+    it('rechaza con 409 un pago vivo en vuelo sin destino de cobro', async () => {
+      mockPaymentRepo.findOne.mockResolvedValueOnce(
+        makePayment({ id: 5, status: 'pending', redirectUrl: null, qrCode: null }),
+      );
+      await expect(service.crearPago(dtoBase())).rejects.toThrow(ConflictException);
+    });
+
+    it('reutiliza un pago vivo completado con qrImageUrl aunque el monto difiera', async () => {
+      mockPaymentRepo.findOne.mockResolvedValueOnce(
+        makePayment({
+          id: 6,
+          status: 'completed',
+          amount: 999,
+          metadata: { qrImageUrl: 'https://img' },
+        }),
+      );
+
+      const resultado = await service.crearPago(dtoBase({ amount: 250 }));
+
+      expect(resultado).toMatchObject({
+        paymentId: 6,
+        status: 'completed',
+        idempotent: true,
+        qrImageUrl: 'https://img',
+      });
+    });
+
+    it('devuelve el pago vivo si choca con el índice único de orden (23505 sin clave)', async () => {
+      const vivo = makePayment({ id: 88, orderId: 100, status: 'pending', idempotencyKey: null });
+      mockPaymentRepo.findOne.mockResolvedValueOnce(null).mockResolvedValueOnce(vivo);
+      mockPaymentRepo.save.mockRejectedValueOnce({ code: '23505' });
+
+      const resultado = await service.crearPago(dtoBase());
+
+      expect(resultado).toMatchObject({ paymentId: 88, idempotent: true });
+    });
+
+    it('relanza 23505 si no hay pago vivo que reutilizar', async () => {
+      mockPaymentRepo.save.mockRejectedValueOnce({ code: '23505' });
+      await expect(service.crearPago(dtoBase())).rejects.toThrow(InternalServerErrorException);
+    });
+
+    it('rechaza con 409 si la clave duplicada en carrera no tiene destino de cobro', async () => {
+      mockPaymentRepo.findOneBy
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(makePayment({ id: 77, idempotencyKey: 'k', redirectUrl: null, qrCode: null }));
+      mockPaymentRepo.save.mockRejectedValueOnce({ code: '23505' });
+
+      await expect(service.crearPago(dtoBase({ idempotencyKey: 'k' }))).rejects.toThrow(
+        ConflictException,
+      );
+    });
+
+    it('retorna failed si el circuit breaker devuelve error sin mensaje', async () => {
+      mockCb.crearPagoEnzona.mockResolvedValueOnce({ error: true });
+      const resultado = await service.crearPago(dtoBase());
+      expect(resultado).toMatchObject({ status: 'failed', error: true, message: 'EnZona no disponible' });
+    });
+
+    it('publica payment.completed de inmediato si EnZona acepta en la creación', async () => {
+      mockCb.crearPagoEnzona.mockResolvedValueOnce({
+        status_code: 1111,
+        transaction_uuid: 'tx-ok',
+      });
+      const resultado = await service.crearPago(dtoBase());
+      expect(resultado.status).toBe('completed');
+      expect(mockOutbox.guardar).toHaveBeenCalledWith(
+        'payment.completed',
+        expect.objectContaining({ orderId: 100, transactionId: 'tx-ok', source: 'creacion_pago' }),
+      );
+    });
+
+    it('tolera un error posterior a la aceptación de EnZona y lo registra', async () => {
+      mockOutbox.guardar.mockRejectedValueOnce(new Error('outbox caído'));
+      await expect(service.crearPago(dtoBase())).rejects.toThrow(InternalServerErrorException);
+    });
+
+    it('registra error desconocido si la pasarela lanza algo que no es Error', async () => {
+      mockCb.crearPagoEnzona.mockRejectedValueOnce('boom');
+      await expect(service.crearPago(dtoBase())).rejects.toThrow(InternalServerErrorException);
+      expect(mockPaymentRepo.update).toHaveBeenCalledWith(
+        expect.any(Number),
+        expect.objectContaining({
+          metadata: expect.objectContaining({
+            creation: expect.objectContaining({
+              motivo: 'Error desconocido al crear el pago',
+            }),
+          }),
+        }),
+      );
+    });
+
+    it('invalida los IDs de Odoo si falla la creación del payment.transaction', async () => {
+      mockCb.crearRegistroOdoo.mockResolvedValueOnce(null);
+      mockRedisService.keys.mockResolvedValueOnce(['odoo:resolved:currency_id']);
+      await service.crearPago(dtoBase());
+      expect(mockRedisService.del).toHaveBeenCalledWith('odoo:resolved:currency_id');
+    });
+  });
+
+  describe('extraerPagosDeListado / resolverTransactionUuidQR / helpers', () => {
+    it('extrae listas de pagos en distintos formatos y descarta respuestas inválidas', () => {
+      const p = service as any;
+      expect(p.extraerPagosDeListado(null)).toEqual([]);
+      expect(p.extraerPagosDeListado({ payments: [{ id: 1 }] })).toEqual([{ id: 1 }]);
+      expect(p.extraerPagosDeListado({ data: [{ id: 2 }] })).toEqual([{ id: 2 }]);
+      expect(p.extraerPagosDeListado({ items: [{ id: 3 }] })).toEqual([{ id: 3 }]);
+      expect(p.extraerPagosDeListado({ results: [{ id: 4 }] })).toEqual([{ id: 4 }]);
+      expect(p.extraerPagosDeListado({ payments: 'no' })).toEqual([]);
+    });
+
+    it('rechaza una fecha de creación inválida al reconciliar QR', async () => {
+      const pago = makePayment({
+        method: 'enzona_qr',
+        status: 'completed',
+        enzonaTransactionId: null,
+        createdAt: new Date('fecha-invalida'),
+        metadata: { description: 'Orden 1' },
+      });
+      await expect((service as any).resolverTransactionUuidQR(pago)).resolves.toBeNull();
+      expect(mockCb.listarPagosEnzona).not.toHaveBeenCalled();
+    });
+
+    it('reconcilia por descripción exacta, contenida, por orderId o por único candidato', async () => {
+      const crearPago = (metadata: any) =>
+        makePayment({
+          method: 'enzona_qr',
+          status: 'completed',
+          amount: 25,
+          orderId: 100,
+          enzonaTransactionId: null,
+          createdAt: new Date('2026-11-26T05:00:00.000Z'),
+          metadata,
+        });
+      const candidatoBase = {
+        transaction_uuid: 'uuid-1',
+        transaction_code: '1504',
+        transaction_description: 'Orden No216',
+        amount: { total: '25' },
+        merchant_op_id: 'op-1',
+      };
+
+      mockCb.listarPagosEnzona.mockResolvedValueOnce({ payments: [candidatoBase] });
+      await expect(
+        (service as any).resolverTransactionUuidQR(crearPago({ description: 'Orden No216' })),
+      ).resolves.toBe('uuid-1');
+
+      mockCb.listarPagosEnzona.mockResolvedValueOnce({
+        payments: [candidatoBase, { transaction_uuid: 'uuid-2', transaction_code: '1505', amount: { total: '25' } }],
+      });
+      await expect(
+        (service as any).resolverTransactionUuidQR(crearPago({ description: 'Orden No216 extra' })),
+      ).resolves.toBeNull();
+      // Con descripción exacta contenido, el primer candidato no coincide; probamos coincidencia contiene:
+      mockCb.listarPagosEnzona.mockResolvedValueOnce({
+        payments: [{ ...candidatoBase, transaction_description: 'Venta Orden No216 extra' }],
+      });
+      await expect(
+        (service as any).resolverTransactionUuidQR(crearPago({ description: 'Orden No216' })),
+      ).resolves.toBe('uuid-1');
+
+      mockCb.listarPagosEnzona.mockResolvedValueOnce({
+        payments: [{ ...candidatoBase, transaction_description: 'Pago de la orden 100 confirmado' }],
+      });
+      await expect(
+        (service as any).resolverTransactionUuidQR(crearPago(null)),
+      ).resolves.toBe('uuid-1');
+
+      mockCb.listarPagosEnzona.mockResolvedValueOnce({
+        payments: [{ ...candidatoBase, transaction_description: 'Sin coincidencia' }],
+      });
+      await expect(
+        (service as any).resolverTransactionUuidQR(crearPago({ description: 'otra' })),
+      ).resolves.toBe('uuid-1');
+    });
+
+    it('devuelve null al reconciliar QR si hay varios candidatos y ninguno coincide', async () => {
+      const pago = makePayment({
+        method: 'enzona_qr',
+        status: 'completed',
+        amount: 25,
+        orderId: 100,
+        enzonaTransactionId: null,
+        createdAt: new Date('2026-11-26T05:00:00.000Z'),
+        metadata: { description: 'sin coincidencia' },
+      });
+      mockCb.listarPagosEnzona.mockResolvedValueOnce({
+        payments: [
+          { transaction_uuid: 'a', transaction_code: '1504', transaction_description: 'alpha', amount: { total: '25' } },
+          { transaction_uuid: 'b', transaction_code: '1505', transaction_description: 'beta', amount: { total: '25' } },
+          { transaction_uuid: '', transaction_code: '1504', transaction_description: 'x', amount: { total: '25' } },
+          { transaction_uuid: 'c', transaction_code: '9999', amount: { total: '25' } },
+          { transaction_uuid: 'd', transaction_code: '1504', amount: { total: 'abc' } },
+          { transaction_uuid: 'e', transaction_code: '1504', amount: { total: '99' } },
+        ],
+      });
+
+      await expect((service as any).resolverTransactionUuidQR(pago)).resolves.toBeNull();
+    });
+
+    it('extraerItemsDePago soporta metadata.items, payload.items y valores inválidos', () => {
+      const p = service as any;
+      expect(p.extraerItemsDePago(makePayment({ metadata: null }))).toBeUndefined();
+      expect(p.extraerItemsDePago(makePayment({ metadata: { items: [{ a: 1 }] } }))).toEqual([{ a: 1 }]);
+      expect(p.extraerItemsDePago(makePayment({ metadata: { payload: { items: [{ b: 2 }] } } }))).toEqual([{ b: 2 }]);
+      expect(p.extraerItemsDePago(makePayment({ metadata: { items: 'no-array' } }))).toBeUndefined();
+    });
+
+    it('obtenerPorId lanza 404 si no existe y obtenerTodos lista hasta 500', async () => {
+      mockPaymentRepo.findOneBy.mockResolvedValueOnce(null);
+      await expect(service.obtenerPorId(99)).rejects.toThrow(NotFoundException);
+
+      mockPaymentRepo.find.mockResolvedValueOnce([makePayment()]);
+      await expect(service.obtenerTodos()).resolves.toHaveLength(1);
+      expect(mockPaymentRepo.find).toHaveBeenCalledWith({ order: { createdAt: 'DESC' }, take: 500 });
+    });
+  });
+
+  describe('validarPagoReembolsableEnzona y cancelarTransaccionOdoo (privado)', () => {
+    afterEach(() => {
+      delete process.env.ENZONA_MERCHANT_UUID;
+    });
+
+    it('falla si EnZona no devuelve el detalle', async () => {
+      mockCb.consultarEstadoEnzona.mockResolvedValueOnce(null);
+      await expect(
+        (service as any).validarPagoReembolsableEnzona('tx', makePayment({ status: 'completed' })),
+      ).rejects.toThrow(BadGatewayException);
+    });
+
+    it('rechaza comercio distinto y acepta coincidente o sin links', async () => {
+      process.env.ENZONA_MERCHANT_UUID = 'M1';
+      mockCb.consultarEstadoEnzona.mockResolvedValueOnce({
+        merchant_uuid: 'M2',
+        status_code: 1111,
+        links: [],
+      });
+      await expect(
+        (service as any).validarPagoReembolsableEnzona('tx', makePayment({ status: 'completed' })),
+      ).rejects.toThrow(ConflictException);
+
+      mockCb.consultarEstadoEnzona.mockResolvedValueOnce({
+        merchant_uuid: 'M1',
+        status_code: 1116,
+        links: [],
+      });
+      await expect(
+        (service as any).validarPagoReembolsableEnzona('tx', makePayment({ status: 'completed' })),
+      ).resolves.toBeUndefined();
+    });
+
+    it('rechaza estados no numéricos, ya reembolsados y links sin refund', async () => {
+      mockCb.consultarEstadoEnzona.mockResolvedValueOnce({ status_code: 'abc', links: [] });
+      await expect(
+        (service as any).validarPagoReembolsableEnzona('tx', makePayment({ status: 'completed' })),
+      ).rejects.toThrow(/desconocido/);
+
+      mockCb.consultarEstadoEnzona.mockResolvedValueOnce({
+        status_code: 1111,
+        refunded_amount: '250',
+        links: [],
+      });
+      await expect(
+        (service as any).validarPagoReembolsableEnzona('tx', makePayment({ status: 'completed', amount: 250 })),
+      ).rejects.toThrow(/ya registra/);
+
+      mockCb.consultarEstadoEnzona.mockResolvedValueOnce({
+        status_code: 1111,
+        links: [{ rel: 'confirm' }],
+      });
+      await expect(
+        (service as any).validarPagoReembolsableEnzona('tx', makePayment({ status: 'completed' })),
+      ).rejects.toThrow(/no expone/);
+
+      mockCb.consultarEstadoEnzona.mockResolvedValueOnce({
+        status_code: 1111,
+        refunded_amount: 'no-num',
+        links: 'no-array',
+      });
+      await expect(
+        (service as any).validarPagoReembolsableEnzona('tx', makePayment({ status: 'completed' })),
+      ).resolves.toBeUndefined();
+    });
+
+    it('cancelarTransaccionOdoo usa metadata, búsqueda fallback y tolera errores', async () => {
+      const p = service as any;
+
+      await p.cancelarTransaccionOdoo(makePayment({ metadata: { odooTransactionId: 55 } }));
+      expect(mockCb.actualizarRegistroOdoo).toHaveBeenCalledWith('payment.transaction', 55, { state: 'cancel' });
+
+      await p.cancelarTransaccionOdoo(makePayment({ metadata: { odoo_transaction_id: '66' } }));
+      expect(mockCb.actualizarRegistroOdoo).toHaveBeenCalledWith('payment.transaction', 66, { state: 'cancel' });
+
+      mockCb.buscarRegistrosOdoo.mockResolvedValueOnce([{ id: 77 }]);
+      await p.cancelarTransaccionOdoo(makePayment({ metadata: null }));
+      expect(mockCb.actualizarRegistroOdoo).toHaveBeenCalledWith('payment.transaction', 77, { state: 'cancel' });
+
+      mockCb.actualizarRegistroOdoo.mockClear();
+      mockCb.buscarRegistrosOdoo.mockResolvedValueOnce([]);
+      await p.cancelarTransaccionOdoo(makePayment({ metadata: null }));
+      expect(mockCb.actualizarRegistroOdoo).not.toHaveBeenCalled();
+
+      mockCb.buscarRegistrosOdoo.mockRejectedValueOnce(new Error('odoo caído'));
+      await expect(p.cancelarTransaccionOdoo(makePayment({ metadata: null }))).resolves.toBeUndefined();
+    });
+  });
+
+  describe('refund — ramas adicionales', () => {
+    beforeEach(() => {
+      mockCb.consultarEstadoEnzona.mockResolvedValue({
+        status_code: 1111,
+        refunded_amount: '0',
+        links: [{ rel: 'refund' }],
+      });
+    });
+
+    it('lanza 404 si el pago no existe', async () => {
+      mockPaymentRepo.findOneBy.mockResolvedValueOnce(null);
+      await expect(service.refund(99)).rejects.toThrow(NotFoundException);
+    });
+
+    it('usa message o valor por defecto si EnZona rechaza sin mensaje y acepta reason vacío', async () => {
+      mockPaymentRepo.findOneBy.mockReset();
+      mockPaymentRepo.findOneBy
+        .mockResolvedValueOnce(makePayment({ status: 'completed' }))
+        .mockResolvedValueOnce(makePayment({ status: 'completed' }));
+      mockCb.refund.mockResolvedValueOnce({ error: true, message: 'rechazado' });
+      await expect(service.refund(1, { reason: '  ' })).rejects.toThrow(/rechazado/);
+
+      mockPaymentRepo.findOneBy.mockReset();
+      mockPaymentRepo.findOneBy
+        .mockResolvedValueOnce(makePayment({ status: 'completed' }))
+        .mockResolvedValueOnce(makePayment({ status: 'refunded' }));
+      mockCb.refund.mockResolvedValueOnce({ error: true });
+      await expect(service.refund(1)).rejects.toThrow(/servicio no disponible/);
+
+      mockPaymentRepo.findOneBy.mockReset();
+      mockPaymentRepo.findOneBy
+        .mockResolvedValueOnce(makePayment({ status: 'completed' }))
+        .mockResolvedValueOnce(makePayment({ status: 'refunded' }));
+      mockCb.refund.mockResolvedValueOnce({ status: 'refunded' });
+      await expect(service.refund(1, { reason: 'motivo' })).resolves.toMatchObject({ refunded: true });
+    });
+
+    it('propaga BadGateway si EnZona lanza un error que no es Error', async () => {
+      mockPaymentRepo.findOneBy.mockResolvedValueOnce(makePayment({ status: 'completed' }));
+      mockCb.refund.mockRejectedValueOnce('timeout texto');
+      await expect(service.refund(1)).rejects.toThrow(BadGatewayException);
+    });
+
+    it('rechaza un pago con método sin transactionId y que no es QR', async () => {
+      mockPaymentRepo.findOneBy.mockResolvedValueOnce(
+        makePayment({ status: 'completed', method: 'enzona_redirect', enzonaTransactionId: null }),
+      );
+      await expect(service.refund(1)).rejects.toThrow(ConflictException);
+    });
+  });
+
+  describe('crearPagoQR — ramas adicionales', () => {
+    const dtoQR = (overrides: Partial<CrearPagoDto> = {}): CrearPagoDto =>
+      ({ orderId: 200, amount: 80, method: 'enzona_qr', ...overrides }) as CrearPagoDto;
+
+    it('publica payment.completed si EnZona acepta el QR al crearlo', async () => {
+      mockCb.crearPagoQREnzona.mockResolvedValueOnce({
+        qr_code: 'qr-ok',
+        transaction_uuid: 'u-ok',
+        status_code: 1111,
+      });
+      const resultado = await service.crearPagoQR(dtoQR());
+      expect(resultado.status).toBe('completed');
+      expect(mockOutbox.guardar).toHaveBeenCalledWith(
+        'payment.completed',
+        expect.objectContaining({ orderId: 200, source: 'creacion_pago_qr' }),
+      );
+    });
+
+    it('elige la referencia de transacción en el orden transaction_id, uuid, id, qr_id o ninguna', async () => {
+      const casos: Array<[Record<string, unknown>, string | null]> = [
+        [{ qr_code: 'qr', qr_id: 'qr-id-1' }, 'qr-id-1'],
+        [{ qr_code_url: 'qr-url', id: 55 }, '55'],
+        [{ qr_code: 'qr', transaction_uuid: 'u-2' }, 'u-2'],
+        [{ qr_code: 'qr' }, null],
+      ];
+      for (const [respuesta, esperado] of casos) {
+        mockCb.crearPagoQREnzona.mockResolvedValueOnce({ ...respuesta, status_code: 1113 });
+        const resultado = await service.crearPagoQR(dtoQR());
+        expect(resultado.enzonaTransactionId).toBe(esperado);
+        expect(resultado.status).toBe('pending');
+      }
+    });
+
+    it('retorna failed si el circuit breaker QR da error sin mensaje', async () => {
+      mockCb.crearPagoQREnzona.mockResolvedValueOnce({ error: true });
+      const resultado = await service.crearPagoQR(dtoQR());
+      expect(resultado).toMatchObject({ status: 'failed', error: true, message: 'EnZona QR no disponible' });
+    });
+
+    it('registra payment.failed y retorna failed si EnZona rechaza el QR con 1112', async () => {
+      mockCb.crearPagoQREnzona.mockResolvedValueOnce({
+        qr_code: 'qr',
+        status_code: 1112,
+        status_denom: 'Fallido',
+      });
+      const resultado = await service.crearPagoQR(dtoQR());
+      expect(resultado).toMatchObject({ status: 'failed', error: true });
+      expect(mockOutbox.guardar).toHaveBeenCalledWith(
+        'payment.failed',
+        expect.objectContaining({ orderId: 200 }),
+      );
+    });
+
+    it('devuelve el pago QR existente si la race 23505 encuentra uno con qrCode', async () => {
+      mockPaymentRepo.findOneBy
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(makePayment({ id: 44, qrCode: 'qr-race', idempotencyKey: 'kqr' }));
+      mockPaymentRepo.save.mockRejectedValueOnce({ code: '23505' });
+      const resultado = await service.crearPagoQR(dtoQR({ idempotencyKey: 'kqr' }));
+      expect(resultado).toMatchObject({ paymentId: 44, qrCode: 'qr-race', idempotent: true });
+    });
+
+    it('rechaza con 409 una race QR sin qrCode ni redirect', async () => {
+      mockPaymentRepo.findOneBy
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(makePayment({ id: 45, qrCode: null, redirectUrl: null, idempotencyKey: 'kqr2' }));
+      mockPaymentRepo.save.mockRejectedValueOnce({ code: '23505' });
+      await expect(service.crearPagoQR(dtoQR({ idempotencyKey: 'kqr2' }))).rejects.toThrow(
+        ConflictException,
+      );
+    });
+
+    it('tolera fallo posterior a la aceptación del QR y error no-Error', async () => {
+      mockOutbox.guardar.mockRejectedValueOnce(new Error('outbox'));
+      await expect(service.crearPagoQR(dtoQR())).rejects.toThrow(InternalServerErrorException);
+
+      mockCb.crearPagoQREnzona.mockRejectedValueOnce('boom');
+      await expect(service.crearPagoQR(dtoQR())).rejects.toThrow(InternalServerErrorException);
+    });
+
+    it('invalida IDs Odoo si falla la creación del payment.transaction del QR', async () => {
+      mockCb.crearRegistroOdoo.mockResolvedValueOnce(undefined);
+      mockRedisService.keys.mockResolvedValueOnce(['odoo:resolved:currency_id']);
+      await service.crearPagoQR(dtoQR());
+      expect(mockRedisService.del).toHaveBeenCalled();
+    });
+  });
+
+  describe('crearPagoTransfermovil — ramas adicionales', () => {
+    const dtoTM = (overrides: Partial<CrearPagoDto> = {}): CrearPagoDto =>
+      ({ orderId: 300, amount: 500, method: 'transfermovil', ...overrides }) as CrearPagoDto;
+
+    afterEach(() => {
+      delete process.env.TRANSFERMOVIL_MERCHANT_UUID;
+      delete process.env.ENZONA_MERCHANT_UUID;
+      delete process.env.TRANSFERMOVIL_TERMINAL_ID;
+    });
+
+    it('normaliza MLC→USD, agrega merchant_uuid y toma items de metadata', async () => {
+      process.env.TRANSFERMOVIL_MERCHANT_UUID = 'TM-M';
+      process.env.TRANSFERMOVIL_TERMINAL_ID = '777';
+      const resultado = await service.crearPagoTransfermovil(
+        dtoTM({
+          currency: 'MLC',
+          senderPhone: '55512345',
+          metadata: { items: [{ productId: 1, quantity: 2, price: 250 }] },
+        }),
+      );
+
+      const payload = mockCb.crearPagoTransfermovil.mock.calls[0][0];
+      expect(payload).toMatchObject({
+        currency: 'USD',
+        merchant_uuid: 'TM-M',
+        terminal_id: '777',
+      });
+      expect(mockPaymentRepo.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          senderPhone: '55512345',
+          metadata: expect.objectContaining({ items: [{ productId: 1, quantity: 2, price: 250 }] }),
+        }),
+      );
+      expect(resultado.status).toBe('pending');
+    });
+
+    it('usa ENZONA_MERCHANT_UUID como fallback y omite merchant_uuid si no hay env', async () => {
+      process.env.ENZONA_MERCHANT_UUID = 'ENZ-M';
+      await service.crearPagoTransfermovil(dtoTM());
+      expect(mockCb.crearPagoTransfermovil.mock.calls[0][0].merchant_uuid).toBe('ENZ-M');
+
+      delete process.env.ENZONA_MERCHANT_UUID;
+      mockCb.crearPagoTransfermovil.mockResolvedValueOnce({
+        status: 'pending',
+        links: [{ rel: 'confirm', href: 'https://tm/pay', method: 'REDIRECT' }],
+      });
+      await service.crearPagoTransfermovil(dtoTM({ currency: undefined }));
+      const payload = mockCb.crearPagoTransfermovil.mock.calls[1][0];
+      expect(payload.currency).toBe('CUP');
+      expect(payload).not.toHaveProperty('merchant_uuid');
+      expect(mockPaymentRepo.update).toHaveBeenLastCalledWith(
+        expect.any(Number),
+        expect.objectContaining({ redirectUrl: 'https://tm/pay' }),
+      );
+    });
+
+    it('retorna failed si el circuit breaker TM devuelve error sin mensaje', async () => {
+      mockCb.crearPagoTransfermovil.mockResolvedValueOnce({ error: true });
+      const resultado = await service.crearPagoTransfermovil(dtoTM());
+      expect(resultado).toMatchObject({ status: 'failed', error: true, message: 'Transfermovil no disponible' });
+    });
+
+    it('acepta respuesta TM sin links ni transaction_uuid', async () => {
+      mockCb.crearPagoTransfermovil.mockResolvedValueOnce({});
+      const resultado = await service.crearPagoTransfermovil(dtoTM());
+      expect(resultado).toMatchObject({ enzonaTransactionId: null, redirectUrl: null, status: 'pending' });
+    });
+
+    it('devuelve idempotent si la race 23505 encuentra pago TM con redirectUrl o rechaza si no', async () => {
+      mockPaymentRepo.findOneBy
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(makePayment({ id: 61, redirectUrl: 'https://ok', idempotencyKey: 'ktm' }));
+      mockPaymentRepo.save.mockRejectedValueOnce({ code: '23505' });
+      await expect(service.crearPagoTransfermovil(dtoTM({ idempotencyKey: 'ktm' }))).resolves.toMatchObject({
+        paymentId: 61,
+        idempotent: true,
+      });
+
+      mockPaymentRepo.findOneBy
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(makePayment({ id: 62, redirectUrl: null, qrCode: null, idempotencyKey: 'ktm2' }));
+      mockPaymentRepo.save.mockRejectedValueOnce({ code: '23505' });
+      await expect(service.crearPagoTransfermovil(dtoTM({ idempotencyKey: 'ktm2' }))).rejects.toThrow(
+        ConflictException,
+      );
+    });
+
+    it('tolera fallos posteriores a la aceptación TM y errores no-Error', async () => {
+      mockOutbox.guardar.mockRejectedValueOnce(new Error('outbox'));
+      await expect(service.crearPagoTransfermovil(dtoTM())).rejects.toThrow(InternalServerErrorException);
+
+      mockCb.crearPagoTransfermovil.mockRejectedValueOnce('boom');
+      await expect(service.crearPagoTransfermovil(dtoTM())).rejects.toThrow(InternalServerErrorException);
+    });
+
+    it('invalida los IDs de Odoo si falla el payment.transaction TM', async () => {
+      mockCb.crearRegistroOdoo.mockResolvedValueOnce(null);
+      mockRedisService.keys.mockResolvedValueOnce(['odoo:resolved:currency_id']);
+      await service.crearPagoTransfermovil(dtoTM());
+      expect(mockRedisService.del).toHaveBeenCalled();
+    });
+  });
+
+  describe('obtenerConfiguracionQRStatico — caché y validación (ramas adicionales)', () => {
+    afterEach(() => {
+      delete process.env.ENZONA_FUNDING_SOURCE_UUID;
+      delete process.env.ENZONA_STATIC_QR_VENDOR_ID;
+    });
+
+    it('sirve una configuración cacheada válida sin llamar a EnZona', async () => {
+      mockRedisService.get.mockResolvedValueOnce(
+        JSON.stringify({ qrCodeData: 'cache-qr', qrImageUrl: null, vendorIdentityCode: 'v' }),
+      );
+      await expect(service.obtenerConfiguracionQRStatico()).resolves.toEqual({
+        qrCodeData: 'cache-qr',
+        qrImageUrl: null,
+        vendorIdentityCode: 'v',
+      });
+      expect(mockCb.obtenerQRComercioEnzona).not.toHaveBeenCalled();
+    });
+
+    it('regenera si la caché está corrupta o incompleta', async () => {
+      process.env.ENZONA_STATIC_QR_VENDOR_ID = 'vendor-env';
+      mockRedisService.get.mockResolvedValueOnce('{json-roto');
+      await expect(service.obtenerConfiguracionQRStatico()).resolves.toMatchObject({
+        qrCodeData: 'vendor-env',
+      });
+
+      mockRedisService.get.mockResolvedValueOnce(JSON.stringify({ vendorIdentityCode: 'v' }));
+      await expect(service.obtenerConfiguracionQRStatico()).resolves.toMatchObject({
+        qrCodeData: 'vendor-env',
+      });
+    });
+
+    it('devuelve error genérico si el circuit breaker no trae detalle y falla si no hay QR', async () => {
+      process.env.ENZONA_FUNDING_SOURCE_UUID = 'funding-1';
+      mockCb.obtenerQRComercioEnzona.mockResolvedValueOnce({ error: true });
+      await expect(service.obtenerConfiguracionQRStatico()).rejects.toThrow(/circuito abierto o respuesta inválida/);
+
+      mockCb.obtenerQRComercioEnzona.mockResolvedValueOnce({});
+      await expect(service.obtenerConfiguracionQRStatico()).rejects.toThrow(/ni el código ni la imagen/);
+    });
+  });
+
+  describe('crearPagoQRStatico — ramas adicionales', () => {
+    afterEach(() => {
+      delete process.env.ENZONA_FUNDING_SOURCE_UUID;
+      delete process.env.ENZONA_STATIC_QR_VENDOR_ID;
+    });
+
+    it('retorna el pago existente por idempotencyKey con y sin metadata', async () => {
+      mockPaymentRepo.findOneBy.mockResolvedValueOnce(
+        makePayment({ id: 31, qrCode: 'qr-old', metadata: { qrImageUrl: 'https://img-old' } }),
+      );
+      await expect(
+        service.crearPagoQRStatico({ orderId: 1, amount: 10, idempotencyKey: 'ks' } as CrearPagoDto),
+      ).resolves.toMatchObject({ paymentId: 31, qrCode: 'qr-old', qrImageUrl: 'https://img-old' });
+
+      mockPaymentRepo.findOneBy.mockResolvedValueOnce(
+        makePayment({ id: 32, qrCode: 'qr-old2', metadata: null }),
+      );
+      await expect(
+        service.crearPagoQRStatico({ orderId: 1, amount: 10, idempotencyKey: 'ks2' } as CrearPagoDto),
+      ).resolves.toMatchObject({ paymentId: 32, qrImageUrl: null });
+    });
+
+    it('retorna idempotent si la race 23505 encuentra un pago existente', async () => {
+      process.env.ENZONA_STATIC_QR_VENDOR_ID = 'v';
+      mockPaymentRepo.findOneBy
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(
+          makePayment({ id: 33, qrCode: 'qr-race', metadata: { qrImageUrl: 'img' }, idempotencyKey: 'ks3' }),
+        );
+      mockPaymentRepo.save.mockRejectedValueOnce({ code: '23505' });
+
+      await expect(
+        service.crearPagoQRStatico({ orderId: 1, amount: 10, idempotencyKey: 'ks3' } as CrearPagoDto),
+      ).resolves.toMatchObject({ paymentId: 33, qrCode: 'qr-race', qrImageUrl: 'img' });
+    });
+
+    it('convierte errores de configuración o guardado en 500', async () => {
+      await expect(
+        service.crearPagoQRStatico({ orderId: 1, amount: 10 } as CrearPagoDto),
+      ).rejects.toThrow(InternalServerErrorException);
+    });
+
+    it('invalida IDs de Odoo si falla el payment.transaction del QR estático', async () => {
+      process.env.ENZONA_STATIC_QR_VENDOR_ID = 'v';
+      mockCb.crearRegistroOdoo.mockResolvedValueOnce(null);
+      mockRedisService.keys.mockResolvedValueOnce(['odoo:resolved:currency_id']);
+      await service.crearPagoQRStatico({ orderId: 1, amount: 10 } as CrearPagoDto);
+      expect(mockRedisService.del).toHaveBeenCalled();
+    });
+  });
+
+  describe('procesarWebhookTransfermovil — ramas adicionales', () => {
+    const dtoTM = (overrides: Partial<WebhookPagoDto> = {}): WebhookPagoDto => ({
+      transactionId: 'tm-tx-001',
+      status: 'completed',
+      orderId: 100,
+      amount: 250,
+      ...overrides,
+    });
+
+    it('ignora un webhook TM de transacción desconocida', async () => {
+      mockPaymentRepo.findOneBy.mockResolvedValueOnce(null);
+      const res = await service.procesarWebhookTransfermovil(dtoTM(), 'sig');
+      expect(res).toEqual({ received: true });
+      expect(mockPollingService.registrarWebhookEvent).toHaveBeenCalledWith(
+        expect.objectContaining({ status: 'failed' }),
+      );
+    });
+
+    it('rechaza un webhook TM fuera de ventana temporal', async () => {
+      mockPaymentRepo.findOneBy.mockResolvedValueOnce(makePayment({ method: 'transfermovil' }));
+      mockPollingService.validarVentanaTemporal.mockReturnValueOnce(false);
+      const res = await service.procesarWebhookTransfermovil(dtoTM(), 'sig');
+      expect(res).toEqual({ received: true });
+      expect(mockOutbox.guardar).not.toHaveBeenCalled();
+      expect(mockPollingService.registrarWebhookEvent).toHaveBeenCalledWith(
+        expect.objectContaining({ status: 'rejected_window' }),
+      );
+    });
+
+    it('doble verificación TM marca completed/failed según merchant_op_id', async () => {
+      const pago = makePayment({ method: 'transfermovil', metadata: { merchant_op_id: 'MO-1' } });
+      mockPaymentRepo.findOneBy.mockResolvedValueOnce(pago);
+      mockCb.consultarEstadoTransfermovil.mockResolvedValueOnce({ status_code: 1111 });
+
+      await service.procesarWebhookTransfermovil(dtoTM({ status: 'pending' }), 'sig');
+      expect(mockCb.consultarEstadoTransfermovil).toHaveBeenCalledWith('MO-1');
+      expect(mockOutbox.guardar).toHaveBeenCalledWith(
+        'payment.completed',
+        expect.objectContaining({ orderId: 100 }),
+      );
+
+      mockPaymentRepo.findOneBy.mockResolvedValueOnce(
+        makePayment({ method: 'transfermovil', metadata: { payload: { merchant_op_id: 'MO-2' } } }),
+      );
+      mockCb.consultarEstadoTransfermovil.mockResolvedValueOnce({ status_code: 1112 });
+      await service.procesarWebhookTransfermovil(dtoTM(), 'sig');
+      expect(mockCb.consultarEstadoTransfermovil).toHaveBeenCalledWith('MO-2');
+      expect(mockOutbox.guardar).toHaveBeenLastCalledWith(
+        'payment.failed',
+        expect.objectContaining({ orderId: 100 }),
+      );
+    });
+
+    it('doble verificación TM usa status paid y tolera respuestas nulas/erróneas/desconocidas', async () => {
+      mockPaymentRepo.findOneBy.mockResolvedValueOnce(
+        makePayment({ method: 'transfermovil', metadata: { merchant_op_id: 'MO-3' } }),
+      );
+      mockCb.consultarEstadoTransfermovil.mockResolvedValueOnce({ status_code: 9999 });
+      await service.procesarWebhookTransfermovil(dtoTM({ status: 'pending' }), 'sig');
+      expect(mockOutbox.guardar).not.toHaveBeenCalled();
+
+      mockPaymentRepo.findOneBy.mockResolvedValueOnce(
+        makePayment({ method: 'transfermovil', metadata: { merchant_op_id: 'MO-4' } }),
+      );
+      mockCb.consultarEstadoTransfermovil.mockResolvedValueOnce(null);
+      await service.procesarWebhookTransfermovil(dtoTM(), 'sig');
+      expect(mockOutbox.guardar).toHaveBeenCalledWith('payment.completed', expect.anything());
+
+      mockPaymentRepo.findOneBy.mockResolvedValueOnce(
+        makePayment({ method: 'transfermovil', metadata: { merchant_op_id: 'MO-5' } }),
+      );
+      mockCb.consultarEstadoTransfermovil.mockRejectedValueOnce(new Error('tm caído'));
+      await expect(service.procesarWebhookTransfermovil(dtoTM(), 'sig')).resolves.toEqual({
+        received: true,
+      });
+
+      mockPaymentRepo.findOneBy.mockResolvedValueOnce(
+        makePayment({ method: 'transfermovil', metadata: null }),
+      );
+      await expect(service.procesarWebhookTransfermovil(dtoTM(), 'sig')).resolves.toEqual({
+        received: true,
+      });
+    });
+
+    it('actualiza Odoo, publica, tolera fallos de Odoo y WebSocket', async () => {
+      mockPaymentRepo.findOneBy.mockResolvedValueOnce(makePayment({ method: 'transfermovil' }));
+      mockCb.buscarRegistrosOdoo.mockResolvedValueOnce([{ id: 9 }]);
+      await service.procesarWebhookTransfermovil(dtoTM(), 'sig');
+      expect(mockCb.actualizarRegistroOdoo).toHaveBeenCalledWith('payment.transaction', 9, {
+        state: 'done',
+      });
+
+      mockPaymentRepo.findOneBy.mockResolvedValueOnce(makePayment({ method: 'transfermovil' }));
+      mockCb.buscarRegistrosOdoo.mockRejectedValueOnce(new Error('odoo'));
+      mockPaymentsGateway.notificarPagoCompletado.mockImplementationOnce(() => {
+        throw new Error('ws');
+      });
+      await expect(service.procesarWebhookTransfermovil(dtoTM(), 'sig')).resolves.toEqual({
+        received: true,
+      });
+    });
   });
 });

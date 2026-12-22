@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { BadRequestException } from '@nestjs/common';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { StatsService } from './stats.service';
 import { Order } from './order.entity';
@@ -49,7 +50,9 @@ describe('StatsService', () => {
     orderBy: jest.fn().mockReturnThis(),
     limit: jest.fn().mockReturnThis(),
     innerJoin: jest.fn().mockReturnThis(),
+    setParameters: jest.fn().mockReturnThis(),
     getRawMany: jest.fn().mockResolvedValue(result),
+    getRawOne: jest.fn().mockResolvedValue(null),
   });
 
   const mockOrderRepo = {
@@ -58,17 +61,27 @@ describe('StatsService', () => {
 
   const mockItemRepo = {
     createQueryBuilder: jest.fn(),
+    manager: { query: jest.fn().mockResolvedValue([]) },
+  };
+
+  const mockFunnelRepo = {
+    count: jest.fn(),
+    create: jest.fn((dato) => dato),
+    save: jest.fn(async (dato) => dato),
   };
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    mockItemRepo.manager.query.mockResolvedValue([]);
+    mockFunnelRepo.create.mockImplementation((dato) => dato);
+    mockFunnelRepo.save.mockImplementation(async (dato) => dato);
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         StatsService,
         { provide: getRepositoryToken(Order), useValue: mockOrderRepo },
         { provide: getRepositoryToken(OrderItem), useValue: mockItemRepo },
-        { provide: getRepositoryToken(FunnelEvent), useValue: mockOrderRepo },
+        { provide: getRepositoryToken(FunnelEvent), useValue: mockFunnelRepo },
       ],
     }).compile();
 
@@ -286,6 +299,248 @@ describe('StatsService', () => {
       expect(result.medianaEntregaDias).toBeNull();
       expect(result.porTipo).toEqual([]);
       expect(result.porLocalidad).toEqual([]);
+    });
+
+    it('redondea medianas, usa tipos por defecto y tolera resultados nulos', async () => {
+      const qbResumen = createShippingQb({
+        rawOne: {
+          pedidos: '5',
+          enviados: '3',
+          entregados: '1',
+          medianaEntregaDias: '2.345',
+        },
+      });
+      const qbTipos = createShippingQb({ rawMany: [{ tipo: null, pedidos: null }] });
+      const qbLocalidades = createShippingQb({
+        rawMany: [
+          {
+            localidad: '',
+            pedidos: '4',
+            enviados: '2',
+            entregados: '1',
+            diasEntrega: '1.25',
+          },
+        ],
+      });
+      mockOrderRepo.createQueryBuilder
+        .mockReturnValueOnce(qbResumen)
+        .mockReturnValueOnce(qbTipos)
+        .mockReturnValueOnce(qbLocalidades);
+
+      const result = await service.obtenerMetricasEnvio(0);
+
+      expect(result.tasaEntrega).toBe(33.3);
+      expect(result.medianaEntregaDias).toBe(2.3);
+      expect(result.porTipo).toEqual([{ tipo: 'domicilio', pedidos: 0 }]);
+      expect(result.porLocalidad[0]).toEqual({
+        localidad: 'Sin localidad',
+        pedidos: 4,
+        enviados: 2,
+        entregados: 1,
+        tasaEntrega: 50,
+        diasEntrega: 1.3,
+      });
+    });
+
+    it('tolera listas nulas en tipos y localidades y días fuera de rango', async () => {
+      const qbResumen = createShippingQb({});
+      qbResumen.getRawOne.mockResolvedValueOnce(null as any);
+      const qbTipos = createShippingQb({});
+      qbTipos.getRawMany.mockResolvedValueOnce(null as any);
+      const qbLocalidades = createShippingQb({});
+      qbLocalidades.getRawMany.mockResolvedValueOnce(null as any);
+      mockOrderRepo.createQueryBuilder
+        .mockReturnValueOnce(qbResumen)
+        .mockReturnValueOnce(qbTipos)
+        .mockReturnValueOnce(qbLocalidades);
+
+      const result = await service.obtenerMetricasEnvio(9999);
+
+      expect(result.pedidos).toBe(0);
+      expect(result.porTipo).toEqual([]);
+      expect(result.porLocalidad).toEqual([]);
+    });
+  });
+
+  describe('obtenerTicketPromedio', () => {
+    it('rellena todos los días con el ticket promedio o 0', async () => {
+      mockOrderRepo.createQueryBuilder.mockReturnValue(
+        createMockQb([{ date: today, ticketPromedio: '125.5' }]),
+      );
+
+      const result = await service.obtenerTicketPromedio(3);
+
+      expect(result).toHaveLength(3);
+      expect(result[2]).toEqual({ date: today, ticketPromedio: 125.5 });
+      expect(result[0].ticketPromedio).toBe(0);
+    });
+  });
+
+  describe('obtenerVentasPorMetodoPago', () => {
+    it('agrupa por método de pago y usa etiqueta por defecto', async () => {
+      mockOrderRepo.createQueryBuilder.mockReturnValue(
+        createMockQb([
+          { metodoPago: 'enzona', ordenes: '3', ingresos: '900' },
+          { metodoPago: null, ordenes: '1', ingresos: '100' },
+        ]),
+      );
+
+      const result = await service.obtenerVentasPorMetodoPago();
+
+      expect(result).toEqual([
+        { metodoPago: 'enzona', ordenes: 3, ingresos: 900 },
+        { metodoPago: 'Sin especificar', ordenes: 1, ingresos: 100 },
+      ]);
+    });
+  });
+
+  describe('obtenerIngresosMensuales', () => {
+    it('rellena los meses sin datos con ceros y conserva los presentes', async () => {
+      const ahora = new Date();
+      const actualKey = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}`;
+      mockOrderRepo.createQueryBuilder.mockReturnValue(
+        createMockQb([{ month: actualKey, revenue: '500', orderCount: '4' }]),
+      );
+
+      const result = await service.obtenerIngresosMensuales(2);
+
+      expect(result).toHaveLength(2);
+      expect(result[1]).toEqual({ month: actualKey, revenue: 500, orderCount: 4 });
+      expect(result[0]).toEqual({ month: expect.any(String), revenue: 0, orderCount: 0 });
+    });
+  });
+
+  describe('obtenerResumenKpis', () => {
+    it('convierte los KPIs del query crudo a números', async () => {
+      const qb = createMockQb([]);
+      qb.getRawOne.mockResolvedValueOnce({
+        ventasHoy: '10',
+        ventasMes: '100',
+        ventasMesAnterior: '50',
+        ordenesHoy: '1',
+        ordenesMes: '4',
+        ordenesMesAnterior: '2',
+        ticketPromedioMes: '25',
+      });
+      mockOrderRepo.createQueryBuilder.mockReturnValue(qb);
+
+      await expect(service.obtenerResumenKpis()).resolves.toEqual({
+        ventasHoy: 10,
+        ventasMes: 100,
+        ventasMesAnterior: 50,
+        ordenesHoy: 1,
+        ordenesMes: 4,
+        ordenesMesAnterior: 2,
+        ticketPromedioMes: 25,
+      });
+      expect(qb.setParameters).toHaveBeenCalled();
+    });
+
+    it('devuelve ceros si la consulta no devuelve fila', async () => {
+      mockOrderRepo.createQueryBuilder.mockReturnValue(createMockQb([]));
+
+      await expect(service.obtenerResumenKpis()).resolves.toEqual({
+        ventasHoy: 0,
+        ventasMes: 0,
+        ventasMesAnterior: 0,
+        ordenesHoy: 0,
+        ordenesMes: 0,
+        ordenesMesAnterior: 0,
+        ticketPromedioMes: 0,
+      });
+    });
+  });
+
+  describe('obtenerTopCategorias', () => {
+    it('mapea categorías y usa etiqueta por defecto', async () => {
+      mockItemRepo.manager.query.mockResolvedValueOnce([
+        { categoria: 'Tecnología', totalVendido: '10', ingresos: '1000', ordenes: '3' },
+        { categoria: null, totalVendido: '2', ingresos: '50', ordenes: '1' },
+      ]);
+
+      const result = await service.obtenerTopCategorias(5);
+
+      expect(mockItemRepo.manager.query).toHaveBeenCalledWith(
+        expect.stringContaining('FROM order_items'),
+        ['cancelled', 5],
+      );
+      expect(result).toEqual([
+        { categoria: 'Tecnología', totalVendido: 10, ingresos: 1000, ordenes: 3 },
+        { categoria: 'Sin categoría', totalVendido: 2, ingresos: 50, ordenes: 1 },
+      ]);
+    });
+  });
+
+  describe('registrarEvento', () => {
+    it('guarda un evento válido con todos los campos', async () => {
+      await service.registrarEvento({
+        evento: 'visit',
+        sessionId: 's-1',
+        userId: 7,
+        path: '/catalogo',
+      });
+
+      expect(mockFunnelRepo.create).toHaveBeenCalledWith({
+        eventType: 'visit',
+        sessionId: 's-1',
+        userId: 7,
+        path: '/catalogo',
+      });
+      expect(mockFunnelRepo.save).toHaveBeenCalled();
+    });
+
+    it('completa con null los campos opcionales ausentes', async () => {
+      await service.registrarEvento({ evento: 'cart' });
+
+      expect(mockFunnelRepo.create).toHaveBeenCalledWith({
+        eventType: 'cart',
+        sessionId: null,
+        userId: null,
+        path: null,
+      });
+    });
+
+    it('rechaza un tipo de evento desconocido', async () => {
+      await expect(service.registrarEvento({ evento: 'otro' })).rejects.toThrow(BadRequestException);
+      expect(mockFunnelRepo.save).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('obtenerEmbudo', () => {
+    it('calcula tasas redondeadas a un decimal con compras desde órdenes', async () => {
+      mockFunnelRepo.count
+        .mockResolvedValueOnce(8) // visit
+        .mockResolvedValueOnce(4) // cart
+        .mockResolvedValueOnce(3); // checkout
+      const qb = createMockQb([]);
+      qb.getRawOne.mockResolvedValueOnce({ count: '2' });
+      mockOrderRepo.createQueryBuilder.mockReturnValue(qb);
+
+      const result = await service.obtenerEmbudo(30);
+
+      expect(result).toEqual({
+        visitas: 8,
+        carrito: 4,
+        checkout: 3,
+        compra: 2,
+        tasaVisitaCarrito: 50,
+        tasaCarritoCheckout: 75,
+        tasaCheckoutCompra: 66.7,
+      });
+    });
+
+    it('devuelve tasas 0 cuando no hay etapas anteriores', async () => {
+      mockFunnelRepo.count.mockResolvedValue(0);
+      const qb = createMockQb([]);
+      qb.getRawOne.mockResolvedValueOnce(null);
+      mockOrderRepo.createQueryBuilder.mockReturnValue(qb);
+
+      const result = await service.obtenerEmbudo(7);
+
+      expect(result.compra).toBe(0);
+      expect(result.tasaVisitaCarrito).toBe(0);
+      expect(result.tasaCarritoCheckout).toBe(0);
+      expect(result.tasaCheckoutCompra).toBe(0);
     });
   });
 });

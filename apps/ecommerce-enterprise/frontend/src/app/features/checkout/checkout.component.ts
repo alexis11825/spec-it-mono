@@ -730,16 +730,23 @@ export class CheckoutComponent implements OnDestroy, OnInit {
       }
       this.envioForm.get('notas')?.setValue(orden.notas ?? '');
 
-      this.seleccionarTipoEnvio(orden.tipoEnvio === 'recogida' ? 'recogida' : 'domicilio');
+      const esRecogida = orden.tipoEnvio === 'recogida';
+      // Cargar los puntos antes de seleccionar el tipo evita que
+      // seleccionarTipoEnvio dispare una segunda carga concurrente.
+      if (esRecogida) {
+        await this.cargarPuntosRecogida();
+      }
+      this.seleccionarTipoEnvio(esRecogida ? 'recogida' : 'domicilio');
       if (orden.metodoPago && this.metodosPago.some(m => m.value === orden.metodoPago)) {
         this.metodoPago.set(orden.metodoPago);
       }
 
-      if (this.tipoEnvio() === 'recogida') {
-        await this.cargarPuntosRecogida();
-        if (orden.puntoRecogidaId && this.puntosRecogida().some(p => p.id === orden.puntoRecogidaId)) {
-          this.puntoRecogidaSeleccionadoId.set(orden.puntoRecogidaId);
-        }
+      if (
+        esRecogida &&
+        orden.puntoRecogidaId &&
+        this.puntosRecogida().some(p => p.id === orden.puntoRecogidaId)
+      ) {
+        this.puntoRecogidaSeleccionadoId.set(orden.puntoRecogidaId);
       }
 
       this.pasoActual.set(this.pasoEnvioValido() ? 'pago' : 'envio');
@@ -1088,8 +1095,8 @@ export class CheckoutComponent implements OnDestroy, OnInit {
         description: `Orden No${orden.id}`,
         items: this.cartService.items().map(i => ({
           productId: i.producto.id,
-          name: i.producto.nombre ?? `Producto ${i.producto.id}`,
-          description: i.producto.descripcion ?? i.producto.nombre ?? `Producto ${i.producto.id}`,
+          name: i.producto.nombre || `Producto ${i.producto.id}`,
+          description: i.producto.descripcion || i.producto.nombre || `Producto ${i.producto.id}`,
           quantity: i.cantidad,
           price: i.producto.precio,
           tax: 0,

@@ -147,14 +147,56 @@ describe('CircuitBreakerService', () => {
     it('buscarRegistrosOdoo debería retornar [] si el circuito falla (fallback)', async () => {
       const model = 'product.template';
       const domain = [];
-      
+
       // Hacemos que odoo lance un error para activar el fallback de opossum
       odooService.searchRead.mockRejectedValue(new Error('Odoo down'));
-      
+
       // Forzamos el rechazo para que ejecute el fallback configurado en el constructor
       const result = await service['cbOdooSearchRead'].fire(model, domain);
-      
+
       expect(result).toEqual([]);
+    });
+
+    it('los fallbacks HTTP devuelven null y aceptan URLs http y https', async () => {
+      mockedAxios.get.mockRejectedValueOnce(new Error('down'));
+      await expect(service.httpGet('http://localhost/x')).resolves.toBeNull();
+      mockedAxios.post.mockRejectedValueOnce(new Error('down'));
+      await expect(service.httpPost('https://localhost/x', { a: 1 })).resolves.toBeNull();
+      mockedAxios.patch.mockRejectedValueOnce(new Error('down'));
+      await expect(service.httpPatch('http://localhost/x', { a: 1 })).resolves.toBeNull();
+
+      mockedAxios.get.mockResolvedValueOnce({ data: 'ok' });
+      await expect(service.httpGet('http://localhost/x')).resolves.toEqual({ data: 'ok' });
+      mockedAxios.post.mockResolvedValueOnce({ data: 'ok' });
+      await expect(service.httpPost('http://localhost/x', { a: 1 })).resolves.toEqual({ data: 'ok' });
+    });
+
+    it('los fallbacks Odoo devuelven null, {} o undefined según el método', async () => {
+      odooService.createRecord.mockRejectedValueOnce(new Error('down'));
+      await expect(service.crearRegistroOdoo('res.partner', { name: 'x' })).resolves.toBeNull();
+
+      odooService.updateRecord.mockRejectedValueOnce(new Error('down'));
+      await expect(service.actualizarRegistroOdoo('res.partner', 1, {})).resolves.toBeUndefined();
+
+      odooService.executeMethod.mockRejectedValueOnce(new Error('down'));
+      await expect(service.ejecutarMetodoOdoo('sale.order', 'action_confirm', [1])).resolves.toBeNull();
+    });
+  });
+
+  describe('Eventos del circuit breaker', () => {
+    it('registra los seis eventos de ciclo de vida con su nivel de log', () => {
+      const warn = jest.spyOn(service['logger'], 'warn').mockImplementation(() => undefined);
+      const log = jest.spyOn(service['logger'], 'log').mockImplementation(() => undefined);
+      const breaker: any = service['cbHttpGet'];
+
+      for (const evento of ['open', 'halfOpen', 'close', 'fallback', 'timeout', 'reject']) {
+        breaker.emit(evento);
+      }
+
+      expect(warn).toHaveBeenCalledTimes(4);
+      expect(log).toHaveBeenCalledTimes(2);
+      warn.mockRestore();
+      log.mockRestore();
     });
   });
 });

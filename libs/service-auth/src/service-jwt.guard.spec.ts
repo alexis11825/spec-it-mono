@@ -99,4 +99,35 @@ describe('ServiceJwtGuard', () => {
 
     expect(guard.canActivate(contextoDe(crearRequest('/api/v1/coupons', `Bearer ${token}`)))).toBe(true);
   });
+
+  it('normaliza un sub en formato texto a número', () => {
+    const token = jwt.sign({ sub: '42', email: 'a@b.cu', rol: 'customer' }, SECRET);
+    const request = crearRequest('/api/v1/orders', `Bearer ${token}`);
+
+    expect(guard.canActivate(contextoDe(request))).toBe(true);
+    expect(request.user?.id).toBe(42);
+  });
+
+  it('acepta una petición aunque no traiga url', () => {
+    const token = jwt.sign({ sub: 1, rol: 'customer' }, SECRET);
+    const request = { headers: { authorization: `Bearer ${token}` } } as unknown as FakeRequest;
+
+    expect(guard.canActivate(contextoDe(request))).toBe(true);
+  });
+
+  it('permite el paso si la lista de roles requeridos está vacía', () => {
+    reflector.getAllAndOverride.mockImplementation((key: string) => (key === 'roles' ? [] : undefined));
+    const token = jwt.sign({ sub: 7, rol: 'customer' }, SECRET);
+
+    expect(guard.canActivate(contextoDe(crearRequest('/api/v1/coupons', `Bearer ${token}`)))).toBe(true);
+  });
+
+  it('rechaza con 403 si el token no trae rol y la ruta exige uno', () => {
+    reflector.getAllAndOverride.mockImplementation((key: string) => (key === 'roles' ? ['admin'] : undefined));
+    const token = jwt.sign({ sub: 7 }, SECRET);
+
+    expect(() => guard.canActivate(contextoDe(crearRequest('/api/v1/coupons', `Bearer ${token}`)))).toThrow(
+      ForbiddenException,
+    );
+  });
 });

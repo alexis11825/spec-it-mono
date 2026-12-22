@@ -5,6 +5,7 @@ import { InventorySyncService } from './inventory-sync.service';
 
 const mockInventoryService = {
   findAll: jest.fn(),
+  exportarCsv: jest.fn(),
   findByProductId: jest.fn(),
   syncWithOdoo: jest.fn(),
   procesarReintentosOdoo: jest.fn(),
@@ -33,6 +34,22 @@ describe('InventoryController', () => {
       mockInventoryService.findAll.mockResolvedValueOnce([{ id: 1, productId: 10 }]);
       const result = await controller.findAll();
       expect(result).toEqual([{ id: 1, productId: 10 }]);
+    });
+  });
+
+  describe('exportarCsv', () => {
+    it('envía el CSV con cabeceras de descarga', async () => {
+      mockInventoryService.exportarCsv.mockResolvedValueOnce('product_id\n1');
+      const res = { setHeader: jest.fn(), send: jest.fn() };
+
+      await controller.exportarCsv(res as any);
+
+      expect(res.setHeader).toHaveBeenCalledWith('Content-Type', 'text/csv; charset=utf-8');
+      expect(res.setHeader).toHaveBeenCalledWith(
+        'Content-Disposition',
+        expect.stringContaining('attachment; filename="inventario-'),
+      );
+      expect(res.send).toHaveBeenCalledWith('product_id\n1');
     });
   });
 

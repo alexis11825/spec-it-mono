@@ -8,19 +8,28 @@ import { ITransfermovilService } from './interfaces/transfermovil-service.interf
 const mockFire = jest.fn();
 const mockFallback = jest.fn().mockReturnThis();
 const mockOn = jest.fn().mockReturnThis();
-const mockBreakers: Array<{ nombre?: string; fallbackHandler?: (err: unknown) => unknown }> = [];
+const mockBreakers: Array<{
+  nombre?: string;
+  action?: (...args: any[]) => any;
+  fallbackHandler?: (err: unknown) => unknown;
+  listeners?: Record<string, () => void>;
+}> = [];
 
 jest.mock('opossum', () => {
-  const MockCircuitBreaker = jest.fn().mockImplementation((_action: unknown, options?: { name?: string }) => {
-    const breaker = {
-      nombre: options?.name,
-      fire: mockFire,
-      fallback: mockFallback,
-      on: mockOn,
-    };
-    mockBreakers.push(breaker);
-    return breaker;
-  });
+  const MockCircuitBreaker = jest.fn().mockImplementation(
+    (action: unknown, options?: { name?: string }) => {
+      const breaker = {
+        nombre: options?.name,
+        action: action as (...args: any[]) => any,
+        fire: mockFire,
+        fallback: mockFallback,
+        on: mockOn,
+        listeners: {} as Record<string, () => void>,
+      };
+      mockBreakers.push(breaker);
+      return breaker;
+    },
+  );
   return {
     __esModule: true,
     default: MockCircuitBreaker,
@@ -62,6 +71,10 @@ describe('CircuitBreakerService', () => {
     mockBreakers.length = 0;
     mockFallback.mockImplementation(function (this: any, handler: (err: unknown) => unknown) {
       this.fallbackHandler = handler;
+      return this;
+    });
+    mockOn.mockImplementation(function (this: any, evento: string, handler: () => void) {
+      this.listeners[evento] = handler;
       return this;
     });
 
@@ -205,6 +218,188 @@ describe('CircuitBreakerService', () => {
         expect.stringContaining('Fallo al obtener el QR estático del comercio con EnZona (HTTP 404)'),
       );
       spy.mockRestore();
+    });
+
+    it('el fallback del QR del comercio tolera un error sin mensaje', () => {
+      const breaker = mockBreakers.find((b) => b.nombre === 'EnzonaQRComercio');
+      const spy = jest.spyOn((service as any).logger, 'error').mockImplementation(() => undefined);
+
+      const resultado = breaker!.fallbackHandler!(undefined) as Record<string, unknown>;
+
+      expect(resultado.detalle).toBe('error desconocido');
+      spy.mockRestore();
+    });
+  });
+
+  describe('Métodos públicos adicionales', () => {
+    it('obtenerQRComercioEnzona dispara su circuit breaker', async () => {
+      mockFire.mockResolvedValueOnce({ code: 'qr' });
+      await expect(
+        service.obtenerQRComercioEnzona({ amount: 10, vendorIdentityCode: 'V1' }),
+      ).resolves.toEqual({ code: 'qr' });
+      expect(mockFire).toHaveBeenCalledWith({ amount: 10, vendorIdentityCode: 'V1' });
+    });
+
+    it('consultarEstadoQREnzona dispara su circuit breaker', async () => {
+      mockFire.mockResolvedValueOnce({ status: 'paid' });
+      await expect(service.consultarEstadoQREnzona('qr-1')).resolves.toEqual({ status: 'paid' });
+      expect(mockFire).toHaveBeenCalledWith('qr-1');
+    });
+
+    it('listarPagosEnzona dispara su circuit breaker', async () => {
+      mockFire.mockResolvedValueOnce({ items: [] });
+      await expect(service.listarPagosEnzona({ limit: 5 })).resolves.toEqual({ items: [] });
+      expect(mockFire).toHaveBeenCalledWith({ limit: 5 });
+    });
+
+    it('completarPagoEnzona dispara su circuit breaker', async () => {
+      mockFire.mockResolvedValueOnce({ ok: true });
+      await expect(service.completarPagoEnzona('tx-1')).resolves.toEqual({ ok: true });
+      expect(mockFire).toHaveBeenCalledWith('tx-1');
+    });
+
+    it('refund dispara su circuit breaker con opciones', async () => {
+      mockFire.mockResolvedValueOnce({ refunded: true });
+      await expect(service.refund('tx-1', { amount: 50 })).resolves.toEqual({ refunded: true });
+      expect(mockFire).toHaveBeenCalledWith('tx-1', { amount: 50 });
+    });
+  });
+
+  describe('Acciones internas de cada circuit breaker', () => {
+    const accion = (nombre: string) => {
+      const breaker = mockBreakers.find((b) => b.nombre === nombre);
+      expect(breaker?.action).toBeDefined();
+      return breaker!.action!;
+    };
+
+    beforeEach(() => {
+      Object.values(mockEnzonaService).forEach((fn) => (fn as jest.Mock).mockReset());
+      Object.values(mockTransfermovilService).forEach((fn) => (fn as jest.Mock).mockReset());
+      Object.values(mockOdooService).forEach((fn: any) => fn.mockReset());
+    });
+
+    it('las acciones de EnZona delegan en IEnzonaService', async () => {
+      mockEnzonaService.crearPago.mockResolvedValue({ ok: 'pago' });
+      mockEnzonaService.crearPagoQR.mockResolvedValue({ ok: 'qr' });
+      mockEnzonaService.obtenerQRComercio.mockResolvedValue({ code: 'c' });
+      mockEnzonaService.obtenerEstadoPago.mockResolvedValue({ status: 'paid' });
+      mockEnzonaService.consultarEstadoQR.mockResolvedValue({ status: 'qr-paid' });
+      mockEnzonaService.listarPagos.mockResolvedValue({ items: [1] });
+      mockEnzonaService.completarPago.mockResolvedValue({ ok: true });
+      mockEnzonaService.refund.mockResolvedValue({ refunded: true });
+      mockEnzonaService.validarFirma.mockReturnValue(true);
+
+      await expect(accion('EnzonaCrearPago')({ amount: 1 })).resolves.toEqual({ ok: 'pago' });
+      await expect(accion('EnzonaCrearPagoQR')({ amount: 2 })).resolves.toEqual({ ok: 'qr' });
+      await expect(accion('EnzonaQRComercio')({ amount: 3 })).resolves.toEqual({ code: 'c' });
+      await expect(accion('EnzonaObtenerEstado')('p-1')).resolves.toEqual({ status: 'paid' });
+      await expect(accion('EnzonaConsultarEstadoPago')('tx-1')).resolves.toEqual({ status: 'paid' });
+      await expect(accion('EnzonaConsultarEstadoQR')('qr-1')).resolves.toEqual({ status: 'qr-paid' });
+      await expect(accion('EnzonaListarPagos')({ limit: 1 })).resolves.toEqual({ items: [1] });
+      await expect(accion('EnzonaCompletarPago')('tx-2')).resolves.toEqual({ ok: true });
+      await expect(accion('EnzonaRefund')('tx-3', { amount: 10 })).resolves.toEqual({ refunded: true });
+      await expect(accion('EnzonaValidarFirma')('body', 'sig')).resolves.toBe(true);
+
+      expect(mockEnzonaService.crearPago).toHaveBeenCalledWith({ amount: 1 });
+      expect(mockEnzonaService.obtenerQRComercio).toHaveBeenCalledWith({ amount: 3 });
+      expect(mockEnzonaService.obtenerEstadoPago).toHaveBeenCalledWith('p-1');
+      expect(mockEnzonaService.obtenerEstadoPago).toHaveBeenCalledWith('tx-1');
+      expect(mockEnzonaService.consultarEstadoQR).toHaveBeenCalledWith('qr-1');
+      expect(mockEnzonaService.listarPagos).toHaveBeenCalledWith({ limit: 1 });
+      expect(mockEnzonaService.completarPago).toHaveBeenCalledWith('tx-2');
+      expect(mockEnzonaService.refund).toHaveBeenCalledWith('tx-3', { amount: 10 });
+      expect(mockEnzonaService.validarFirma).toHaveBeenCalledWith('body', 'sig');
+    });
+
+    it('las acciones de Transfermovil delegan en ITransfermovilService', async () => {
+      mockTransfermovilService.crearPago.mockResolvedValue({ ok: 'tm' });
+      mockTransfermovilService.obtenerEstadoPago.mockResolvedValue({ status: 'paid' });
+      mockTransfermovilService.validarFirma.mockReturnValue(true);
+
+      await expect(accion('TransfermovilCrearPago')({ amount: 1 })).resolves.toEqual({ ok: 'tm' });
+      await expect(accion('TransfermovilObtenerEstado')('op-1')).resolves.toEqual({ status: 'paid' });
+      await expect(accion('TransfermovilValidarFirma')('body', 'sig')).resolves.toBe(true);
+
+      expect(mockTransfermovilService.crearPago).toHaveBeenCalledWith({ amount: 1 });
+      expect(mockTransfermovilService.obtenerEstadoPago).toHaveBeenCalledWith('op-1');
+      expect(mockTransfermovilService.validarFirma).toHaveBeenCalledWith('body', 'sig');
+    });
+
+    it('las acciones de Odoo delegan en OdooService', async () => {
+      mockOdooService.createRecord.mockResolvedValue(7);
+      mockOdooService.searchRead.mockResolvedValue([{ id: 1 }]);
+      mockOdooService.updateRecord.mockResolvedValue(true);
+
+      await expect(accion('OdooCreateRecord')('res.partner', { name: 'A' })).resolves.toBe(7);
+      await expect(accion('OdooSearchRead')('res.partner', [])).resolves.toEqual([{ id: 1 }]);
+      await expect(accion('OdooUpdateRecord')('res.partner', 7, { name: 'B' })).resolves.toBe(true);
+
+      expect(mockOdooService.createRecord).toHaveBeenCalledWith('res.partner', { name: 'A' });
+      expect(mockOdooService.searchRead).toHaveBeenCalledWith('res.partner', []);
+      expect(mockOdooService.updateRecord).toHaveBeenCalledWith('res.partner', 7, { name: 'B' });
+    });
+  });
+
+  describe('Fallbacks de todos los circuit breakers', () => {
+    const fallback = (nombre: string) => {
+      const breaker = mockBreakers.find((b) => b.nombre === nombre);
+      expect(breaker?.fallbackHandler).toBeDefined();
+      return breaker!.fallbackHandler!;
+    };
+
+    it('devuelve el objeto de indisponibilidad en los fallbacks de escritura', () => {
+      for (const nombre of [
+        'EnzonaCrearPago',
+        'EnzonaCrearPagoQR',
+        'EnzonaCompletarPago',
+        'EnzonaRefund',
+        'TransfermovilCrearPago',
+      ]) {
+        const resultado = fallback(nombre)(new Error('caído')) as Record<string, unknown>;
+        expect(resultado.error).toBe(true);
+        expect(resultado.circuito).toBe('abierto');
+      }
+    });
+
+    it('devuelve null en los fallbacks de lectura', () => {
+      for (const nombre of [
+        'EnzonaObtenerEstado',
+        'EnzonaConsultarEstadoPago',
+        'EnzonaConsultarEstadoQR',
+        'EnzonaListarPagos',
+        'TransfermovilObtenerEstado',
+        'OdooCreateRecord',
+      ]) {
+        expect(fallback(nombre)(new Error('caído'))).toBeNull();
+      }
+    });
+
+    it('devuelve false en los fallbacks de validación de firma', () => {
+      expect(fallback('EnzonaValidarFirma')(new Error('x'))).toBe(false);
+      expect(fallback('TransfermovilValidarFirma')(new Error('x'))).toBe(false);
+    });
+
+    it('devuelve [] en la búsqueda Odoo y undefined en la actualización', () => {
+      expect(fallback('OdooSearchRead')(new Error('x'))).toEqual([]);
+      expect(fallback('OdooUpdateRecord')(new Error('x'))).toBeUndefined();
+    });
+  });
+
+  describe('Logging de eventos del circuit breaker', () => {
+    it('registra los seis eventos de ciclo de vida', () => {
+      const breaker = mockBreakers[0];
+      const warn = jest.spyOn((service as any).logger, 'warn').mockImplementation(() => undefined);
+      const log = jest.spyOn((service as any).logger, 'log').mockImplementation(() => undefined);
+
+      for (const evento of ['open', 'halfOpen', 'close', 'fallback', 'timeout', 'reject']) {
+        expect(typeof breaker.listeners?.[evento]).toBe('function');
+        breaker.listeners![evento]();
+      }
+
+      expect(warn).toHaveBeenCalledTimes(4);
+      expect(log).toHaveBeenCalledTimes(2);
+      warn.mockRestore();
+      log.mockRestore();
     });
   });
 });

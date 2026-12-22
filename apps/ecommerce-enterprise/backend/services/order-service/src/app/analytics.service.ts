@@ -308,7 +308,13 @@ export class AnalyticsService {
   }
 
   private isoDia(fecha: Date): string {
-    return fecha.toISOString().split('T')[0];
+    // Día calendario local: rango() construye las ventanas con medianoche
+    // local, así que formatear en UTC desplazaba la serie diaria un día fuera
+    // de UTC y el día en curso quedaba fuera de sus etiquetas.
+    const y = fecha.getFullYear();
+    const m = String(fecha.getMonth() + 1).padStart(2, '0');
+    const d = String(fecha.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
   }
 
   private num(valor: unknown): number {

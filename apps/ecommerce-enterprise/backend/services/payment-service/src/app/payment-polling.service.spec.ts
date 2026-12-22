@@ -199,4 +199,386 @@ describe('PaymentPollingService', () => {
       expect(mockWebhookRepo.save).toHaveBeenCalledWith(expect.objectContaining({ intentos: 3 }));
     });
   });
+
+  describe('verificarPagosPendientes — ramas restantes', () => {
+    const pago = (overrides: Record<string, unknown> = {}) => ({
+      id: 1,
+      orderId: 100,
+      status: 'pending',
+      method: 'enzona',
+      enzonaTransactionId: 'enz-123',
+      createdAt: new Date(Date.now() - 15 * 60 * 1000),
+      metadata: { items: [{ productId: 1 }] },
+      ...overrides,
+    });
+
+    beforeEach(() => {
+      mockVerification.verificarEstado.mockReset();
+      mockVerification.finalizar.mockReset();
+    });
+
+    it('ignora pagos sin referencia de pago y los del QR estático', async () => {
+      mockPaymentRepo.find.mockResolvedValueOnce([
+        pago({ id: 1, enzonaTransactionId: null, qrCode: null }),
+        pago({ id: 2, method: 'enzona_qr_statico' }),
+      ]);
+
+      await service.verificarPagosPendientes();
+
+      expect(mockVerification.verificarEstado).not.toHaveBeenCalled();
+    });
+
+    it('ignora pagos recientes (<10 min)', async () => {
+      mockPaymentRepo.find.mockResolvedValueOnce([
+        pago({ createdAt: new Date(Date.now() - 2 * 60 * 1000) }),
+      ]);
+      await service.verificarPagosPendientes();
+      expect(mockVerification.verificarEstado).not.toHaveBeenCalled();
+    });
+
+    it('marca failed a los >60 min cuando el estado no cambió', async () => {
+      mockPaymentRepo.find.mockResolvedValueOnce([
+        pago({
+          createdAt: new Date(Date.now() - 61 * 60 * 1000),
+          metadata: undefined,
+        }),
+      ]);
+      mockVerification.verificarEstado.mockResolvedValueOnce('pending');
+
+      await service.verificarPagosPendientes();
+
+      expect(mockVerification.finalizar).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 1 }),
+        'failed',
+        { source: 'polling_60min_failed', items: undefined },
+      );
+    });
+
+    it('captura el error de la verificación en pagos de 10 a 60 min sin finalizar', async () => {
+      mockPaymentRepo.find.mockResolvedValueOnce([pago()]);
+      mockVerification.verificarEstado.mockRejectedValueOnce(new Error('timeout'));
+
+      await service.verificarPagosPendientes();
+
+      expect(mockVerification.finalizar).not.toHaveBeenCalled();
+    });
+
+    it('incluye los items de metadata al finalizar en 10-60 min', async () => {
+      mockPaymentRepo.find.mockResolvedValueOnce([pago()]);
+      mockVerification.verificarEstado.mockResolvedValueOnce('completed');
+
+      await service.verificarPagosPendientes();
+
+      expect(mockVerification.finalizar).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 1 }),
+        'completed',
+        { source: 'polling_pending', items: [{ productId: 1 }] },
+      );
+    });
+  });
+
+  describe('verificarPagosPendientesVerificacion — ramas restantes', () => {
+    beforeEach(() => {
+      mockVerification.verificarEstado.mockReset();
+      mockVerification.finalizar.mockReset();
+    });
+
+    it('ignora pagos sin referencia y QR estático sin transaction_uuid', async () => {
+      mockPaymentRepo.find.mockResolvedValueOnce([
+        { id: 1, orderId: 1, status: 'pending_verification', qrCode: null, enzonaTransactionId: null },
+        {
+          id: 2,
+          orderId: 2,
+          status: 'pending_verification',
+          method: 'enzona_qr_statico',
+          enzonaTransactionId: null,
+        },
+      ]);
+      await service.verificarPagosPendientesVerificacion();
+      expect(mockVerification.verificarEstado).not.toHaveBeenCalled();
+    });
+
+    it('procesa el QR estático cuando ya tiene transaction_uuid', async () => {
+      mockPaymentRepo.find.mockResolvedValueOnce([
+        {
+          id: 3,
+          orderId: 3,
+          status: 'pending_verification',
+          method: 'enzona_qr_statico',
+          enzonaTransactionId: 'tx-qr',
+          metadata: undefined,
+        },
+      ]);
+      mockVerification.verificarEstado.mockResolvedValueOnce('completed');
+
+      await service.verificarPagosPendientesVerificacion();
+
+      expect(mockVerification.finalizar).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 3 }),
+        'completed',
+        { source: 'polling_pending_verification', items: undefined },
+      );
+    });
+
+    it('no finaliza si la verificación devuelve null o el mismo estado', async () => {
+      mockPaymentRepo.find.mockResolvedValueOnce([
+        { id: 4, orderId: 4, status: 'pending_verification', enzonaTransactionId: 'tx', metadata: {} },
+      ]);
+      mockVerification.verificarEstado.mockResolvedValueOnce(null);
+      await service.verificarPagosPendientesVerificacion();
+      expect(mockVerification.finalizar).not.toHaveBeenCalled();
+
+      mockPaymentRepo.find.mockResolvedValueOnce([
+        { id: 5, orderId: 5, status: 'pending_verification', enzonaTransactionId: 'tx', metadata: {} },
+      ]);
+      mockVerification.verificarEstado.mockResolvedValueOnce('pending_verification');
+      await service.verificarPagosPendientesVerificacion();
+      expect(mockVerification.finalizar).not.toHaveBeenCalled();
+    });
+
+    it('registra advertencia si la verificación lanza error', async () => {
+      mockPaymentRepo.find.mockResolvedValueOnce([
+        { id: 6, orderId: 6, status: 'pending_verification', enzonaTransactionId: 'tx', metadata: {} },
+      ]);
+      mockVerification.verificarEstado.mockRejectedValueOnce(new Error('red caída'));
+      await expect(service.verificarPagosPendientesVerificacion()).resolves.toBeUndefined();
+    });
+  });
+
+  describe('reconciliarPagosQRStatico', () => {
+    const pagoQr = (overrides: Record<string, unknown> = {}) => ({
+      id: 11,
+      orderId: 501,
+      status: 'pending',
+      method: 'enzona_qr_statico',
+      amount: 100,
+      currency: 'CUP',
+      enzonaTransactionId: null,
+      qrCode: 'QR-1',
+      createdAt: new Date(Date.now() - 5 * 60_000),
+      metadata: { items: [{ productId: 9, quantity: 1 }] },
+      ...overrides,
+    });
+
+    const candidato = (overrides: Record<string, unknown> = {}) => ({
+      transaction_uuid: 'uuid-1',
+      merchant_op_id: 'op-1',
+      transaction_code: '1504',
+      amount: { total: '100' },
+      ...overrides,
+    });
+
+    const qb = (affected: number | undefined | null) => ({
+      update: jest.fn().mockReturnThis(),
+      set: jest.fn().mockReturnThis(),
+      where: jest.fn().mockReturnThis(),
+      execute: jest.fn().mockResolvedValue({ affected }),
+    });
+
+    beforeEach(() => {
+      mockPaymentRepo.find.mockReset();
+      mockPaymentRepo.createQueryBuilder.mockReset();
+      mockVerification.verificarEstado.mockReset();
+      mockVerification.finalizar.mockReset();
+      mockStaticQrService.estaIgnorada.mockReset();
+      mockStaticQrService.estaIgnorada.mockResolvedValue(false);
+      mockStaticQrService.registrarRecibido.mockReset();
+      delete process.env.ENZONA_STATIC_QR_WINDOW_MINUTES;
+    });
+
+    afterEach(() => {
+      delete process.env.ENZONA_STATIC_QR_WINDOW_MINUTES;
+    });
+
+    it('no consulta EnZona si no hay pagos QR objetivo', async () => {
+      mockPaymentRepo.find.mockResolvedValueOnce([pagoQr({ enzonaTransactionId: 'ya-tx' })]);
+      await service.reconciliarPagosQRStatico();
+      expect(mockCircuitBreaker.listarPagosEnzona).not.toHaveBeenCalled();
+    });
+
+    it('no consulta EnZona si el pago QR es demasiado reciente', async () => {
+      mockPaymentRepo.find.mockResolvedValueOnce([pagoQr({ createdAt: new Date() })]);
+      await service.reconciliarPagosQRStatico();
+      expect(mockCircuitBreaker.listarPagosEnzona).not.toHaveBeenCalled();
+    });
+
+    it('reconcilia un único candidato válido, finaliza si está completado y registra el pago', async () => {
+      const pago = pagoQr();
+      mockPaymentRepo.find.mockResolvedValueOnce([pago]);
+      mockPaymentRepo.find.mockResolvedValueOnce([
+        { enzonaTransactionId: null },
+        { enzonaTransactionId: 'uuid-usada' },
+      ]);
+      mockCircuitBreaker.listarPagosEnzona.mockResolvedValueOnce({
+        payments: [
+          candidato({ transaction_uuid: '', transaction_code: '1504' }),
+          candidato({ transaction_uuid: 'uuid-usada', transaction_code: '1504' }),
+          candidato({ transaction_uuid: 'mal-codigo', transaction_code: '9999' }),
+          candidato({ transaction_uuid: 'mal-monto', transaction_code: '1505', amount: { total: '99' } }),
+          candidato({ transaction_uuid: 'monto-no-num', transaction_code: '1505', amount: { total: 'abc' } }),
+          candidato({ transaction_uuid: 'sin-importe', transaction_code: '1504', amount: undefined }),
+          candidato({
+            transaction_uuid: 'fecha-fuera',
+            transaction_code: '1504',
+            transaction_created_at: new Date(Date.now() - 90 * 60_000).toISOString(),
+          }),
+          candidato({ transaction_uuid: 'uuid-1', merchant_op_id: 77, transaction_code: '1505' }),
+        ],
+      });
+      const builder = qb(1);
+      mockPaymentRepo.createQueryBuilder.mockReturnValueOnce(builder);
+      mockVerification.verificarEstado.mockResolvedValueOnce('completed');
+
+      await service.reconciliarPagosQRStatico();
+
+      expect(mockCircuitBreaker.listarPagosEnzona).toHaveBeenCalledWith(
+        expect.objectContaining({ limit: 200, offset: 0, startDate: expect.any(String), endDate: expect.any(String) }),
+      );
+      expect(mockPaymentRepo.createQueryBuilder).toHaveBeenCalled();
+      expect(mockVerification.verificarEstado).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 11, enzonaTransactionId: 'uuid-1' }),
+      );
+      expect(mockVerification.finalizar).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 11 }),
+        'completed',
+        { source: 'reconciliacion_qr_statico', items: [{ productId: 9, quantity: 1 }] },
+      );
+      expect(mockStaticQrService.registrarRecibido).toHaveBeenCalledWith(
+        expect.objectContaining({
+          transactionId: 'uuid-1',
+          amount: 100,
+          currency: 'CUP',
+          merchantOpId: '77',
+          status: 'assigned',
+          paymentId: 11,
+          orderId: 501,
+        }),
+      );
+    });
+
+    it('acepta respuestas con data/items/results y descarta respuestas vacías o sin lista', async () => {
+      for (const respuesta of [null, {}, { payments: 'no-lista' }, { data: [] }, { items: [] }, { results: [] }]) {
+        mockPaymentRepo.find.mockReset();
+        mockPaymentRepo.find.mockResolvedValueOnce([pagoQr()]);
+        mockCircuitBreaker.listarPagosEnzona.mockResolvedValueOnce(respuesta as any);
+        await service.reconciliarPagosQRStatico();
+        expect(mockPaymentRepo.find).toHaveBeenCalledTimes(1);
+      }
+
+      for (const clave of ['data', 'items', 'results']) {
+        mockPaymentRepo.find.mockReset();
+        mockPaymentRepo.createQueryBuilder.mockReset();
+        mockPaymentRepo.find.mockResolvedValueOnce([pagoQr()]);
+        mockPaymentRepo.find.mockResolvedValueOnce([]);
+        mockCircuitBreaker.listarPagosEnzona.mockResolvedValueOnce({
+          [clave]: [candidato({ transaction_created_at: new Date().toISOString() })],
+        });
+        mockPaymentRepo.createQueryBuilder.mockReturnValueOnce(qb(1));
+        mockVerification.verificarEstado.mockResolvedValueOnce('pending');
+
+        await service.reconciliarPagosQRStatico();
+        // Aunque el estado no sea terminal, el pago se registra como recibido.
+        expect(mockStaticQrService.registrarRecibido).toHaveBeenCalled();
+      }
+    });
+
+    it('deja para conciliación manual si hay más de un candidato', async () => {
+      mockPaymentRepo.find.mockResolvedValueOnce([pagoQr()]);
+      mockPaymentRepo.find.mockResolvedValueOnce([]);
+      mockCircuitBreaker.listarPagosEnzona.mockResolvedValueOnce({
+        payments: [candidato({ transaction_uuid: 'a' }), candidato({ transaction_uuid: 'b' })],
+      });
+
+      await service.reconciliarPagosQRStatico();
+
+      expect(mockPaymentRepo.createQueryBuilder).not.toHaveBeenCalled();
+      expect(mockStaticQrService.registrarRecibido).not.toHaveBeenCalled();
+    });
+
+    it('ignora el candidato si el pago ya está marcado como ignorado', async () => {
+      mockPaymentRepo.find.mockResolvedValueOnce([pagoQr()]);
+      mockPaymentRepo.find.mockResolvedValueOnce([]);
+      mockCircuitBreaker.listarPagosEnzona.mockResolvedValueOnce({ payments: [candidato()] });
+      mockStaticQrService.estaIgnorada.mockResolvedValueOnce(true);
+
+      await service.reconciliarPagosQRStatico();
+
+      expect(mockStaticQrService.estaIgnorada).toHaveBeenCalledWith('uuid-1');
+      expect(mockPaymentRepo.createQueryBuilder).not.toHaveBeenCalled();
+    });
+
+    it('no continúa si otra instancia ya reclamó el pago (affected 0 o ausente)', async () => {
+      for (const affected of [0, undefined]) {
+        mockPaymentRepo.find.mockReset();
+        mockPaymentRepo.createQueryBuilder.mockReset();
+        mockPaymentRepo.find.mockResolvedValueOnce([pagoQr()]);
+        mockPaymentRepo.find.mockResolvedValueOnce([]);
+        mockCircuitBreaker.listarPagosEnzona.mockResolvedValueOnce({ payments: [candidato()] });
+        mockPaymentRepo.createQueryBuilder.mockReturnValueOnce(qb(affected));
+
+        await service.reconciliarPagosQRStatico();
+
+        expect(mockVerification.verificarEstado).not.toHaveBeenCalled();
+        expect(mockStaticQrService.registrarRecibido).not.toHaveBeenCalled();
+      }
+    });
+
+    it('finaliza como failed si EnZona confirma el fallo y acepta ventana configurada o inválida', async () => {
+      process.env.ENZONA_STATIC_QR_WINDOW_MINUTES = '120';
+      mockPaymentRepo.find.mockResolvedValueOnce([pagoQr({ metadata: undefined })]);
+      mockPaymentRepo.find.mockResolvedValueOnce([]);
+      mockCircuitBreaker.listarPagosEnzona.mockResolvedValueOnce({ payments: [candidato()] });
+      mockPaymentRepo.createQueryBuilder.mockReturnValueOnce(qb(1));
+      mockVerification.verificarEstado.mockResolvedValueOnce('failed');
+
+      await service.reconciliarPagosQRStatico();
+
+      expect(mockVerification.finalizar).toHaveBeenCalledWith(expect.objectContaining({ id: 11 }), 'failed', {
+        source: 'reconciliacion_qr_statico',
+        items: undefined,
+      });
+
+      process.env.ENZONA_STATIC_QR_WINDOW_MINUTES = 'no-numero';
+      mockPaymentRepo.find.mockReset();
+      mockPaymentRepo.find.mockResolvedValueOnce([pagoQr()]);
+      mockPaymentRepo.find.mockResolvedValueOnce([]);
+      mockCircuitBreaker.listarPagosEnzona.mockResolvedValueOnce({ payments: [candidato()] });
+      mockPaymentRepo.createQueryBuilder.mockReturnValueOnce(qb(1));
+      mockVerification.verificarEstado.mockResolvedValueOnce('pending');
+
+      await service.reconciliarPagosQRStatico();
+      expect(mockStaticQrService.registrarRecibido).toHaveBeenCalled();
+    });
+
+    it('rechaza una ventana no positiva y usa 60 minutos', async () => {
+      process.env.ENZONA_STATIC_QR_WINDOW_MINUTES = '-5';
+      mockPaymentRepo.find.mockResolvedValueOnce([pagoQr()]);
+      mockPaymentRepo.find.mockResolvedValueOnce([]);
+      mockCircuitBreaker.listarPagosEnzona.mockResolvedValueOnce({ payments: [] });
+
+      await service.reconciliarPagosQRStatico();
+      expect(mockCircuitBreaker.listarPagosEnzona).toHaveBeenCalled();
+    });
+  });
+
+  describe('registrarWebhookEvent — valores por defecto', () => {
+    it('rellena con null/false/0 los campos opcionales ausentes', async () => {
+      const event = { id: 2 };
+      mockWebhookRepo.create.mockReturnValueOnce(event);
+      mockWebhookRepo.save.mockResolvedValueOnce(event);
+
+      await service.registrarWebhookEvent({ transactionId: 'tx-min', status: 'failed' });
+
+      expect(mockWebhookRepo.create).toHaveBeenCalledWith({
+        transactionId: 'tx-min',
+        status: 'failed',
+        orderId: null,
+        payload: null,
+        signatureValid: false,
+        processingTimeMs: null,
+        errorMessage: null,
+        intentos: 0,
+      });
+    });
+  });
 });

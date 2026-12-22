@@ -14,6 +14,11 @@ describe('StatsController', () => {
     obtenerVentasPorLocalidad: jest.fn(),
     obtenerVentasPorMetodoPago: jest.fn(),
     obtenerMetricasEnvio: jest.fn(),
+    obtenerIngresosMensuales: jest.fn(),
+    obtenerResumenKpis: jest.fn(),
+    obtenerEmbudo: jest.fn(),
+    registrarEvento: jest.fn(),
+    obtenerTopCategorias: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -117,6 +122,52 @@ describe('StatsController', () => {
       const result = await controller.obtenerMetricasEnvio('90');
       expect(service.obtenerMetricasEnvio).toHaveBeenCalledWith(90);
       expect(result).toEqual(mockResult);
+    });
+  });
+
+  describe('obtenerIngresosMensuales', () => {
+    it('usa 12 meses por defecto y respeta months', async () => {
+      mockStatsService.obtenerIngresosMensuales.mockResolvedValue([]);
+      await controller.obtenerIngresosMensuales();
+      expect(service.obtenerIngresosMensuales).toHaveBeenLastCalledWith(12);
+      await controller.obtenerIngresosMensuales('6');
+      expect(service.obtenerIngresosMensuales).toHaveBeenLastCalledWith(6);
+    });
+  });
+
+  describe('obtenerResumenKpis', () => {
+    it('delega en el servicio', async () => {
+      mockStatsService.obtenerResumenKpis.mockResolvedValue({ ventasHoy: 1 });
+      await expect(controller.obtenerResumenKpis()).resolves.toEqual({ ventasHoy: 1 });
+    });
+  });
+
+  describe('obtenerEmbudo', () => {
+    it('usa 30 días por defecto y respeta days', async () => {
+      mockStatsService.obtenerEmbudo.mockResolvedValue({});
+      await controller.obtenerEmbudo();
+      expect(service.obtenerEmbudo).toHaveBeenLastCalledWith(30);
+      await controller.obtenerEmbudo('7');
+      expect(service.obtenerEmbudo).toHaveBeenLastCalledWith(7);
+    });
+  });
+
+  describe('registrarEvento', () => {
+    it('delega el DTO en el servicio', async () => {
+      const dto = { evento: 'visit', sessionId: 's-1' } as any;
+      mockStatsService.registrarEvento.mockResolvedValue(undefined);
+      await controller.registrarEvento(dto);
+      expect(service.registrarEvento).toHaveBeenCalledWith(dto);
+    });
+  });
+
+  describe('obtenerTopCategorias', () => {
+    it('usa 10 categorías por defecto y respeta limit', async () => {
+      mockStatsService.obtenerTopCategorias.mockResolvedValue([]);
+      await controller.obtenerTopCategorias();
+      expect(service.obtenerTopCategorias).toHaveBeenLastCalledWith(10);
+      await controller.obtenerTopCategorias('3');
+      expect(service.obtenerTopCategorias).toHaveBeenLastCalledWith(3);
     });
   });
 });
