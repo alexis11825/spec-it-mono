@@ -1,0 +1,193 @@
+# Runbook — Rotación de credenciales (ítem 0.1 del plan de mejora)
+
+**Estado:** pendiente de ejecución (acción del usuario). Este documento prepara el
+procedimiento y la checklist; no se han rotado credenciales reales desde el repositorio.
+**Última revisión:** 22/12/2026
+**Ítems del plan relacionados:** 0.1 (rotación de credenciales), 0.5 (nada sensible versionado)
+**Referencias:** [SECURITY.md](./SECURITY.md) §3 (rotación de secrets JWT sin downtime),
+[PLAN_MEJORA_ECOMMERCE_ENTERPRISE.md](./PLAN_MEJORA_ECOMMERCE_ENTERPRISE.md), evaluación
+[EVALUACION_FASES_0_A_5_2026-12-22.md](./EVALUACION_FASES_0_A_5_2026-12-22.md).
+
+> **Regla de oro:** los valores nuevos nunca se escriben en este documento, en el repositorio, en
+> commits, en capturas ni en el chat. Van directos al gestor de secretos del entorno
+> (`.env.staging`/`.env.production` en el servidor o `Secret` de k8s) y a la checklist solo se anota
+> fecha y responsable.
+
+---
+
+## 1. Estado verificado el 22/12/2026
+
+| Comprobación | Resultado |
+|---|---|
+| `.env` local (ignorado por Git) | Sin valores reales: todas las variables sensibles están vacías; solo hay constantes no sensibles (`TRANSFERMOVIL_BANK`, `TRANSFERMOVIL_CURRENCY`) y una línea suelta sin clave (`U6TbRw=…`). Se puede borrar esa línea y rellenar `.env` solo si se levanta el entorno en local. |
+| `.env.staging` / `.env.production` | **No existen en esta máquina**; viven en los servidores de despliegue. |
+| `k8s/secrets.example.yaml` | Solo contiene placeholders `CHANGE_ME`; el `Secret` real `ecommerce-secrets` se crea fuera del repo. |
+| `git ls-files` | El único `.env*` versionado es `.env.example`; el historial nunca tuvo secretos (ítem 0.5 ✅). |
+| Odoo local | Escucha en `localhost:8069`; no hay credenciales de administrador en `.env` para revocar/crear API keys desde aquí. |
+| CLI de GitHub / remoto | Sin `gh`, sin token y sin remoto configurado (ítem 0.7 pendiente, ver sección 6). |
+
+**Por qué hay que rotar:** la clave API de Odoo estuvo escrita en claro en
+`scripts/list-wh-stock.ts` hasta la Fase 0 (se pasó a leer `ODOO_USER`/`ODOO_API_KEY` del entorno;
+nunca llegó al historial de Git) y durante la Fase 1 se identificaron credenciales de EnZona en
+archivos `.env.production`/`.env.staging` de otros entornos. Aunque el árbol y el historial están
+limpios a día de hoy, una credencial que estuvo en texto plano se considera comprometida.
+
+---
+
+## 2. Inventario de credenciales a rotar
+
+| Credencial | Variables | Dónde vive | Rotarla en |
+|---|---|---|---|
+| API key de Odoo | `ODOO_API_KEY` (usuario `alexis11824@gmail.com`) | `.env` local, `.env.staging`/`.env.production`, `Secret` k8s `ecommerce-secrets` | Odoo → Mi perfil → Seguridad de la cuenta → Claves API |
+| Secrets JWT | `JWT_SECRET`, `JWT_REFRESH_SECRET` | Igual que la anterior; debe ser la **misma** en gateway y microservicios | Generar clave nueva en cada entorno (procedimiento de `SECURITY.md` §3) |
+| EnZona | `ENZONA_API_KEY`, `ENZONA_SECRET`, `CONSUMER_KEY`, `CONSUMER_SECRET`, `ENZONA_MERCHANT_UUID`, `ENZONA_USERNAME`/`ENZONA_PASSWORD` (legacy), `ENZONA_FUNDING_SOURCE_UUID` | `.env.staging`/`.env.production`, `ecommerce-secrets`, `.env` local | Portal de comercio de EnZona (Bulevar EnZona) |
+| Transfermovil | `TRANSFERMOVIL_API_KEY`, `TRANSFERMOVIL_SECRET`, `TRANSFERMOVIL_MERCHANT_UUID`, `TRANSFERMOVIL_USERNAME`/`TRANSFERMOVIL_PASSWORD`, `TRANSFERMOVIL_TERMINAL_ID` | `.env.staging`/`.env.production`, `ecommerce-secrets` | Portal de comercio de Transfermovil |
+| SMTP / correo | `SMTP_PASS`, `SMTP_USER`; si se usa Gmail API: `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | `.env.staging`/`.env.production`, `ecommerce-secrets` | Panel del proveedor SMTP (contraseña de aplicación) o Google Cloud Console / cuenta de Google |
+| PostgreSQL | `DB_PASSWORD` (y `DB_USERNAME` si se cambia el usuario) | `.env.staging`/`.env.production`, `ecommerce-secrets`, cadenas de conexión de compose/k8s | `ALTER ROLE ... WITH PASSWORD` en la base de cada entorno |
+| Redis | `REDIS_PASSWORD` | `.env.staging`/`.env.production`, `ecommerce-secrets`, configuración de Redis | `redis.conf` / `CONFIG SET requirepass` de cada entorno |
+| LLM (opcional) | `OPENROUTER_API_KEY` | `.env` local / frontend si aplica | Panel de OpenRouter: revocar la clave y crear otra |
+| Usuario semilla del panel | `SEED_USER_PASSWORD` | `.env.staging`/`.env.production`, `ecommerce-secrets` | Cambiar la contraseña del usuario admin en la aplicación |
+| Secretos de CI/CD | `STAGING_URL`, `STAGING_HOST`, `STAGING_USER`, `STAGING_SSH_KEY`, `PRODUCTION_HOST`, `PRODUCTION_USER`, `PRODUCTION_SSH_KEY`, `SMOKE_EMAIL`, `SMOKE_PASSWORD`, `SEMGREP_APP_TOKEN` | GitHub Actions → Settings → Secrets and variables | GitHub → Settings → Secrets (rotar/regenerar los que se consideren expuestos) |
+
+---
+
+## 3. Procedimiento por credencial
+
+### 3.1 API key de Odoo (`ODOO_API_KEY`)
+
+1. Entrar en Odoo (administración) con el usuario `alexis11824@gmail.com`.
+2. **Mi perfil → Seguridad de la cuenta → Claves API**: localizar la clave antigua y **revocarla**.
+3. Crear una clave nueva (nombre descriptivo, p. ej. `ecommerce-2026-12`) y copiarla al portapapeles.
+4. Actualizar `ODOO_API_KEY` en:
+   - `.env` local (dev) si se usa,
+   - `.env.staging` y `.env.production` de los servidores,
+   - `kubectl -n ecommerce create secret generic ecommerce-secrets ... --dry-run=client -o yaml | kubectl apply -f -` (o el gestor externo con que se gestione) en cada clúster.
+5. Reiniciar los servicios que usan Odoo (product-service, order-service, inventory-service, payment-service,
+   notification-service) para que carguen la variable nueva.
+6. Verificar:
+   - Autenticación y lectura con la clave nueva: `yarn odoo:smoke` (lee `ODOO_URL`, `ODOO_DB`,
+     `ODOO_USER`, `ODOO_API_KEY` del entorno; debe devolver uid y productos).
+   - La clave anterior debe fallar (`common.authenticate` sin uid); guardar la evidencia en la checklist.
+   - `yarn env:check:staging` / `yarn env:check:prod` sin errores.
+
+### 3.2 JWT (`JWT_SECRET`, `JWT_REFRESH_SECRET`)
+
+Seguir el procedimiento de [SECURITY.md](./SECURITY.md) §3 (rotación sin downtime):
+
+1. Generar una clave nueva por entorno:
+   ```bash
+   openssl rand -base64 48
+   # Alternativa con Node en cualquier plataforma:
+   node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"
+   ```
+2. En el entorno (`.env.*` / `ecommerce-secrets`) mover los valores actuales a
+   `JWT_SECRET_PREVIOUS` y `JWT_REFRESH_SECRET_PREVIOUS`, y escribir la clave nueva en
+   `JWT_SECRET` y `JWT_REFRESH_SECRET`. **La misma pareja en gateway y los 5 microservicios.**
+3. Reiniciar todos los servicios a la vez: los tokens firmados con la clave anterior siguen siendo
+   válidos durante la gracia.
+4. A los **7 días** (expiración máxima del refresh token), eliminar las variables `*_PREVIOUS` y
+   reiniciar de nuevo.
+5. Verificar: login + una petición autenticada funciona; un token emitido antes de la rotación
+   sigue válido durante la gracia; tras retirar `*_PREVIOUS`, ese token devuelve 401.
+
+### 3.3 EnZona (`ENZONA_*`, `CONSUMER_*`)
+
+1. En el portal de comercio de EnZona, regenerar las credenciales de API y las de consumidor
+   (`ENZONA_API_KEY`, `ENZONA_SECRET`, `CONSUMER_KEY`, `CONSUMER_SECRET`); si aplica, rotar también
+   usuario/contraseña legacy y el UUID de cuenta (`ENZONA_FUNDING_SOURCE_UUID`).
+2. Actualizar `.env.staging`/`.env.production` y el `Secret` de k8s del entorno correspondiente;
+   mantener `ENZONA_REJECT_UNAUTHORIZED=true` en staging/producción.
+3. Verificar en modo sandbox/mock del entorno que: crear un pago (`POST /api/v1/payments/create`)
+   responde con URL/QR, y un pago de prueba (o simulado con `ENZONA_MOCK=true` si es el modo
+   vigente del entorno) completa el flujo sin 401/403 de la pasarela. Revisar logs de `payment-service`.
+4. `yarn env:check:staging` / `yarn env:check:prod` sin errores y reinicio de `payment-service`.
+
+### 3.4 Transfermovil
+
+1. Regenerar la API key/secret y credenciales de comercio en el portal de Transfermovil.
+2. Actualizar variables `TRANSFERMOVIL_*` en `.env.*` y en `ecommerce-secrets`; verificar
+   `TRANSFERMOVIL_REJECT_UNAUTHORIZED=true` en entornos publicados.
+3. Probar la consulta de información de pago y un flujo mock/sandbox del entorno; revisar logs.
+
+### 3.5 SMTP / Gmail
+
+1. Si se usa contraseña de aplicación SMTP: revocarla en la cuenta del proveedor y crear una nueva;
+   actualizar `SMTP_PASS`.
+2. Si se usa Gmail API OAuth: revocar el cliente/refresh token en Google Cloud Console/Acount
+   y emitir uno nuevo; actualizar `GMAIL_CLIENT_SECRET` y `GMAIL_REFRESH_TOKEN`.
+3. Verificar: disparar un correo de prueba (registro/reset de contraseña) y confirmar recepción en
+   los logs de notification-service; `yarn env:check:*` sin errores.
+
+### 3.6 PostgreSQL (`DB_PASSWORD`) y Redis (`REDIS_PASSWORD`)
+
+1. Generar la nueva contraseña y aplicarla en la base:
+   ```sql
+   ALTER ROLE <usuario> WITH PASSWORD '<contraseña-nueva>';
+   ```
+2. Actualizar `DB_PASSWORD` en `.env.staging`/`.env.production`, en `ecommerce-secrets` y en
+   cualquier cadena de conexión de `docker-compose*.yml` o manifiesto de k8s del entorno.
+3. Hacer lo análogo en Redis (`requirepass` en `redis.conf` o `CONFIG SET requirepass ...`).
+4. Reiniciar los servicios, verificar `/health` y `yarn smoke:e2e` si el entorno está levantado;
+   confirmar que las conexiones con la contraseña anterior fallan.
+
+### 3.7 Resto (LLM y usuario semilla)
+
+- `OPENROUTER_API_KEY`: revocar en OpenRouter y crear una nueva; actualizar el `.env` donde se use.
+- `SEED_USER_PASSWORD`: cambiar la contraseña del usuario semilla/admin en la aplicación (o
+  recrearlo) y actualizar el `Secret` si el arranque lo vuelve a usar.
+
+---
+
+## 4. Checklist de ejecución
+
+Marcar cada fila al terminar y anotar la fecha; no escribir valores.
+
+| # | Credencial / entorno | Rotada en origen | Actualizada en `.env.*` / Secret | Verificada (prueba) | Fecha / responsable |
+|---|---|---|---|---|---|
+| 1 | Odoo `ODOO_API_KEY` — dev | ☐ | ☐ | ☐ | |
+| 2 | Odoo `ODOO_API_KEY` — staging | ☐ | ☐ | ☐ | |
+| 3 | Odoo `ODOO_API_KEY` — producción | ☐ | ☐ | ☐ | |
+| 4 | `JWT_SECRET` / `JWT_REFRESH_SECRET` — staging (con `*_PREVIOUS`) | ☐ | ☐ | ☐ | |
+| 5 | `JWT_SECRET` / `JWT_REFRESH_SECRET` — producción (con `*_PREVIOUS`) | ☐ | ☐ | ☐ | |
+| 6 | Retirar `*_PREVIOUS` tras 7 días | ☐ | ☐ | ☐ | |
+| 7 | EnZona (`API_KEY`/`SECRET`/`CONSUMER_*`) — staging y producción | ☐ | ☐ | ☐ | |
+| 8 | Transfermovil — staging y producción | ☐ | ☐ | ☐ | |
+| 9 | SMTP / Gmail — staging y producción | ☐ | ☐ | ☐ | |
+| 10 | PostgreSQL `DB_PASSWORD` — staging y producción | ☐ | ☐ | ☐ | |
+| 11 | Redis `REDIS_PASSWORD` — staging y producción | ☐ | ☐ | ☐ | |
+| 12 | `OPENROUTER_API_KEY` y `SEED_USER_PASSWORD` si aplica | ☐ | ☐ | ☐ | |
+| 13 | Secretos de CI/CD (`STAGING_*`, `PRODUCTION_*`, `SMOKE_*`, `SEMGREP_APP_TOKEN`) | ☐ | ☐ | ☐ | |
+| 14 | Limpiar el `.env` local (quitar línea suelta `U6TbRw=…` y dejar solo dev si se usa) | ☐ | — | — | |
+
+---
+
+## 5. Criterios de cierre del ítem 0.1
+
+El ítem 0.1 se puede marcar como ✅ en la evaluación cuando:
+
+1. Todas las filas de la checklist están marcadas y con fecha.
+2. Las credenciales anteriores han sido revocadas y fallan al usarse (Odoo API key, JWT tras la
+   gracia, pasarelas de pago, SMTP, DB/Redis).
+3. `yarn env:check:staging` y `yarn env:check:prod` pasan con los valores nuevos.
+4. Los servicios arrancan y `/health` responde en cada entorno; el smoke E2E de staging (3.5) pasa
+   si el entorno está disponible.
+5. `git ls-files | findstr /R "\.env \.pem \.key"` sigue mostrando solo `.env.example` y no se
+   ha versionado ningún valor nuevo.
+
+Actualizar después `docs/operacion/EVALUACION_FASES_0_A_5_2026-12-22.md` (o la evaluación vigente)
+marcando 0.1 como ✅.
+
+---
+
+## 6. Nota sobre el ítem 0.7 (remoto y protección de rama)
+
+La rotación no depende del remoto, pero el CI sí: `.github/workflows/ci.yml` dispara en `push` a
+`[main, develop]` y en `pull_request` a `main`, mientras la única rama local es
+`004-web-user-dashboard`. Al crear el repositorio remoto hay que:
+
+1. Crear el repo en GitHub y hacer push (como mínimo de `main` con el contenido actual; si se
+   publica la rama de trabajo, la protección se configura sobre `main`).
+2. Configurar branch protection en `main`: exigir los jobs de CI (`Lint`, `Test`, `Build`,
+   `SAST Scan`, `Dependency Audit`) y revisión de PR antes del merge.
+3. Configurar los secrets de Actions listados en la sección 2 y comprobar que el pipeline se
+   ejecuta de verdad (hasta ahora nunca se ha ejecutado en remoto).
