@@ -168,6 +168,8 @@ services:
     image: otel/opentelemetry-collector-contrib:latest
     container_name: ecommerce-otel-collector
     command: ["--config=/etc/otel-collector-config.yaml"]
+    environment:
+      DEPLOYMENT_ENV: ${DEPLOYMENT_ENV:-production}
     volumes:
       - ./otel-collector-config.yaml:/etc/otel-collector-config.yaml:ro
     ports:
@@ -240,6 +242,35 @@ services:
       - "9093:9093"
     networks:
       - ecommerce-network
+    restart: always
+
+  # Exporters que scrapea prometheus.yml (jobs 'postgres' y 'redis'). Sin ellos
+  # esos targets quedan caídos y ServiceDown dispara en falso.
+  postgres-exporter:
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.15.0
+    environment:
+      DATA_SOURCE_NAME: "postgresql://${DB_USERNAME:-postgres}:${DB_PASSWORD:?DB_PASSWORD es obligatoria en producción}@postgres:5432/${DB_NAME:-ecommerce}?sslmode=disable"
+    networks:
+      - ecommerce-network
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    restart: always
+
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.62.0
+    environment:
+      REDIS_ADDR: "redis:6379"
+      # En producción Redis arranca con --requirepass; sin la contraseña el
+      # exporter falla el scrape y el target redis queda caído.
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD es obligatoria en producción}
+    networks:
+      - ecommerce-network
+    deploy:
+      resources:
+        limits:
+          memory: 64M
     restart: always
 
 volumes:

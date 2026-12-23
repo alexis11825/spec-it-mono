@@ -47,7 +47,10 @@ Montajes relevantes (ya incluidos en los overrides):
   (el nombre por defecto es `alertmanager.yml`; sin el flag no arranca).
 - Alertmanager está en `ecommerce-network` para alcanzar `notification-service:3005`.
 - Los `postgres-exporter` y `redis-exporter` de los compose son los targets de
-  los jobs `postgres` y `redis` de `prometheus.yml`.
+  los jobs `postgres` y `redis` de `prometheus.yml` (staging y producción; en
+  producción el de Redis recibe `REDIS_PASSWORD` porque Redis exige `requirepass`).
+- `otel-collector` recibe OTLP y expone `/metrics` en `:8889`; `DEPLOYMENT_ENV`
+  se inyecta en staging/producción (`expand-external-labels` es solo de Prometheus).
 - Grafana: `grafana/provisioning` + `grafana/dashboards`.
 
 ### 2.2 Kubernetes
@@ -57,22 +60,24 @@ Montajes relevantes (ya incluidos en los overrides):
 kubectl create configmap prometheus-config -n ecommerce --from-file=prometheus.yml --dry-run=client -o yaml | kubectl apply -f -
 kubectl create configmap prometheus-rules -n ecommerce --from-file=alert_rules.yml --dry-run=client -o yaml | kubectl apply -f -
 kubectl create configmap alertmanager-config -n ecommerce --from-file=alertmanager-config.yml --dry-run=client -o yaml | kubectl apply -f -
+kubectl create configmap otel-collector-config -n ecommerce --from-file=otel-collector-config.yaml --dry-run=client -o yaml | kubectl apply -f -
 kubectl create configmap grafana-datasources -n ecommerce --from-file=grafana/provisioning/datasources/prometheus.yml --dry-run=client -o yaml | kubectl apply -f -
 kubectl create configmap grafana-dashboard-provider -n ecommerce --from-file=grafana/provisioning/dashboards/dashboards.yml --dry-run=client -o yaml | kubectl apply -f -
 kubectl create configmap grafana-dashboards -n ecommerce --from-file=grafana/dashboards/ecommerce-slo.json --dry-run=client -o yaml | kubectl apply -f -
 
-# 2) Prometheus, Alertmanager, Grafana y exporters:
+# 2) Prometheus, Alertmanager, Grafana, otel-collector y exporters:
 kubectl apply -f k8s/observability.yaml
 kubectl rollout status deployment/prometheus deployment/alertmanager deployment/grafana \
-  deployment/postgres-exporter deployment/redis-exporter -n ecommerce
+  deployment/otel-collector deployment/postgres-exporter deployment/redis-exporter -n ecommerce
 ```
 
 > En k8s el target de Alertmanager dentro de `prometheus.yml` (`alertmanager:9093`)
 > resuelve por el Service `alertmanager` del namespace; el receptor webhook
 > (`notification-service:3005`) también es un Service interno.
 > `k8s/observability.yaml` incluye los Deployments y Services de
-> `postgres-exporter` y `redis-exporter` (targets de los jobs `postgres` y `redis`);
-> sin ellos esos targets quedan caídos y `ServiceDown` dispara en falso.
+> `otel-collector`, `postgres-exporter` y `redis-exporter` (targets de los jobs
+> `otel-collector`, `postgres` y `redis`); sin ellos esos targets quedan caídos
+> y `ServiceDown` dispara en falso.
 
 ---
 

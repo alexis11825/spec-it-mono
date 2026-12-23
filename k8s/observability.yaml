@@ -11,6 +11,8 @@
 #     --from-file=alert_rules.yml --dry-run=client -o yaml | kubectl apply -f -
 #   kubectl create configmap alertmanager-config -n ecommerce \
 #     --from-file=alertmanager-config.yml --dry-run=client -o yaml | kubectl apply -f -
+#   kubectl create configmap otel-collector-config -n ecommerce \
+#     --from-file=otel-collector-config.yaml --dry-run=client -o yaml | kubectl apply -f -
 #   kubectl create configmap grafana-datasources -n ecommerce \
 #     --from-file=grafana/provisioning/datasources/prometheus.yml --dry-run=client -o yaml | kubectl apply -f -
 #   kubectl create configmap grafana-dashboard-provider -n ecommerce \
@@ -208,6 +210,65 @@ spec:
           configMap: { name: grafana-dashboards }
         - name: data
           emptyDir: {}
+---
+# Colector OTLP que scrapea prometheus.yml (job 'otel-collector') y al que
+# apunta OTEL_EXPORTER_OTLP_ENDPOINT de k8s/configmap.yaml. Sin este Deployment
+# el target queda caído y ServiceDown dispara en falso.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: otel-collector
+  namespace: ecommerce
+  labels: { app: otel-collector }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: otel-collector }
+  template:
+    metadata:
+      labels: { app: otel-collector }
+    spec:
+      containers:
+        - name: otel-collector
+          image: otel/opentelemetry-collector-contrib:0.111.0
+          args:
+            - --config=/etc/otel-collector-config.yaml
+          env:
+            - name: DEPLOYMENT_ENV
+              value: "production"
+          ports:
+            - containerPort: 4317
+            - containerPort: 4318
+            - containerPort: 8889
+          volumeMounts:
+            - name: config
+              mountPath: /etc/otel-collector-config.yaml
+              subPath: otel-collector-config.yaml
+          resources:
+            requests: { cpu: "100m", memory: "128Mi" }
+            limits: { cpu: "500m", memory: "512Mi" }
+      volumes:
+        - name: config
+          configMap: { name: otel-collector-config }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: otel-collector
+  namespace: ecommerce
+  labels: { app: otel-collector }
+spec:
+  selector: { app: otel-collector }
+  ports:
+    - name: otlp-grpc
+      port: 4317
+      targetPort: 4317
+    - name: otlp-http
+      port: 4318
+      targetPort: 4318
+    - name: prometheus
+      port: 8889
+      targetPort: 8889
 ---
 # Exporters que scrapea prometheus.yml (jobs 'postgres' y 'redis'). Sin ellos,
 # los targets no resuelven y ServiceDown dispara en falso para ambos jobs.
