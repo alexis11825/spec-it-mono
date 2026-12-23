@@ -278,7 +278,23 @@ async function main(): Promise<void> {
       const id = num(resp?.id ?? (resp as Record<string, unknown>)?.orderId);
       if (!id) throw new Error(`La creación de la orden no devolvió id: ${JSON.stringify(resp)}`);
       orderId = id;
-      return { id, total: num(resp.total) || producto.precio, status: String(resp.status ?? '') };
+
+      // La saga confirma la orden (reserva de inventario) de forma asíncrona y solo
+      // entonces acepta el pago: si se paga antes, payment.completed se pierde.
+      const estadoConfirmado = await waitFor(
+        `orden #${id} confirmada por la saga (reserva de inventario)`,
+        async () => {
+          const o = await request<Record<string, unknown>>('GET', `${API_URL}/orders/${id}`, { auth: true });
+          const st = String(o?.status ?? '');
+          if (['cancelled', 'canceled', 'failed', 'payment_failed'].includes(st)) {
+            throw new Error(`La orden llegó a un estado de fallo antes de pagar: ${st}`);
+          }
+          return st === 'confirmed' || st === 'paid' ? st : null;
+        },
+        TIMEOUT_MS,
+      );
+
+      return { id, total: num(resp.total) || producto.precio, status: String(estadoConfirmado) };
     });
     console.log(`      orden #${orden.id} → status=${orden.status || '(sin status)'} total=${orden.total}`);
 

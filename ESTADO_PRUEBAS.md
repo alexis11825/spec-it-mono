@@ -156,8 +156,8 @@ yarn smoke:e2e
 2. `POST /api/v1/auth/login` → exige rol **admin** (mock-complete lo requiere).
 3. `GET /api/v1/products/with-stock` → elige un producto con stock ≥ 1 y precio > 0.
 4. `GET /api/v1/inventory/:productId` → stock inicial.
-5. `POST /api/v1/orders` (recogida, 1 unidad, `x-idempotency-key`).
-6. `POST /api/v1/payments/create` (EnZona mock, con `x-idempotency-key`).
+5. `POST /api/v1/orders` (recogida, 1 unidad, `x-idempotency-key`); espera a que la saga la confirme (reserva de inventario).
+6. `POST /api/v1/payments/create` (EnZona mock, con `x-idempotency-key`; el mock devuelve `transaction_uuid` y `links`).
 7. `POST /api/v1/payments/mock-complete` (webhook simulado; CSRF y `ENZONA_MOCK=true`).
 8. Poll `GET /api/v1/orders/:id` hasta `status = paid` (saga de Redis Streams).
 9. Poll `GET /api/v1/inventory/:productId` hasta que el stock baje de 1 unidad.
