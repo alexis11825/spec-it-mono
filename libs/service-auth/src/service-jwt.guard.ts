@@ -28,6 +28,7 @@ export interface ServiceUser {
  * Rutas excluidas:
  * - Marcadas con @Public() (webhooks de pasarelas, health, catálogos públicos)
  * - Endpoints de health (sondas Docker/K8s)
+ * - /metrics (scrape de Prometheus, que no lleva JWT)
  */
 @Injectable()
 export class ServiceJwtGuard implements CanActivate {
@@ -44,7 +45,7 @@ export class ServiceJwtGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest();
     const url: string = request.url ?? '';
-    if (url.includes('/health')) return true;
+    if (url.includes('/health') || /^\/metrics(\/|\?|$)/.test(url)) return true;
 
     const secret = process.env.JWT_SECRET;
     if (!secret) {

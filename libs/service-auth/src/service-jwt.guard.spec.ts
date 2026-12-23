@@ -50,6 +50,15 @@ describe('ServiceJwtGuard', () => {
     expect(guard.canActivate(contextoDe(crearRequest('/health/readiness')))).toBe(true);
   });
 
+  it('permite el scrape de /metrics sin JWT', () => {
+    expect(guard.canActivate(contextoDe(crearRequest('/metrics')))).toBe(true);
+    expect(guard.canActivate(contextoDe(crearRequest('/metrics?format=prometheus')))).toBe(true);
+  });
+
+  it('no confunde una ruta con prefijo /metrics-foo con el endpoint de métricas', () => {
+    expect(() => guard.canActivate(contextoDe(crearRequest('/metrics-foo')))).toThrow(UnauthorizedException);
+  });
+
   it('rechaza con 401 si el servicio no tiene JWT_SECRET', () => {
     delete process.env.JWT_SECRET;
     expect(() => guard.canActivate(contextoDe(crearRequest('/api/v1/orders')))).toThrow(UnauthorizedException);

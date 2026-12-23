@@ -284,9 +284,11 @@ async function main(): Promise<void> {
 
     // 6. Crear pago (EnZona mock)
     const pago = await paso('6. Crear pago (POST /payments/create)', async () => {
+      const clavePago = `smoke-pay-${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
       const resp = await request<Record<string, unknown>>('POST', `${API_URL}/payments/create`, {
         auth: true,
         csrf: true,
+        headers: { 'x-idempotency-key': clavePago },
         body: {
           order_id: orden.id,
           amount: orden.total,
@@ -309,6 +311,7 @@ async function main(): Promise<void> {
     await paso('7. Completar pago mock (POST /payments/mock-complete)', async () => {
       const resp = await request<Record<string, unknown>>('POST', `${API_URL}/payments/mock-complete`, {
         auth: true,
+        csrf: true,
         body: {
           transactionId: pago.transactionId,
           orderId: orden.id,
