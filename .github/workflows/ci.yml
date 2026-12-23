@@ -85,6 +85,7 @@ jobs:
     needs: audit
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       security-events: write
       contents: read
     steps:
@@ -100,14 +101,15 @@ jobs:
             --config p/default \
             --config p/owasp-top-ten \
             --config p/xss \
-            --config p/injection \
+            --config p/sql-injection \
+            --config p/command-injection \
             --config p/jwt \
             --config p/expressjs \
             --severity ERROR \
             --error \
             --sarif --output semgrep.sarif
       - name: Upload SAST results
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         if: always() && hashFiles('semgrep.sarif') != ''
         with:
           sarif_file: semgrep.sarif
@@ -287,6 +289,7 @@ jobs:
     needs: [docker, version]
     if: github.ref == 'refs/heads/main' || github.event_name == 'release'
     permissions:
+      actions: read
       security-events: write
       contents: read
     strategy:
@@ -309,7 +312,7 @@ jobs:
           exit-code: '1'
           severity: 'CRITICAL'
       - name: Upload Trivy scan results
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         if: always()
         with:
           sarif_file: 'trivy-${{ matrix.service }}.sarif'
