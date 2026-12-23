@@ -198,20 +198,31 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: yarn
       - run: yarn install --frozen-lockfile
-      - run: npx nx run-many --target=e2e --all --parallel=1
-        env:
-          RUN_E2E: 1
-          DB_HOST: localhost
-          DB_PORT: 5432
-          DB_USERNAME: postgres
-          DB_PASSWORD: postgres
-          DB_NAME: ecommerce_test
-          REDIS_HOST: localhost
-          REDIS_PORT: 6379
-          JWT_SECRET: test-jwt-secret
-          JWT_REFRESH_SECRET: test-refresh-secret
-          SEED_USER_PASSWORD: Test1234!
-          PAYMENT_WEBHOOK_URL: https://ci.example.test/api/v1/payments/webhook
+      - name: Inicializar esquema de la base e2e
+        run: npx ts-node --transpile-only scripts/init-e2e-db.ts
+      - name: E2E Tests
+        run: |
+          set -e
+          PORT=3001 npx nx e2e product-service-e2e --skip-nx-cache
+          PORT=3002 npx nx e2e order-service-e2e --skip-nx-cache
+          PORT=3003 npx nx e2e payment-service-e2e --skip-nx-cache
+          PORT=3004 npx nx e2e inventory-service-e2e --skip-nx-cache
+          PORT=3005 npx nx e2e notification-service-e2e --skip-nx-cache
+          PORT=3000 npx nx e2e ecommerce-backend-e2e --skip-nx-cache
+    env:
+      RUN_E2E: 1
+      TS_NODE_PROJECT: tsconfig.migration.json
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: ecommerce_test
+      REDIS_HOST: localhost
+      REDIS_PORT: 6379
+      JWT_SECRET: test-jwt-secret
+      JWT_REFRESH_SECRET: test-refresh-secret
+      SEED_USER_PASSWORD: Test1234!
+      PAYMENT_WEBHOOK_URL: https://ci.example.test/api/v1/payments/webhook
 
   # ─────────────── Build ───────────────
   build:
