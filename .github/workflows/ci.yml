@@ -200,6 +200,8 @@ jobs:
       - run: yarn install --frozen-lockfile
       - name: Inicializar esquema de la base e2e
         run: npx ts-node --transpile-only scripts/init-e2e-db.ts
+        env:
+          TS_NODE_PROJECT: tsconfig.migration.json
       - name: E2E Tests
         run: |
           set -e
@@ -211,7 +213,6 @@ jobs:
           PORT=3000 npx nx e2e ecommerce-backend-e2e --skip-nx-cache
     env:
       RUN_E2E: 1
-      TS_NODE_PROJECT: tsconfig.migration.json
       DB_HOST: localhost
       DB_PORT: 5432
       DB_USERNAME: postgres
