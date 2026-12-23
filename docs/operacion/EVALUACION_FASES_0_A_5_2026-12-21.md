@@ -8,6 +8,9 @@
 > branch protection en `main`/exigir CI para el merge y comprobar la ejecución real del workflow en
 > GitHub. Este informe se conserva como corte histórico del 21/12; el estado actualizado está en
 > [`EVALUACION_FASES_0_A_5_2026-12-22.md`](./EVALUACION_FASES_0_A_5_2026-12-22.md).
+> **Nota posterior 2 (23/12/2026):** el ítem **0.7 ya está cerrado**: branch protection activa en
+> `main` con 6 checks de CI obligatorios y pipeline en verde en el PR #1. Queda abierto como P0
+> solo 0.1 (rotación de credenciales, acción del usuario). Ver nota posterior 4 del informe del 22/12.
 **Plan de referencia:** [`PLAN_MEJORA_ECOMMERCE_ENTERPRISE.md`](./PLAN_MEJORA_ECOMMERCE_ENTERPRISE.md) (16/12/2026)
 **Fuente de cierre:** [`Las 5 Fases concluidas.txt`](./Las%205%20Fases%20concluidas.txt)
 **Método:** contraste ítem por ítem contra el plan, con verificación directa en el repositorio

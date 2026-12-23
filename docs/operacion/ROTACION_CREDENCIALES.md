@@ -24,7 +24,7 @@ procedimiento y la checklist; no se han rotado credenciales reales desde el repo
 | `k8s/secrets.example.yaml` | Solo contiene placeholders `CHANGE_ME`; el `Secret` real `ecommerce-secrets` se crea fuera del repo. |
 | `git ls-files` | El único `.env*` versionado es `.env.example`; el historial nunca tuvo secretos (ítem 0.5 ✅). |
 | Odoo local | Escucha en `localhost:8069`; no hay credenciales de administrador en `.env` para revocar/crear API keys desde aquí. |
-| CLI de GitHub / remoto | Sin `gh`, sin token y sin remoto configurado (ítem 0.7 pendiente, ver sección 6). |
+| CLI de GitHub / remoto | `origin` = `https://github.com/alexis11825/spec-it-mono.git` configurado y rama `004-web-user-dashboard` publicada; branch protection activa en `main` (ítem 0.7 ✅). El push usa un PAT guardado fuera del repo (`C:\Users\Alexis\.github_token\github_token.txt`); no hay `gh` instalado. |
 
 **Por qué hay que rotar:** la clave API de Odoo estuvo escrita en claro en
 `scripts/list-wh-stock.ts` hasta la Fase 0 (se pasó a leer `ODOO_USER`/`ODOO_API_KEY` del entorno;
@@ -181,13 +181,9 @@ marcando 0.1 como ✅.
 
 ## 6. Nota sobre el ítem 0.7 (remoto y protección de rama)
 
-La rotación no depende del remoto, pero el CI sí: `.github/workflows/ci.yml` dispara en `push` a
-`[main, develop]` y en `pull_request` a `main`, mientras la única rama local es
-`004-web-user-dashboard`. Al crear el repositorio remoto hay que:
+**Estado: ✅ cerrado (23/12/2026).** La rotación no depende del remoto, pero el CI sí.
 
-1. Crear el repo en GitHub y hacer push (como mínimo de `main` con el contenido actual; si se
-   publica la rama de trabajo, la protección se configura sobre `main`).
-2. Configurar branch protection en `main`: exigir los jobs de CI (`Lint`, `Test`, `Build`,
-   `SAST Scan`, `Dependency Audit`) y revisión de PR antes del merge.
-3. Configurar los secrets de Actions listados en la sección 2 y comprobar que el pipeline se
-   ejecuta de verdad (hasta ahora nunca se ha ejecutado en remoto).
+- **Remoto:** `origin` = `https://github.com/alexis11825/spec-it-mono.git`; `main` y la rama de trabajo `004-web-user-dashboard` están publicadas. El repositorio es público, por lo que la branch protection clásica no exige plan de pago.
+- **Branch protection en `main`:** activa con `strict: true` (la rama debe estar al día con `main`), `enforce_admins: true`, force-push deshabilitado y los 6 checks de CI obligatorios: `Dependency Audit`, `Lint`, `SAST Scan`, `Test`, `E2E Tests` y `Build` (PR con 0 aprobaciones obligatorias al ser proyecto de un solo mantenedor). Configurada vía API de GitHub el 23/12/2026.
+- **Pipeline:** `.github/workflows/ci.yml` se ejecuta en cada `pull_request` a `main` y en `push` a `main`/`develop`; el PR #1 (`004-web-user-dashboard` → `main`) es el vehículo de integración.
+- **Secrets de Actions:** los despliegues están protegidos por `deploy-gate`: si faltan `STAGING_*`/`PRODUCTION_*` o `SMOKE_*`, los jobs de deploy y smoke se saltan sin marcar el PR en rojo. Configurarlos sigue pendiente para staging/producción (ver sección 2).

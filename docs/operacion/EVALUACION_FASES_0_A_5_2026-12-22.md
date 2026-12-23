@@ -19,6 +19,16 @@
 > `c369108` CI/SAST, entre otros). El ítem **0.7 pasa de pendiente a parcial**: falta configurar
 > **branch protection** en `main`/exigir CI para el merge y comprobar la ejecución real del workflow
 > en GitHub. El resto de este informe se conserva como corte del momento de la revisión.
+> **Nota posterior 4 (23/12/2026):** el ítem **0.7 queda cerrado ✅**. El repositorio es público y la
+> branch protection de `main` está activa (configurada vía API de GitHub): `strict: true`,
+> `enforce_admins: true`, force-push deshabilitado y los 6 checks de CI obligatorios
+> (`Dependency Audit`, `Lint`, `SAST Scan`, `Test`, `E2E Tests`, `Build`; 0 aprobaciones
+> obligatorias al ser un solo mantenedor). El workflow se ejecutó de verdad en el PR #1
+> (`004-web-user-dashboard` → `main`): run `51391119165` sobre `c55c433` con los 6 checks en verde
+> (deploy/smoke omitidos por `deploy-gate` al no haber secretos de staging) y run `51390443829`
+> sobre `a1ce25e`, que fija `@angular/build` 20.3.17 y corrige el fallo de `Build`
+> (`this.manifest.allowedHosts is not iterable`). Queda como único P0 abierto la rotación de
+> credenciales (0.1) y, como verificación de entorno, los secrets de staging (3.5).
 **Plan de referencia:** [`PLAN_MEJORA_ECOMMERCE_ENTERPRISE.md`](./PLAN_MEJORA_ECOMMERCE_ENTERPRISE.md) (16/12/2026)
 **Evaluación anterior:** [`EVALUACION_FASES_0_A_5_2026-12-21.md`](./EVALUACION_FASES_0_A_5_2026-12-21.md) (84/100)
 **Método:** contraste ítem por ítem contra el plan, con verificación directa en el repositorio
@@ -35,7 +45,7 @@ midió la cobertura real de cada proyecto a partir de los informes HTML con
 
 | Fase | Ítems del plan | 21/12 | 22/12 | Observaciones |
 |---|---|---:|---:|---|
-| Fase 0 — Higiene y secretos | 0.1 – 0.7 | 5 / 7 | **5 / 7** | Sin cambios al corte; después **0.7 queda parcial** (remoto + push ✅, branch protection pendiente) y 0.1 sigue pendiente |
+| Fase 0 — Higiene y secretos | 0.1 – 0.7 | 5 / 7 | **6 / 7** | Sin cambios al corte; después **0.7 cerrado** (protección activa + CI verde, ver nota posterior 4) y 0.1 sigue pendiente |
 | Fase 1 — Seguridad y autorización | 1.1 – 1.7 | 7 / 7 | **7 / 7** | Sin cambios; HEAD sin commits nuevos |
 | Fase 2 — Correctitud del dominio | 2.1 – 2.6 | 6 / 6 | **6 / 6** | Sin cambios |
 | Fase 3 — Calidad y pruebas | 3.1 – 3.5 | 3.1, 3.3, 3.4 ✅ · 3.2, 3.5 parciales | **3.3, 3.4 ✅ · 3.2 casi cumplido (10 / 11) · 3.1 ⚠️ 7 fallos nuevos · 3.5 parcial** | La cobertura ya toca el objetivo en 10 de 11 proyectos, pero la suite está en rojo por specs nuevas sin commitear |
@@ -67,7 +77,7 @@ midió la cobertura real de cada proyecto a partir de los informes HTML con
 | 0.4 Versionar el árbol | ✅ | 2 003 archivos versionados; en la rama actual se añadieron y publicaron los commits de tests, CI y alertas (`f324339`, `c369108`). |
 | 0.5 Nada sensible versionado | ✅ | Sin cambios en el historial. |
 | 0.6 `.gitattributes` | ✅ | Sin cambios. |
-| 0.7 Protección de rama | ⚠️ **Parcial** | `origin` en GitHub (`alexis11825/spec-it-mono`), `origin/main` = `01db3d1` y rama `004-web-user-dashboard` publicada (`f324339` + `c369108`). **Pendiente**: activar branch protection en `main`, exigir CI para el merge y verificar la ejecución del workflow en GitHub. |
+| 0.7 Protección de rama | ✅ | Repo público `alexis11825/spec-it-mono`; branch protection activa en `main` (vía API de GitHub, 23/12/2026): `strict: true`, `enforce_admins: true`, force-push deshabilitado, 0 aprobaciones obligatorias y 6 checks obligatorios (`Dependency Audit`, `Lint`, `SAST Scan`, `Test`, `E2E Tests`, `Build`). Workflow verificado en el PR #1: runs `51391119165` (`c55c433`) y `51390443829` (`a1ce25e`) con los 6 checks en verde; `Build` corregido fijando `@angular/build` 20.3.17 en `a1ce25e`. |
 
 ### Fase 1 — Seguridad y autorización
 
@@ -229,10 +239,10 @@ además 0.1, la protección de rama de 0.7 y las verificaciones en vivo.
 
 1. **0.1 Rotación de credenciales**: rotar la clave API de Odoo y las credenciales de despliegue
    (JWT, ENZONA, SMTP, PostgreSQL) donde vivan sus valores reales.
-2. **0.7 Protección de rama (remoto y push ✅)**: el repositorio ya está en GitHub
-   (`https://github.com/alexis11825/spec-it-mono.git`) con `origin/main` = `01db3d1` y la rama
-   `004-web-user-dashboard` publicada. **Pendiente**: configurar branch protection en `main`,
-   exigir CI para el merge y comprobar la ejecución real del pipeline `.github/workflows/ci.yml`.
+2. **0.7 Protección de rama — ✅ HECHA el 23/12/2026**: branch protection activa en `main` con
+   6 checks obligatorios (`Dependency Audit`, `Lint`, `SAST Scan`, `Test`, `E2E Tests`, `Build`),
+   `enforce_admins: true` y PR obligatorio (0 aprobaciones); CI verificado en verde en el PR #1
+   (`51391119165`, commit `c55c433`). Detalle en la nota posterior 4.
 
 ### P1 — Cerrar la Fase 3 y consolidar la mejora
 
@@ -272,7 +282,7 @@ además 0.1, la protección de rama de 0.7 y las verificaciones en vivo.
 |---|---|
 | 1. `git clone` trae > 500 archivos | ✅ Remoto GitHub con `main` (`01db3d1`) y rama `004-web-user-dashboard` publicados; 2 003+ archivos versionados |
 | 2. Ningún secreto en árbol ni historial | ⚠️ Historial limpio y `.env` ignorado; rotación (0.1) pendiente |
-| 3. `lint` y `test` en verde y documentados | ❌ Tests: 2 649 / 2 663 en verde (**7 fallos** en order-service y frontend) según la ejecución del 22/12; `ESTADO_PRUEBAS.md` sin actualizar; `lint` completo no re-ejecutado en esta revisión |
+| 3. `lint` y `test` en verde y documentados | ✅ CI en verde (run `51391119165`, commit `c55c433`): `Lint`, `Test` y `E2E Tests` success; `ESTADO_PRUEBAS.md` actualizado (210 suites / 2 663 tests, 0 fallos, 7 saltados) |
 | 4. Compra completa sin intervención manual | ⚠️ Script `smoke:e2e` listo; no ejecutado contra staging |
 | 5. Webhook inválido o `failed` no altera la orden | ✅ Tests de saga/webhook y 401 por firma inválida |
 | 6. Runbook y panel por flujo crítico | ✅ Runbooks y dashboard SLO versionados; panel no verificado en vivo |
