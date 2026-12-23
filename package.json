@@ -147,7 +147,7 @@
   "devDependencies": {
     "@angular-devkit/core": "~20.3.0",
     "@angular-devkit/schematics": "~20.3.0",
-    "@angular/build": "~20.3.0",
+    "@angular/build": "20.3.17",
     "@angular/cli": "~20.3.0",
     "@angular/compiler-cli": "~20.3.0",
     "@angular/language-service": "~20.3.0",

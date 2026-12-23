@@ -162,6 +162,14 @@
     "@angular-devkit/core" "20.3.11"
     rxjs "7.8.2"
 
+"@angular-devkit/architect@0.2003.17":
+  version "0.2003.17"
+  resolved "https://registry.yarnpkg.com/@angular-devkit/architect/-/architect-0.2003.17.tgz#67322895c837608840a09eadb97fce998d7607ca"
+  integrity sha512-e6Mo4xFIhmtPLhjeai3kBW0yViHEtZ+210tcWfuEnPGRgr8X4rMxkYQRAT2X9dqgtsG+TmVZFHAN/Gbs6Tvr7Q==
+  dependencies:
+    "@angular-devkit/core" "20.3.17"
+    rxjs "7.8.2"
+
 "@angular-devkit/build-angular@20.3.0":
   version "20.3.0"
   resolved "https://registry.yarnpkg.com/@angular-devkit/build-angular/-/build-angular-20.3.0.tgz#abccb0ef2bb37a9b972f9ef5ac3741f90c354f25"
@@ -260,6 +268,18 @@
   version "20.3.11"
   resolved "https://registry.yarnpkg.com/@angular-devkit/core/-/core-20.3.11.tgz#8241f02ad1dddf8f653f7acf4117d67f624cf603"
   integrity sha512-KZDhMemUci42D9CNziM+GxQK5wEMP+TDL9ssUHIkvrr1lsFViHIO+pfzs7QfyM8n6hr7at4gQN9IZRV4rRKyQQ==
+  dependencies:
+    ajv "8.17.1"
+    ajv-formats "3.0.1"
+    jsonc-parser "3.3.1"
+    picomatch "4.0.3"
+    rxjs "7.8.2"
+    source-map "0.7.6"
+
+"@angular-devkit/core@20.3.17":
+  version "20.3.17"
+  resolved "https://registry.yarnpkg.com/@angular-devkit/core/-/core-20.3.17.tgz#0b8e9009c5c20bc838791fb4b95cd7d14fd65c57"
+  integrity sha512-xlBT8rmyTjb5P/p6wDHp0EleagptjSHGNsJwqSY4FdIG0p59ezAbb2wbQGqkYDxuoptFSLUpAGE7sNWZ5OiLWw==
   dependencies:
     ajv "8.17.1"
     ajv-formats "3.0.1"
@@ -414,13 +434,13 @@
   optionalDependencies:
     lmdb "3.4.2"
 
-"@angular/build@~20.3.0":
-  version "20.3.11"
-  resolved "https://registry.yarnpkg.com/@angular/build/-/build-20.3.11.tgz#2bd298aed75633b0146e3fac04054706e63221ac"
-  integrity sha512-0YJGRSXZeH3ncpyCZANN0jDdWaRhIOzKQ54+YcuA1uwLzTAUrla3CsJHSVk6ljItIRWymPuUMDRHjxWE/W6WbA==
+"@angular/build@20.3.17":
+  version "20.3.17"
+  resolved "https://registry.yarnpkg.com/@angular/build/-/build-20.3.17.tgz#9b205f4489e5493886493fa9704f95e023a85441"
+  integrity sha512-HCHFZrBEyR1aWwkWH1MnSFAIwgzU31bEYbB4cFeOR+HKFJwglMamkv1MPHsF3+TZxYioJa5ieF/ipI1KTXZLUg==
   dependencies:
     "@ampproject/remapping" "2.3.0"
-    "@angular-devkit/architect" "0.2003.11"
+    "@angular-devkit/architect" "0.2003.17"
     "@babel/core" "7.28.3"
     "@babel/helper-annotate-as-pure" "7.27.3"
     "@babel/helper-split-export-declaration" "7.24.7"
