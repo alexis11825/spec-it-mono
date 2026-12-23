@@ -4,6 +4,7 @@ const axios = require('axios');
 async function takeScreenshot() {
   try {
     // Obtener la lista de páginas desde el endpoint de depuración remota
+    // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request -- CDP local de Chrome en 127.0.0.1 (solo desarrollo)
     const response = await axios.get('http://127.0.0.1:9222/json');
     const tabs = response.data;
     
