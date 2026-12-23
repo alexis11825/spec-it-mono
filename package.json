@@ -50,6 +50,7 @@
     "outbox:dlq": "tsx scripts/outbox-dlq.ts",
     "conciliacion:enzona": "tsx scripts/conciliacion-enzona.ts",
     "alert:test": "node scripts/fire-test-alert.mjs",
+    "alert:verify": "node scripts/verify-alerts-stack.mjs",
     "env:check:staging": "node scripts/validate-env.mjs .env.staging",
     "env:check:prod": "node scripts/validate-env.mjs .env.production",
     "db:restore:test": "node scripts/restore-postgres.mjs",

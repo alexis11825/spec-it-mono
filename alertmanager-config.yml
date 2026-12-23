@@ -22,7 +22,7 @@ route:
   routes:
     # Las alertas críticas se notifican antes y se repiten con más frecuencia.
     - matchers:
-        - severity = critical
+        - severity = "critical"
       receiver: 'notification-service'
       group_wait: 5s
       group_interval: 30s
@@ -46,7 +46,7 @@ receivers:
 # errores/latencia mientras dure la caída.
 inhibit_rules:
   - source_matchers:
-      - alertname = ServiceDown
+      - alertname = "ServiceDown"
     target_matchers:
-      - alertname =~ 'HighErrorRate|CriticalErrorRate|SlowResponses|VerySlowResponses'
+      - alertname =~ "HighErrorRate|CriticalErrorRate|SlowResponses|VerySlowResponses"
     equal: ['job']

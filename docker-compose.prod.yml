@@ -184,6 +184,13 @@ services:
   prometheus:
     image: prom/prometheus:latest
     container_name: ecommerce-prometheus
+    # expand-external-labels sustituye ${DEPLOYMENT_ENV} en external_labels.
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --enable-feature=expand-external-labels
+    environment:
+      DEPLOYMENT_ENV: ${DEPLOYMENT_ENV:-production}
     # Sin el montaje de alert_rules.yml no se cargan reglas (ni SLO ni alertas).
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro

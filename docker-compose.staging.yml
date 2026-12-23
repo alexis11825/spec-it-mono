@@ -124,6 +124,14 @@ services:
   prometheus:
     image: prom/prometheus:latest
     container_name: ecommerce-prometheus
+    # expand-external-labels sustituye ${DEPLOYMENT_ENV} en external_labels;
+    # sin el flag, el label `environment` viaja literal a Alertmanager.
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --enable-feature=expand-external-labels
+    environment:
+      DEPLOYMENT_ENV: ${DEPLOYMENT_ENV:-staging}
     # Sin el montaje de alert_rules.yml, Prometheus arranca sin reglas y no
     # dispara ninguna alerta (ver docs/operacion/OBSERVABILIDAD.md).
     volumes:

@@ -6,6 +6,13 @@
 > verde: **210 suites / 2 663 tests / 0 fallos / 7 saltados**, con cobertura suficiente en los 11
 > proyectos (`ecommerce-frontend` branches 60,1 %) y `ESTADO_PRUEBAS.md` actualizado. La evaluación
 > se conserva como corte del momento de la revisión.
+> **Nota posterior 2 (mismo 22/12/2026):** el ítem **4.1 quedó cerrado con prueba en vivo**:
+> Prometheus 2.55.1 + Alertmanager 0.27.0 con los ficheros del repo (validados con `promtool` y
+> `amtool`), `ServiceDown` disparada y recibida por notification-service con logs
+> `FIRING [CRITICAL]` / `RESOLVED [CRITICAL]` y HTTP 200. Se corrigieron además `/metrics`
+> bloqueado por el guard JWT, la etiqueta `channel`→`canal` de `alert_rules.yml`, los matchers de
+> `alertmanager-config.yml`, la expansión de `external_labels` y los exporters que faltaban en
+> `k8s/observability.yaml`. Evidencia en `docs/operacion/OBSERVABILIDAD.md` §4.1.5.
 **Plan de referencia:** [`PLAN_MEJORA_ECOMMERCE_ENTERPRISE.md`](./PLAN_MEJORA_ECOMMERCE_ENTERPRISE.md) (16/12/2026)
 **Evaluación anterior:** [`EVALUACION_FASES_0_A_5_2026-12-21.md`](./EVALUACION_FASES_0_A_5_2026-12-21.md) (84/100)
 **Método:** contraste ítem por ítem contra el plan, con verificación directa en el repositorio
@@ -26,7 +33,7 @@ midió la cobertura real de cada proyecto a partir de los informes HTML con
 | Fase 1 — Seguridad y autorización | 1.1 – 1.7 | 7 / 7 | **7 / 7** | Sin cambios; HEAD sin commits nuevos |
 | Fase 2 — Correctitud del dominio | 2.1 – 2.6 | 6 / 6 | **6 / 6** | Sin cambios |
 | Fase 3 — Calidad y pruebas | 3.1 – 3.5 | 3.1, 3.3, 3.4 ✅ · 3.2, 3.5 parciales | **3.3, 3.4 ✅ · 3.2 casi cumplido (10 / 11) · 3.1 ⚠️ 7 fallos nuevos · 3.5 parcial** | La cobertura ya toca el objetivo en 10 de 11 proyectos, pero la suite está en rojo por specs nuevas sin commitear |
-| Fase 4 — Operación y observabilidad | 4.1 – 4.5 | 4 / 5 | **4 / 5** | Sin cambios: prueba de alerta en vivo pendiente |
+| Fase 4 — Operación y observabilidad | 4.1 – 4.5 | 4 / 5 | **4 / 5** | Sin cambios en la evaluación; **4.1 cerrado después con prueba en vivo** (ver nota posterior 2) |
 | Fase 5 — Documentación e higiene | 5.1 – 5.5 | 5 / 5 | **5 / 5** | Sin cambios; siguen sin versionar los documentos de cierre de fase |
 
 **Evidencias verificadas el 22/12/2026:**
@@ -95,7 +102,7 @@ midió la cobertura real de cada proyecto a partir de los informes HTML con
 
 | # | Estado | Evidencia / Pendiente |
 |---|---|---|
-| 4.1 Alertas desplegadas | ⚠️ **Configurativo** | `prometheus.yml` → Alertmanager, reglas SLO, rutas por severidad, `alerts.controller.ts` (7 tests) y manifiestos; la prueba de disparo real queda pendiente de stack levantado. |
+| 4.1 Alertas desplegadas | ✅ | Verificado en vivo el 22/12/2026 (Prometheus 2.55.1 + Alertmanager 0.27.0 con los ficheros del repo): 17 reglas cargadas, `ServiceDown` disparada, recibida en Alertmanager (`severity=critical`) y en notification-service con logs `FIRING/RESOLVED [CRITICAL]` y `POST /api/v1/alerts` 200. Corregidos `/metrics` (401 por el guard JWT), `channel`→`canal`, matchers de Alertmanager, `expand-external-labels` y exporters en k8s. Detalle en `OBSERVABILIDAD.md` §4.1.5. |
 | 4.2 SLO y panel | ✅ | Gauges de outbox en order-service; dashboard Grafana y `SLO.md`. |
 | 4.3 Runbooks | ✅ | `RUNBOOKS.md` + 4 runbooks; SQL validado contra base real. |
 | 4.4 Backup y restauración | ✅ | Restauración ejecutada el 19/12/2026 (33 tablas, 0 errores); `BACKUP_RESTORE.md` §5. |
@@ -236,8 +243,9 @@ abiertos. En cuanto se arreglen los tests, se commitee y se actualice el informe
    (hoy 59,97 %). `inventory-service` ya está en 80/80/80/80.
 6. **3.5 Smoke E2E**: ejecutar `yarn smoke:e2e` contra staging con `SMOKE_EMAIL`/`SMOKE_PASSWORD` y
    registrar la salida del job `smoke-staging`.
-7. **4.1 Prueba en vivo de alertas**: con el stack levantado, verificar `POST /api/v1/alerts`, el log
-   `FIRING/RESOLVED` y el email si `ALERT_EMAIL_TO` está definido.
+7. **4.1 Prueba en vivo de alertas — ✅ HECHA el 22/12/2026**: `ServiceDown` disparada y recibida en
+   notification-service (`FIRING/RESOLVED [CRITICAL]`, HTTP 200); evidencia en `OBSERVABILIDAD.md`
+   §4.1.5 y comprobación repetible con `yarn alert:verify`.
 8. **Reparar el suite e2e del repo**: `testMatch` de `*.e2e-spec.ts`, `globalSetup` y las 11 rutas
    erróneas a `AppModule` para que `nx e2e` sea ejecutable.
 9. **Higiene de cierre**: commitear o mover los documentos de fase sin versionar (plan, evaluación
