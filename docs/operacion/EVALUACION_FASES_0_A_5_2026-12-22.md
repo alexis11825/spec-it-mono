@@ -29,6 +29,15 @@
 > sobre `a1ce25e`, que fija `@angular/build` 20.3.17 y corrige el fallo de `Build`
 > (`this.manifest.allowedHosts is not iterable`). Queda como único P0 abierto la rotación de
 > credenciales (0.1) y, como verificación de entorno, los secrets de staging (3.5).
+> **Nota posterior 5 (24/12/2026):** se fusionaron en `main` (`8909d8b`) los PR #2 (`7a73d05`,
+> suite e2e del gateway completa —13 suites / 119 tests en local—, seed con MFA/email verificado,
+> Dockerfiles `node:24-alpine` y tolerancia a BD e2e vacía), PR #3 (`8909d8b`, corrección de specs
+> erróneos de notificaciones, pickup, checkout e inventario) y PR #4 (`e5d60f0`, `Lint`, `SAST`,
+> `Test`, `E2E` y `Build` en paralelo; solo Docker/deploys conservan dependencias). El smoke E2E
+> local pasó 9/9 el 24/12 con gateway/payment-service temporales en modo mock, y se ejecutaron
+> `yarn odoo:smoke` ✅, `yarn odoo:smoke2` ✅ y `yarn conciliacion:enzona` ✅ (con `--strict` exit 1
+> por 15 diferencias históricas conocidas). Siguen abiertos 0.1 (rotación) y la ejecución real del
+> smoke contra staging (3.5). Detalle en `INFORME_CAMBIOS_2026-12-24.md` y `ESTADO_PRUEBAS.md`.
 **Plan de referencia:** [`PLAN_MEJORA_ECOMMERCE_ENTERPRISE.md`](./PLAN_MEJORA_ECOMMERCE_ENTERPRISE.md) (16/12/2026)
 **Evaluación anterior:** [`EVALUACION_FASES_0_A_5_2026-12-21.md`](./EVALUACION_FASES_0_A_5_2026-12-21.md) (84/100)
 **Método:** contraste ítem por ítem contra el plan, con verificación directa en el repositorio
