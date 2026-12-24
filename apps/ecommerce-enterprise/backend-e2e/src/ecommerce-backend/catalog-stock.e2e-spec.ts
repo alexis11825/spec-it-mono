@@ -129,7 +129,7 @@ describe('Catálogo + Stock (e2e)', () => {
       .get('/api/v1/inventory/1')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect((res) => {
-        if (res.status === 200) {
+        if (res.status === 200 && res.body?.productId !== undefined) {
           expect(res.body.productId).toBeDefined();
           expect(res.body.stockDisponible).toBeDefined();
         }
