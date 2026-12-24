@@ -257,6 +257,154 @@ jobs:
           name: dist
           path: dist/
 
+  # ─────────────── Smoke E2E (stack local en el runner) ───────────────
+  # Ítem 3.5 sin servidor de staging: levanta gateway + 5 microservicios con
+  # el artefacto `dist` sobre PostgreSQL/Redis del job y recorre catálogo →
+  # orden → pago mock → orden pagada → stock descontado con `yarn smoke:e2e`.
+  smoke-e2e:
+    name: Smoke E2E
+    runs-on: ubuntu-latest
+    needs: build
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: ecommerce_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Inicializar esquema de la base smoke
+        run: npx ts-node --transpile-only scripts/init-e2e-db.ts
+        env:
+          TS_NODE_PROJECT: tsconfig.migration.json
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
+          DB_NAME: ecommerce_test
+      - name: Semilla de humo (producto con stock + inventario)
+        run: npx tsx scripts/seed-smoke.ts
+        env:
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
+          DB_NAME: ecommerce_test
+      - name: Arrancar stack local y ejecutar smoke E2E
+        run: |
+          set -euo pipefail
+
+          BASE="$GITHUB_WORKSPACE/dist/apps/ecommerce-enterprise/backend"
+          LOGS="$GITHUB_WORKSPACE/smoke-logs"
+          mkdir -p "$LOGS"
+          pids=()
+
+          start() { # dir servicio puerto
+            ( cd "$1" && PORT="$3" SERVICE_NAME="$2" exec node main.js >> "$LOGS/$2.log" 2>&1 ) &
+            pids+=($!)
+          }
+
+          cleanup() {
+            for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
+          }
+          show_logs() {
+            for f in "$LOGS"/*.log; do
+              echo "===== $(basename "$f") ====="
+              tail -n 80 "$f" || true
+            done
+          }
+          esperar() { # puerto servicio
+            for i in $(seq 1 60); do
+              if curl -fsS "http://localhost:$1/health" > /dev/null 2>&1; then
+                echo "$2 listo en :$1"
+                return 0
+              fi
+              sleep 2
+            done
+            echo "ERROR: $2 no respondió en :$1" >&2
+            return 1
+          }
+
+          start "$BASE" api-gateway 3000
+          start "$BASE/services/product-service" product-service 3001
+          start "$BASE/services/order-service" order-service 3002
+          start "$BASE/services/payment-service" payment-service 3003
+          start "$BASE/services/inventory-service" inventory-service 3004
+          start "$BASE/services/notification-service" notification-service 3005
+
+          for par in "3000 gateway" "3001 product-service" "3002 order-service" "3003 payment-service" "3004 inventory-service" "3005 notification-service"; do
+            set -- $par
+            if ! esperar "$1" "$2"; then
+              show_logs
+              cleanup
+              exit 1
+            fi
+          done
+
+          if ! yarn smoke:e2e; then
+            show_logs
+            cleanup
+            exit 1
+          fi
+
+          cleanup
+        env:
+          NODE_ENV: test
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
+          DB_NAME: ecommerce_test
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
+          JWT_SECRET: test-jwt-secret
+          JWT_REFRESH_SECRET: test-refresh-secret
+          SEED_USER_PASSWORD: Test1234!
+          PRODUCT_SERVICE_URL: http://localhost:3001
+          ORDER_SERVICE_URL: http://localhost:3002
+          PAYMENT_SERVICE_URL: http://localhost:3003
+          INVENTORY_SERVICE_URL: http://localhost:3004
+          NOTIFICATION_SERVICE_URL: http://localhost:3005
+          ODOO_URL: http://127.0.0.1:9
+          ODOO_DB: smoke
+          ODOO_USER: smoke
+          ODOO_API_KEY: smoke
+          ENZONA_MOCK: 'true'
+          ENZONA_MERCHANT_UUID: smoke-merchant
+          CONSUMER_KEY: smoke-key
+          CONSUMER_SECRET: smoke-secret
+          ENZONA_STATIC_QR_ENABLED: 'false'
+          SMOKE_BASE_URL: http://localhost:3000
+          SMOKE_EMAIL: admin@tienda.com
+          SMOKE_PASSWORD: Test1234!
+          SMOKE_TIMEOUT_MS: '45000'
+
   # ─────────────── Docker Build & Push (7 imágenes) ───────────────
   docker:
     name: Docker Build & Push
