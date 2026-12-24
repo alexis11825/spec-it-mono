@@ -66,6 +66,7 @@ describe('Usuarios — rol inmutable (e2e)', () => {
     if (userId) {
       await usersService.eliminarCuenta(userId).catch(() => undefined);
     }
+    await new Promise((resolve) => setTimeout(resolve, 300));
     await app.close();
   });
 

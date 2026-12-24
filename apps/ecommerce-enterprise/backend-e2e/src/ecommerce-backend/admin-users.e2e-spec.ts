@@ -1,7 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
-import * as request from 'supertest';
 import { AppModule } from '../../../backend/src/app/app.module';
+import cookieParser from 'cookie-parser';
+import { api, leerCookie, loginE2E, registrarYLogin } from '../support/e2e-helpers';
 
 /**
  * E2E: Usuarios Admin
@@ -35,51 +36,29 @@ describe('Usuarios Admin (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.use(cookieParser());
     app.setGlobalPrefix('api/v1');
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
     await app.init();
   });
 
   afterAll(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
     await app.close();
   });
 
   // ─── Setup ──────────────────────────────────────────────────
   it('Setup — login admin y registrar usuario', async () => {
-    // Admin login
-    const adminRes = await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send(ADMIN_CREDS);
-    if (adminRes.status === 201) {
-      const setCookies = adminRes.headers['set-cookie'];
-      const cookies = Array.isArray(setCookies) ? setCookies : [setCookies];
-      const accessCookie = cookies?.find((c: string) => c?.startsWith('access_token='));
-      if (accessCookie) adminToken = accessCookie.split('=')[1];
-      if (adminRes.body.access_token) adminToken = adminRes.body.access_token;
-    }
-
-    // Register user
-    const regRes = await request(app.getHttpServer())
-      .post('/api/v1/auth/register')
-      .send(USER_CREDS);
-    if (regRes.status === 201) userId = regRes.body.usuario?.id;
-
-    // User login
-    const userRes = await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send({ email: USER_CREDS.email, password: USER_CREDS.password });
-    if (userRes.status === 201) {
-      const setCookies = userRes.headers['set-cookie'];
-      const cookies = Array.isArray(setCookies) ? setCookies : [setCookies];
-      const accessCookie = cookies?.find((c: string) => c?.startsWith('access_token='));
-      if (accessCookie) userToken = accessCookie.split('=')[1];
-      if (userRes.body.access_token) userToken = userRes.body.access_token;
-    }
+    const admin = await loginE2E(app, ADMIN_CREDS);
+    adminToken = admin.token;
+    const user = await registrarYLogin(app, USER_CREDS);
+    userId = user.userId;
+    userToken = user.token;
   });
 
   // ─── LIST: Listar usuarios (admin) ──────────────────────────
   it('GET /admin/users — admin lista todos los usuarios', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/admin/users')
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(200)
@@ -94,7 +73,7 @@ describe('Usuarios Admin (e2e)', () => {
   // ─── CHANGE ROLE: Cambiar rol (admin) ───────────────────────
   it('PATCH /admin/users/:id/rol — admin cambia rol', () => {
     if (!userId) return;
-    return request(app.getHttpServer())
+    return api(app)
       .patch(`/api/v1/admin/users/${userId}/rol`)
       .set('Authorization', `Bearer ${adminToken}`)
       .send({ rol: 'usuario' })
@@ -108,7 +87,7 @@ describe('Usuarios Admin (e2e)', () => {
   // ─── CHANGE ROLE: Rol inválido ──────────────────────────────
   it('PATCH /admin/users/:id/rol — rechazar rol inválido (400)', () => {
     if (!userId) return;
-    return request(app.getHttpServer())
+    return api(app)
       .patch(`/api/v1/admin/users/${userId}/rol`)
       .set('Authorization', `Bearer ${adminToken}`)
       .send({ rol: 'superadmin' })
@@ -119,7 +98,7 @@ describe('Usuarios Admin (e2e)', () => {
 
   // ─── AUDIT: Listar auditoría (admin) ────────────────────────
   it('GET /admin/audit — admin lista eventos de auditoría', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/admin/audit')
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(200)
@@ -130,7 +109,7 @@ describe('Usuarios Admin (e2e)', () => {
 
   // ─── Protección: usuario no-admin no puede listar usuarios ──
   it('GET /admin/users — rechazar acceso por no-admin (403)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/admin/users')
       .set('Authorization', `Bearer ${userToken}`)
       .expect(403);
@@ -139,7 +118,7 @@ describe('Usuarios Admin (e2e)', () => {
   // ─── Protección: usuario no-admin no puede cambiar roles ────
   it('PATCH /admin/users/:id/rol — rechazar cambio por no-admin (403)', () => {
     if (!userId) return;
-    return request(app.getHttpServer())
+    return api(app)
       .patch(`/api/v1/admin/users/${userId}/rol`)
       .set('Authorization', `Bearer ${userToken}`)
       .send({ rol: 'admin' })
@@ -148,14 +127,14 @@ describe('Usuarios Admin (e2e)', () => {
 
   // ─── Protección: sin token no se puede acceder ─────────────
   it('GET /admin/users — rechazar sin token (401)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/admin/users')
       .expect(401);
   });
 
   // ─── Protección: sin token no se puede ver auditoría ────────
   it('GET /admin/audit — rechazar sin token (401)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/admin/audit')
       .expect(401);
   });

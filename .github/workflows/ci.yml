@@ -210,6 +210,23 @@ jobs:
           PORT=3003 npx nx e2e payment-service-e2e --skip-nx-cache
           PORT=3004 npx nx e2e inventory-service-e2e --skip-nx-cache
           PORT=3005 npx nx e2e notification-service-e2e --skip-nx-cache
+          npx nx run-many --target=build --projects=product-service,order-service,payment-service,inventory-service,notification-service --configuration=production --parallel=3 --skip-nx-cache
+          for par in product-service:3001 order-service:3002 payment-service:3003 inventory-service:3004 notification-service:3005; do
+            svc=${par%%:*}; port=${par##*:};
+            PORT=$port node dist/apps/ecommerce-enterprise/backend/services/$svc/main.js > /tmp/e2e-$svc.log 2>&1 &
+          done
+          for port in 3001 3002 3003 3004 3005; do
+            ok=0
+            for i in $(seq 1 60); do
+              if curl -sf http://localhost:$port/health >/dev/null; then ok=1; break; fi
+              sleep 2
+            done
+            if [ "$ok" != "1" ]; then
+              echo "Servicio en $port no arrancó";
+              tail -80 /tmp/e2e-*.log;
+              exit 1;
+            fi
+          done
           PORT=3000 npx nx e2e ecommerce-backend-e2e --skip-nx-cache
     env:
       RUN_E2E: 1

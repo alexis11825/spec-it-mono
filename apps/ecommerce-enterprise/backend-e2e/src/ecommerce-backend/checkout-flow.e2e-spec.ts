@@ -1,7 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
-import * as request from 'supertest';
 import { AppModule } from '../../../backend/src/app/app.module';
+import cookieParser from 'cookie-parser';
+import { api, leerCookie, loginE2E, registrarYLogin } from '../support/e2e-helpers';
 
 /**
  * E2E: Flujo completo Carrito → Checkout → Pago
@@ -34,47 +35,27 @@ describe('Flujo Carrito → Checkout → Pago (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.use(cookieParser());
     app.setGlobalPrefix('api/v1');
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
     await app.init();
   });
 
   afterAll(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
     await app.close();
   });
 
   // ─── Paso 1: Registro de usuario ────────────────────────────────
-  it('POST /auth/register — registrar usuario para checkout', () => {
-    return request(app.getHttpServer())
-      .post('/api/v1/auth/register')
-      .send(TEST_USER)
-      .expect(201)
-      .expect((res) => {
-        expect(res.body.usuario).toBeDefined();
-        expect(res.body.usuario.email).toBe(TEST_USER.email);
-        userId = res.body.usuario.id;
-        // Extraer cookies para obtener tokens
-        const setCookies = res.headers['set-cookie'];
-        if (Array.isArray(setCookies)) {
-          cookies = setCookies.map((c: string) => c.split(';')[0]);
-        } else if (typeof setCookies === 'string') {
-          cookies = [setCookies.split(';')[0]];
-        }
-        // También intentar obtener token del body (algunas versiones lo devuelven)
-        if (res.body.access_token) {
-          accessToken = res.body.access_token;
-        } else if (cookies) {
-          const accessCookie = cookies.find((c) => c.startsWith('access_token='));
-          if (accessCookie) {
-            accessToken = accessCookie.split('=')[1];
-          }
-        }
-      });
+  it('POST /auth/register — registrar usuario para checkout', async () => {
+    const user = await registrarYLogin(app, TEST_USER);
+    userId = user.userId;
+    accessToken = user.token;
   });
 
   // ─── Paso 2: Login para asegurar token válido ──────────────────
   it('POST /auth/login — login para obtener token', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/auth/login')
       .send({ email: TEST_USER.email, password: TEST_USER.password })
       .expect(201)
@@ -95,7 +76,7 @@ describe('Flujo Carrito → Checkout → Pago (e2e)', () => {
 
   // ─── Paso 3: Listar productos (catálogo) ───────────────────────
   it('GET /products — listar productos disponibles', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/products')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(200)
@@ -106,7 +87,7 @@ describe('Flujo Carrito → Checkout → Pago (e2e)', () => {
 
   // ─── Paso 4: Crear orden ──────────────────────────────────────
   it('POST /orders — crear orden con items', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/orders')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({
@@ -141,7 +122,7 @@ describe('Flujo Carrito → Checkout → Pago (e2e)', () => {
       // Si no se creó la orden, usar un orderId ficticio para probar el endpoint
       orderId = 1;
     }
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/payments/create')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({
@@ -166,8 +147,9 @@ describe('Flujo Carrito → Checkout → Pago (e2e)', () => {
 
   // ─── Paso 6: Verificar estado del servicio de pagos ────────────
   it('GET /payments/status — estado del servicio de pagos', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/payments/status')
+      .set('Authorization', `Bearer ${accessToken}`)
       .expect(200)
       .expect((res) => {
         expect(res.body.message).toBeDefined();
@@ -177,7 +159,7 @@ describe('Flujo Carrito → Checkout → Pago (e2e)', () => {
 
   // ─── Paso 7: Consultar pago por orden ──────────────────────────
   it('GET /payments/order/:orderId — consultar pago por orden', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get(`/api/v1/payments/order/${orderId || 1}`)
       .expect((res) => {
         if (res.status === 200) {
@@ -188,18 +170,18 @@ describe('Flujo Carrito → Checkout → Pago (e2e)', () => {
 
   // ─── Paso 8: Listar órdenes del usuario ─────────────────────────
   it('GET /orders — listar órdenes del usuario', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/orders')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(200)
       .expect((res) => {
-        expect(Array.isArray(res.body) || res.body.data).toBe(true);
+        expect(Array.isArray(res.body) || Array.isArray(res.body.data)).toBe(true);
       });
   });
 
   // ─── Paso 9: Crear orden con datos inválidos (400) ─────────────
   it('POST /orders — rechazar orden sin items (400)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/orders')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({ userId })
@@ -211,7 +193,7 @@ describe('Flujo Carrito → Checkout → Pago (e2e)', () => {
 
   // ─── Paso 10: Crear pago sin monto (400) ───────────────────────
   it('POST /payments/create — rechazar pago sin monto', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/payments/create')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({ order_id: 1 })
@@ -223,14 +205,14 @@ describe('Flujo Carrito → Checkout → Pago (e2e)', () => {
 
   // ─── Paso 11: Acceso no autenticado a órdenes (401) ────────────
   it('GET /orders — rechazar acceso sin token (401)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/orders')
       .expect(401);
   });
 
   // ─── Paso 12: Crear pago sin autenticación (401) ───────────────
   it('POST /payments/create — rechazar pago sin token (401)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/payments/create')
       .send({ order_id: 1, amount: 10 })
       .expect(401);
