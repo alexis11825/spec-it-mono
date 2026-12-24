@@ -4,7 +4,9 @@ const { join } = require('path');
 module.exports = {
   output: {
     path: join(__dirname, '../../../dist/apps/ecommerce-enterprise/backend'),
-    clean: true,
+    // El gateway comparte dist/.../backend con los microservicios en services/;
+    // no hay que borrarlos al compilar el gateway en paralelo.
+    clean: { keep: /^services[\\/]/ },
     ...(process.env.NODE_ENV !== 'production' && {
       devtoolModuleFilenameTemplate: '[absolute-resource-path]',
     }),
