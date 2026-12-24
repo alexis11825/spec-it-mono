@@ -255,5 +255,55 @@ describe('ProductListComponent', () => {
       component.cerrarVistaRapida();
       expect(productServiceMock.cerrarVistaRapida).toHaveBeenCalled();
     });
+
+    it('expone la señal productoVistaRapida del servicio', () => {
+      expect(component.productoVistaRapida).toBe(productServiceMock.productoVistaRapida);
+    });
+  });
+
+  describe('características del producto', () => {
+    it('imagenProducto prefiere imagen y cae a imagenes', () => {
+      expect(component.imagenProducto({ ...mockProducto, imagen: 'a.jpg', imagenes: ['b.jpg'] })).toBe('a.jpg');
+      expect(component.imagenProducto({ ...mockProducto, imagen: undefined, imagenes: ['b.jpg'] })).toBe('b.jpg');
+      expect(component.imagenProducto({ ...mockProducto, imagen: undefined, imagenes: undefined })).toBeUndefined();
+    });
+
+    it('especificacionesProducto devuelve pares clave-valor o vacío', () => {
+      expect(component.especificacionesProducto({ ...mockProducto, especificaciones: { Color: 'Negro', RAM: '16GB' } }))
+        .toEqual([['Color', 'Negro'], ['RAM', '16GB']]);
+      expect(component.especificacionesProducto(mockProducto)).toEqual([]);
+    });
+  });
+
+  describe('filtros y estado adicional', () => {
+    it('categorias usa fallback cuando el servicio no tiene categorías', () => {
+      productServiceMock.categorias = signal([]);
+      expect(component.categorias).toContain('Electrónica');
+      expect(component.categorias.length).toBeGreaterThan(0);
+    });
+
+    it('rangoPrecios delega al servicio', () => {
+      expect(component.rangoPrecios).toEqual({ min: 100, max: 20000 });
+    });
+
+    it('alFiltrarDisponibilidad delega al servicio', () => {
+      component.soloDisponibles = true;
+      component.alFiltrarDisponibilidad();
+      expect(productServiceMock.filtrarDisponibilidad).toHaveBeenCalledWith(true);
+    });
+
+    it('onPrecioMinChange y onPrecioMaxChange actualizan y filtran', () => {
+      component.onPrecioMinChange(50);
+      expect(component.precioMin).toBe(50);
+      expect(productServiceMock.filtrarPrecio).toHaveBeenLastCalledWith(50, null);
+      component.onPrecioMaxChange(500);
+      expect(component.precioMax).toBe(500);
+      expect(productServiceMock.filtrarPrecio).toHaveBeenLastCalledWith(50, 500);
+    });
+
+    it('los effects ejecutan detectChanges al cambiar las señales', () => {
+      (TestBed as unknown as { flushEffects: () => void }).flushEffects();
+      expect(cdRefMock.detectChanges).toHaveBeenCalled();
+    });
   });
 });
