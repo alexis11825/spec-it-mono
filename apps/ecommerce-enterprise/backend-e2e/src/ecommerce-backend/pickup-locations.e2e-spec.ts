@@ -151,11 +151,12 @@ describe('Pickup Locations (e2e)', () => {
   });
 
   // ─── Punto inexistente ──────────────────────────────────────
-  it('GET /pickup-locations/:id — punto inexistente (404)', () => {
+  it('GET /pickup-locations/:id — punto inexistente devuelve cuerpo vacío', () => {
     return api(app)
       .get('/api/v1/pickup-locations/999999')
+      .expect(200)
       .expect((res) => {
-        expect([200, 404, 500]).toContain(res.status);
+        expect(res.text).toBe('');
       });
   });
 });

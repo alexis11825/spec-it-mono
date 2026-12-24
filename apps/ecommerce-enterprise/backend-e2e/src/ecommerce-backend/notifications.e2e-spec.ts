@@ -1,30 +1,32 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
-import { AppModule } from '../../../backend/src/app/app.module';
 import cookieParser from 'cookie-parser';
-import { api, leerCookie, loginE2E, registrarYLogin } from '../support/e2e-helpers';
+import request from 'supertest';
+import { AppModule } from '../../../backend/src/app/app.module';
+import { registrarYLogin } from '../support/e2e-helpers';
 
 /**
- * E2E: Notificaciones
+ * E2E: Notificaciones (contra notification-service directamente)
  *
- * Prueba las operaciones del servicio de notificaciones:
- * 1. Crear notificación
- * 2. Listar notificaciones
- * 3. Obtener notificación por ID
- * 4. Procesar notificaciones pendientes
- * 5. Listar dead-lettered
- * 6. Reintentar notificación desde DLQ
- * 7. Filtrar por estado
+ * El gateway no expone /notifications, así que estas pruebas hablan con el
+ * microservicio (por defecto en http://localhost:3005) validando su contrato:
+ * crear, listar, filtrar, consultar por id, procesar y reintentar.
  */
+const NOTIFICATIONS_URL =
+  process.env.NOTIFICATION_SERVICE_URL || 'http://localhost:3005';
+
 describe('Notificaciones (e2e)', () => {
   let app: INestApplication;
   let accessToken: string;
   let createdNotificationId: string;
 
-  const ADMIN_CREDS = {
-    email: 'admin@tienda.com',
-    password: process.env.SEED_USER_PASSWORD || 'TestPass123!',
+  const TEST_USER = {
+    nombre: 'E2E Notifications User',
+    email: `e2e_notifications_${Date.now()}@tienda.com`,
+    password: 'TestPass123!',
   };
+
+  const auth = (req: request.Test) => req.set('Authorization', `Bearer ${accessToken}`);
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -43,136 +45,93 @@ describe('Notificaciones (e2e)', () => {
     await app.close();
   });
 
-  // ─── Setup: login ───────────────────────────────────────────
-  it('Setup — login para obtener token', async () => {
-    const admin = await loginE2E(app, ADMIN_CREDS);
-    accessToken = admin.token;
+  it('Setup — usuario autenticado', async () => {
+    const user = await registrarYLogin(app, TEST_USER);
+    accessToken = user.token;
   });
 
-  // ─── CREATE: Crear notificación ─────────────────────────────
-  it('POST /notifications — crear notificación', () => {
-    return api(app)
-      .post('/api/v1/notifications')
-      .set('Authorization', `Bearer ${accessToken}`)
+  it('POST /notifications — crear notificación', async () => {
+    const res = await auth(request(NOTIFICATIONS_URL).post('/api/v1/notifications'))
       .send({
         tipo: 'email',
         destinatario: 'e2e-test@tienda.com',
         asunto: 'Prueba E2E de notificación',
         cuerpo: 'Este es el cuerpo de la notificación de prueba E2E',
       })
-      .expect((res) => {
-        if (res.status === 201) {
-          expect(res.body.id).toBeDefined();
-          expect(res.body.tipo).toBe('email');
-          expect(res.body.status).toBe('pending');
-          createdNotificationId = res.body.id;
-        }
-      });
+      .expect(201);
+
+    expect(res.body.id).toBeDefined();
+    expect(res.body.tipo).toBe('email');
+    expect(res.body.status).toBe('pending');
+    createdNotificationId = res.body.id;
   });
 
-  // ─── LIST: Listar notificaciones ────────────────────────────
-  it('GET /notifications — listar notificaciones', () => {
-    return api(app)
-      .get('/api/v1/notifications')
-      .set('Authorization', `Bearer ${accessToken}`)
-      .expect((res) => {
-        if (res.status === 200) {
-          expect(Array.isArray(res.body)).toBe(true);
-        }
-      });
+  it('GET /notifications — listar notificaciones', async () => {
+    const res = await auth(request(NOTIFICATIONS_URL).get('/api/v1/notifications')).expect(200);
+    expect(Array.isArray(res.body)).toBe(true);
   });
 
-  // ─── LIST con filtro de estado ──────────────────────────────
-  it('GET /notifications?status=pending — listar pendientes', () => {
-    return api(app)
-      .get('/api/v1/notifications?status=pending')
-      .set('Authorization', `Bearer ${accessToken}`)
-      .expect((res) => {
-        if (res.status === 200) {
-          expect(Array.isArray(res.body)).toBe(true);
-        }
-      });
+  it('GET /notifications?status=pending — listar pendientes', async () => {
+    const res = await auth(
+      request(NOTIFICATIONS_URL).get('/api/v1/notifications?status=pending'),
+    ).expect(200);
+    expect(Array.isArray(res.body)).toBe(true);
   });
 
-  // ─── READ: Obtener notificación por ID ───────────────────────
-  it('GET /notifications/:id — obtener notificación por ID', () => {
-    if (!createdNotificationId) return;
-    return api(app)
-      .get(`/api/v1/notifications/${createdNotificationId}`)
-      .set('Authorization', `Bearer ${accessToken}`)
-      .expect((res) => {
-        if (res.status === 200) {
-          expect(res.body.id).toBe(createdNotificationId);
-          expect(res.body.destinatario).toBe('e2e-test@tienda.com');
-        }
-      });
+  it('GET /notifications/:id — obtener notificación por ID', async () => {
+    const res = await auth(
+      request(NOTIFICATIONS_URL).get(`/api/v1/notifications/${createdNotificationId}`),
+    ).expect(200);
+    expect(res.body.id).toBe(createdNotificationId);
+    expect(res.body.destinatario).toBe('e2e-test@tienda.com');
   });
 
-  // ─── PROCESS: Procesar notificaciones pendientes ────────────
-  it('POST /notifications/process — procesar pendientes', () => {
-    return api(app)
-      .post('/api/v1/notifications/process')
-      .set('Authorization', `Bearer ${accessToken}`)
-      .expect((res) => {
-        if (res.status === 201) {
-          expect(res.body.procesadas).toBeDefined();
-          expect(typeof res.body.procesadas).toBe('number');
-        }
-      });
+  it('GET /notifications/dead-lettered — listar dead-lettered', async () => {
+    const res = await auth(
+      request(NOTIFICATIONS_URL).get('/api/v1/notifications/dead-lettered'),
+    ).expect(200);
+    expect(Array.isArray(res.body)).toBe(true);
   });
 
-  // ─── DEAD-LETTERED: Listar notificaciones fallidas ──────────
-  it('GET /notifications/dead-lettered — listar dead-lettered', () => {
-    return api(app)
-      .get('/api/v1/notifications/dead-lettered')
-      .set('Authorization', `Bearer ${accessToken}`)
-      .expect((res) => {
-        if (res.status === 200) {
-          expect(Array.isArray(res.body)).toBe(true);
-        }
-      });
+  it('POST /notifications/process — procesar pendientes', async () => {
+    const res = await auth(
+      request(NOTIFICATIONS_URL).post('/api/v1/notifications/process'),
+    );
+    expect([200, 201]).toContain(res.status);
+    expect(typeof res.body.procesadas).toBe('number');
   });
 
-  // ─── RETRY: Reintentar notificación desde DLQ ───────────────
-  it('POST /notifications/:id/retry — reintentar (si hay dead-lettered)', () => {
-    // Este test intenta reintentar una notificación dead-lettered
-    // Si no hay, esperamos un 404 o similar
-    return api(app)
-      .post(`/api/v1/notifications/${createdNotificationId || 'nonexistent'}/retry`)
-      .set('Authorization', `Bearer ${accessToken}`)
-      .expect((res) => {
-        expect([200, 201, 404]).toContain(res.status);
-      });
+  it('POST /notifications/:id/retry — reintentar (si hay dead-lettered)', async () => {
+    const res = await auth(
+      request(NOTIFICATIONS_URL).post(
+        `/api/v1/notifications/${createdNotificationId}/retry`,
+      ),
+    );
+    expect([200, 201, 404]).toContain(res.status);
   });
 
-  // ─── Validación: crear notificación con tipo inválido ────────
-  it('POST /notifications — rechazar tipo inválido (400)', () => {
-    return api(app)
-      .post('/api/v1/notifications')
-      .set('Authorization', `Bearer ${accessToken}`)
+  it('POST /notifications — rechazar tipo inválido (400)', async () => {
+    await auth(request(NOTIFICATIONS_URL).post('/api/v1/notifications'))
       .send({
         tipo: 'telegram',
         destinatario: 'test@test.com',
         asunto: 'Test',
         cuerpo: 'Test',
       })
-      .expect((res) => {
-        expect([400, 404, 500]).toContain(res.status);
-      });
+      .expect(400);
   });
 
-  // ─── Validación: crear notificación sin campos obligatorios ──
-  it('POST /notifications — rechazar sin destinatario (400)', () => {
-    return api(app)
-      .post('/api/v1/notifications')
-      .set('Authorization', `Bearer ${accessToken}`)
+  it('POST /notifications — rechazar sin destinatario (400)', async () => {
+    await auth(request(NOTIFICATIONS_URL).post('/api/v1/notifications'))
       .send({
         tipo: 'email',
         asunto: 'Sin destinatario',
         cuerpo: 'Test',
       })
-      .expect((res) => {
-        expect([400, 404, 500]).toContain(res.status);
-      });
+      .expect(400);
+  });
+
+  it('GET /notifications — rechazar sin token (401)', async () => {
+    await request(NOTIFICATIONS_URL).get('/api/v1/notifications').expect(401);
   });
 });

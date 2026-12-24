@@ -71,6 +71,7 @@ describe('Deducción de inventario tras pago (e2e)', () => {
     return api(app)
       .post('/api/v1/orders')
       .set('Authorization', `Bearer ${accessToken}`)
+      .set('X-Idempotency-Key', `e2e-order-${Date.now()}`)
       .send({
         userId,
         items: [
@@ -86,10 +87,10 @@ describe('Deducción de inventario tras pago (e2e)', () => {
           provincia: 'La Habana',
         },
       })
+      .expect(201)
       .expect((res) => {
-        if (res.status === 201) {
-          orderId = res.body.id;
-        }
+        expect(res.body.id).toBeDefined();
+        orderId = res.body.id;
       });
   });
 
@@ -99,6 +100,7 @@ describe('Deducción de inventario tras pago (e2e)', () => {
     return api(app)
       .post('/api/v1/payments/create')
       .set('Authorization', `Bearer ${accessToken}`)
+      .set('X-Idempotency-Key', `e2e-payment-${Date.now()}`)
       .send({
         order_id: orderId,
         amount: 25.0,
