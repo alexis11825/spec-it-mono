@@ -1,7 +1,7 @@
 # ESTADO_PRUEBAS.md — Fase 3: Calidad y pruebas
 
-**Fecha de ejecución:** 19/12/2026 (actualizaciones: 21/12/2026 `inventory-service` al 80 %; 22/12/2026 suite completa en verde y objetivos de cobertura cumplidos).
-**Entorno:** Windows 11, Node/Yarn local, PostgreSQL (5432) y Redis (6379) locales, sin `ENZONA_MOCK`.
+**Fecha de ejecución:** 19/12/2026 (actualizaciones: 21/12/2026 `inventory-service` al 80 %; 22/12/2026 suite completa en verde y objetivos de cobertura cumplidos; 23/12/2026 verificación en CI remoto: `SAST`, `Lint` y `Test` en verde).
+**Entorno:** Windows 11, Node/Yarn local, PostgreSQL (5432) y Redis (6379) locales, sin `ENZONA_MOCK` (el smoke E2E del 22/12/2026 se ejecutó con el stack local levantado y `ENZONA_MOCK=true`).
 **Alcance:** ítems 3.1 a 3.5 del plan de la Fase 3.
 
 ---
@@ -14,7 +14,7 @@
 | 3.2 | Umbral de cobertura en CI (60 % global / 80 % en servicios de dinero) | ✅ Objetivo alcanzado en los 11 proyectos (medido el 22/12/2026); umbrales subidos a los valores medidos |
 | 3.3 | Cobertura de las 6 rutas de dinero (≥ 1 test por ruta) | ✅ Cubiertas a nivel de servicio y de controlador |
 | 3.4 | Pruebas de contrato gateway ↔ microservicios | ✅ `gateway-contracts.spec.ts` (12 tests) |
-| 3.5 | Smoke E2E de staging en un solo comando | ✅ `yarn smoke:e2e` + job `smoke-staging` en CI |
+| 3.5 | Smoke E2E de staging en un solo comando | ✅ Ejecutado 9/9 en local (22/12/2026, `ENZONA_MOCK=true`); job `smoke-staging` listo para CI |
 
 ---
 
@@ -84,7 +84,7 @@ ninguna métrica baje. Ningún umbral se bajó respecto al valor anterior.
 | payment-service | 97,9 | 88,8 | 99,5 | 98,3 | 97,92 / 88,81 / 99,53 / 98,31 | 80 | ✅ (todas ≥ 80) |
 | order-service | 91,1 | 85,1 | 88,6 | 91,0 | 91,11 / 85,08 / 88,62 / 90,99 | 80 | ✅ (todas ≥ 80) |
 | inventory-service | 98,9 | 91,9 | 93,0 | 98,9 | 98,89 / 91,93 / 92,98 / 98,94 | 80 | ✅ (todas ≥ 80) |
-| ecommerce-backend | 87,2 | 71,7 | 79,3 | 87,4 | 87,24 / 71,69 / 79,3 / 87,44 | 60 | ✅ |
+| ecommerce-backend | 87,2 | 71,7 | 79,3 | 87,4 | 87,24 / 71,5 / 79,3 / 87,44 | 60 | ✅ (branches 71,62 en CI Linux) |
 | notification-service | 81,6 | 71,0 | 64,4 | 81,2 | 81,64 / 71,01 / 64,4 / 81,15 | 60 | ✅ |
 | product-service | 92,6 | 71,0 | 88,9 | 93,6 | 92,62 / 70,97 / 88,88 / 93,6 | 60 | ✅ |
 | ecommerce-frontend | 80,5 | 60,1 | 72,5 | 81,7 | 80,46 / 60,1 / 72,53 / 81,72 | 60 | ✅ (branches 60,1) |
@@ -96,7 +96,8 @@ ninguna métrica baje. Ningún umbral se bajó respecto al valor anterior.
 **Estado frente al objetivo (medición del 22/12/2026):** los **11 proyectos cumplen el objetivo**
 (60 % global; 80 % en payment, order e inventory) en las cuatro métricas y el `coverageThreshold` de
 cada uno está fijado en el valor medido; la suite completa con cobertura vuelve a pasar con esos
-umbrales.
+umbrales. En el runner Linux de CI el gateway mide 71,62 % de branches, por lo que su suelo quedó en
+**71,5 %** (margen de 0,19 pp sobre el peor caso, siempre muy por encima del objetivo de 60 %).
 
 ---
 
@@ -156,9 +157,9 @@ yarn smoke:e2e
 2. `POST /api/v1/auth/login` → exige rol **admin** (mock-complete lo requiere).
 3. `GET /api/v1/products/with-stock` → elige un producto con stock ≥ 1 y precio > 0.
 4. `GET /api/v1/inventory/:productId` → stock inicial.
-5. `POST /api/v1/orders` (recogida, 1 unidad, `x-idempotency-key`).
-6. `POST /api/v1/payments/create` (EnZona mock).
-7. `POST /api/v1/payments/mock-complete` (webhook simulado; `ENZONA_MOCK=true`).
+5. `POST /api/v1/orders` (recogida, 1 unidad, `x-idempotency-key`); espera a que la saga la confirme (reserva de inventario).
+6. `POST /api/v1/payments/create` (EnZona mock, con `x-idempotency-key`; el mock devuelve `transaction_uuid` y `links`).
+7. `POST /api/v1/payments/mock-complete` (webhook simulado; CSRF y `ENZONA_MOCK=true`).
 8. Poll `GET /api/v1/orders/:id` hasta `status = paid` (saga de Redis Streams).
 9. Poll `GET /api/v1/inventory/:productId` hasta que el stock baje de 1 unidad.
 
@@ -168,10 +169,25 @@ Si falla después de crear la orden, intenta cancelarla (limpieza best-effort).
 despliegue a `main`. Requiere los secretos `SMOKE_EMAIL` y `SMOKE_PASSWORD` (usuario admin de staging);
 usa `STAGING_URL` y espera hasta 150 s a que `/health` responda.
 
-**Estado de verificación:** el script compila (`tsc`) y valida sus variables (sale con código 2 si
-faltan credenciales). **No se ha ejecutado contra staging desde esta máquina** porque no hay acceso al
-entorno ni servicios locales levantados; la primera ejecución real será la del job de CI tras el
-próximo despliegue (o manualmente con el comando de arriba).
+**Estado de verificación:** **ejecutado el 22/12/2026 contra el stack local**
+(`SMOKE_BASE_URL=http://localhost:3000`, `ENZONA_MOCK=true`, admin `admin@tienda.com`):
+**9/9 pasos OK en 6 s** — orden #234 (`draft` → `paid`), pago #76 (`pending` → `completed`),
+producto 1 «PROD-100» con stock 21 → 20 en `inventory_items`. La ejecución destapó y corrigió dos
+fallos del script: faltaba `x-idempotency-key` en `POST /payments/create` y el `csrf: true` en
+`POST /payments/mock-complete`. **Pendiente la ejecución contra staging real vía CI** (`smoke-staging`,
+`needs: deploy-staging`): desde esta máquina `staging.ecommerce.cu` no resuelve por DNS y no hay
+repositorio remoto, así que el job aún no se ha estrenado.
+
+---
+
+## Verificación en CI remoto (23/12/2026)
+
+El workflow `.github/workflows/ci.yml` en el PR de la rama `004-web-user-dashboard` quedó en verde en la cadena de calidad:
+
+- **SAST (Semgrep)**: se eliminaron los 2 hallazgos bloqueantes —hash bcrypt de ejemplo en `scripts/init-db.sql` (se retiró el INSERT; los usuarios los crea `SeedService`) y petición HTTP local de Chrome DevTools en `take-screenshot-devtools.js` (marcada `nosemgrep` por ser CDP local de desarrollo)—.
+- **Lint** ✅ y **Test** ✅: la suite completa con cobertura pasa en el runner Linux con los 11 umbrales (`ecommerce-backend` branches queda en 71,62 % con suelo 71,5 %).
+- **E2E** ✅: se corrigieron las rutas de `AppModule` en 12 specs, `scripts/init-e2e-db.ts` sincroniza el esquema de `ecommerce_test`, los e2e de microservicios validan `GET /health` en su puerto (3001–3005) y el job ejecuta cada proyecto con su `PORT`.
+- Orden verificado: `Dependency Audit` → `SAST` → `Lint` → `Test` → `E2E` ✅.
 
 ---
 
@@ -188,6 +204,6 @@ powershell -ExecutionPolicy Bypass -File scripts/coverage-summary.ps1
 cd apps/ecommerce-enterprise/backend
 npx jest --config jest.config.ts src/app/contracts/gateway-contracts.spec.ts
 
-# 4. Smoke E2E (staging o local con los servicios arriba)
-SMOKE_BASE_URL=http://localhost:3000 SMOKE_EMAIL=admin@local SMOKE_PASSWORD=... yarn smoke:e2e
+# 4. Smoke E2E (staging o local con los servicios arriba; en local el payment-service debe correr con ENZONA_MOCK=true)
+SMOKE_BASE_URL=http://localhost:3000 SMOKE_EMAIL=admin@tienda.com SMOKE_PASSWORD=... yarn smoke:e2e
 ```

@@ -39,7 +39,5 @@ CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON users
 CREATE TRIGGER update_user_preferences_updated_at BEFORE UPDATE ON user_preferences
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
--- Insertar un usuario de ejemplo si no existe
-INSERT INTO users (username, email, password)
-SELECT 'admin', 'admin@example.com', '$2b$10$8KpuGJ83E4L2N4cJZ5m4deUd1q7GvZ3v6F7R8N9P0Q1R2S3T4U5V6' -- contraseña encriptada (no es una contraseña real)
-WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = 'admin@example.com');
+-- Los usuarios iniciales se crean con el SeedService del gateway
+-- (SEED_USER_PASSWORD) tras ejecutar las migraciones de TypeORM.

@@ -6,7 +6,7 @@ import { Injectable, Logger } from '@nestjs/common';
  * para que el flujo de pago funcione end-to-end sin credenciales.
  *
  * Estados simulados: pending → confirmed → completed
- * Variables simuladas: transaction_id, redirect_url, qr_code, signature
+ * Variables simuladas: transaction_uuid, links, qr_code, signature
  *
  * Cuando ENZONA_MOCK=false y las credenciales reales estén disponibles,
  * el EnzonaModule inyecta EnzonaService (real) en lugar de este mock.
@@ -33,23 +33,27 @@ export class EnzonaMockService {
   /**
    * Simula la creación de un pago en EnZona.
    * Devuelve una respuesta con el mismo formato que la API real:
-   *   - id (transaction_id)
-   *   - redirect_url → apunta al endpoint mock de completar pago
+   *   - transaction_uuid (transaction_id)
+   *   - links → [{ rel: 'confirm', method: 'REDIRECT', href }] al endpoint mock de completar pago
+   *   - redirect_url → mismo destino del link (compatibilidad con consumidores previos)
    *   - qr_code
    *   - status: 'pending'
    */
   async crearPago(payload: any): Promise<any> {
     const txId = `tz_mock_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     const orderId = payload?.order_id ?? payload?.orderId ?? 0;
+    const redirectUrl = `${this.baseUrl}/api/v1/payments/mock-complete?transaction_id=${txId}&order_id=${orderId}`;
 
     this.logger.log(`Mock crearPago: txId=${txId}, orderId=${orderId}, monto=${payload?.amount?.total ?? payload?.amount}`);
 
     return {
       id: txId,
+      transaction_uuid: txId,
       status: 'pending',
       status_code: 1113,
       status_denom: 'PENDIENTE',
-      redirect_url: `${this.baseUrl}/api/v1/payments/mock-complete?transaction_id=${txId}&order_id=${orderId}`,
+      links: [{ rel: 'confirm', method: 'REDIRECT', href: redirectUrl }],
+      redirect_url: redirectUrl,
       qr_code: `enzona://pay/${txId}`,
       created_at: new Date().toISOString(),
       amount: payload?.amount,

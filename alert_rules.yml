@@ -38,10 +38,10 @@ groups:
         expr: sum by (job) (rate(http_requests_total[5m]))
 
       - record: slo:outbox_pending
-        expr: max by (channel) (outbox_pending_messages)
+        expr: max by (canal) (outbox_pending_messages)
 
       - record: slo:outbox_dead_lettered
-        expr: sum by (channel) (outbox_dead_lettered_messages)
+        expr: sum by (canal) (outbox_dead_lettered_messages)
 
   # ── Alertas ───────────────────────────────────────────────────
   - name: ecommerce_alerts
@@ -107,8 +107,8 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: "Outbox acumulando mensajes ({{ $labels.channel }})"
-          description: "{{ $value }} mensajes pendientes en el canal {{ $labels.channel }} durante 10 min. Revisa Redis Streams y los consumidores."
+          summary: "Outbox acumulando mensajes ({{ $labels.canal }})"
+          description: "{{ $value }} mensajes pendientes en el canal {{ $labels.canal }} durante 10 min. Revisa Redis Streams y los consumidores."
 
       - alert: OutboxStalled
         expr: slo:outbox_pending > 0
@@ -116,8 +116,8 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: "Outbox atascada ({{ $labels.channel }})"
-          description: "Hay {{ $value }} mensajes en {{ $labels.channel }} sin publicarse desde hace 15 min. El flujo de eventos está detenido."
+          summary: "Outbox atascada ({{ $labels.canal }})"
+          description: "Hay {{ $value }} mensajes en {{ $labels.canal }} sin publicarse desde hace 15 min. El flujo de eventos está detenido."
 
       - alert: OutboxDeadLettered
         expr: slo:outbox_dead_lettered > 0
@@ -125,8 +125,8 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: "Mensajes en la DLQ del Outbox ({{ $labels.channel }})"
-          description: "{{ $value }} mensajes en la Dead Letter Queue del canal {{ $labels.channel }}. Requiere reproceso manual: docs/operacion/RUNBOOK_DLQ_MENSAJES.md"
+          summary: "Mensajes en la DLQ del Outbox ({{ $labels.canal }})"
+          description: "{{ $value }} mensajes en la Dead Letter Queue del canal {{ $labels.canal }}. Requiere reproceso manual: docs/operacion/RUNBOOK_DLQ_MENSAJES.md"
 
       - alert: PostgresDown
         expr: pg_up == 0

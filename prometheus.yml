@@ -64,8 +64,3 @@ scrape_configs:
   - job_name: 'redis'
     static_configs:
       - targets: ['redis-exporter:9121']
-
-  # Nota: para scrape métricas de PostgreSQL y Redis se necesitan exporters dedicados:
-  #   postgres_exporter (https://github.com/prometheus-community/postgres_exporter)
-  #   redis_exporter (https://github.com/oliver006/redis_exporter)
-  # Agregar sus targets aquí una vez desplegados.

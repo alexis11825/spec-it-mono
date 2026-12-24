@@ -13,7 +13,7 @@ processors:
   resource:
     attributes:
       - key: deployment.environment
-        value: ${DEPLOYMENT_ENV}
+        value: ${env:DEPLOYMENT_ENV}
         action: upsert
 
 exporters:

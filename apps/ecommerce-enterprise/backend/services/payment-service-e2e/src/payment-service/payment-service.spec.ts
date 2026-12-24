@@ -6,8 +6,8 @@ const describeE2E = process.env.RUN_E2E ? describe : describe.skip;
 
 describeE2E('Payment Service E2E', () => {
   it('debe retornar estado del payment-service', async () => {
-    const res = await axios.get(`${BASE_URL}/api/payments/status`);
+    const res = await axios.get(`${BASE_URL}/health`);
     expect(res.status).toBe(200);
-    expect(res.data).toEqual({ message: 'Servicio de pagos activo' });
+    expect(res.data.status).toBe('ok');
   });
 });

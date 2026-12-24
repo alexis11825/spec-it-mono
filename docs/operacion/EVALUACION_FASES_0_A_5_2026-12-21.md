@@ -1,6 +1,16 @@
 # Reevaluación del plan de mejora — Fases 0 a 5
 
 **Fecha de la evaluación:** 21 de diciembre de 2026
+> **Nota posterior (22/12/2026):** el repositorio ya tiene `origin`
+> (`https://github.com/alexis11825/spec-it-mono.git`), `origin/main` = `main` = `01db3d1` y la rama
+> `004-web-user-dashboard` publicada con los commits de cierre (`f324339` alertas 4.1, `c369108`
+> CI/SAST, entre otros). El ítem **0.7 queda parcial**: remoto y push hechos; falta configurar
+> branch protection en `main`/exigir CI para el merge y comprobar la ejecución real del workflow en
+> GitHub. Este informe se conserva como corte histórico del 21/12; el estado actualizado está en
+> [`EVALUACION_FASES_0_A_5_2026-12-22.md`](./EVALUACION_FASES_0_A_5_2026-12-22.md).
+> **Nota posterior 2 (23/12/2026):** el ítem **0.7 ya está cerrado**: branch protection activa en
+> `main` con 6 checks de CI obligatorios y pipeline en verde en el PR #1. Queda abierto como P0
+> solo 0.1 (rotación de credenciales, acción del usuario). Ver nota posterior 4 del informe del 22/12.
 **Plan de referencia:** [`PLAN_MEJORA_ECOMMERCE_ENTERPRISE.md`](./PLAN_MEJORA_ECOMMERCE_ENTERPRISE.md) (16/12/2026)
 **Fuente de cierre:** [`Las 5 Fases concluidas.txt`](./Las%205%20Fases%20concluidas.txt)
 **Método:** contraste ítem por ítem contra el plan, con verificación directa en el repositorio
@@ -15,7 +25,7 @@ verificado en vivo.
 
 | Fase | Ítems del plan | Estado | Observaciones |
 |---|---|---:|---|
-| Fase 0 — Higiene y secretos | 0.1 – 0.7 | **5 / 7** | 0.2 a 0.6 cerrados; **0.1 (rotación) y 0.7 (remoto + protección de rama) pendientes** |
+| Fase 0 — Higiene y secretos | 0.1 – 0.7 | **5 / 7** | 0.2 a 0.6 cerrados; **0.1 (rotación) pendiente y 0.7 parcial** (remoto + push ✅ el 22/12/2026; protección de rama pendiente) |
 | Fase 1 — Seguridad y autorización | 1.1 – 1.7 | **7 / 7** | Cerrados y con evidencia en código/tests; queda el requisito operativo de crear el `Secret` de k8s antes de desplegar |
 | Fase 2 — Correctitud del dominio | 2.1 – 2.6 | **6 / 6** | Cerrados; scripts operativos creados (su ejecución en staging/producción no consta) |
 | Fase 3 — Calidad y pruebas | 3.1 – 3.5 | **3.1, 3.3, 3.4 ✅ · 3.2, 3.5 parciales** | Suite verde registrada; umbrales activos pero objetivos 60/80 no cumplidos en varias métricas; smoke e2e creado pero no ejecutado contra staging |
@@ -48,7 +58,7 @@ verificado en vivo.
 | 0.4 Versionar el árbol | ✅ | 2 003 archivos en 12 commits temáticos. |
 | 0.5 Nada sensible versionado | ✅ | Búsqueda en `git ls-files` de `.env`, `.pem`, `.key`, `salva`, `settings.local`: solo `.env.example` (los otros dos aciertos son HTML de typedoc con la palabra `env-validator`). |
 | 0.6 `.gitattributes` | ✅ | Presente con normalización EOL y binarios marcados. |
-| 0.7 Protección de rama | ❌ **Pendiente** | `git remote -v` vacío: no hay repositorio remoto, ni push, ni branch protection, ni CI ejecutándose en GitHub. |
+| 0.7 Protección de rama | ⚠️ **Parcial** | Remoto GitHub configurado (`origin` = `alexis11825/spec-it-mono`), `origin/main` = `01db3d1` y rama `004-web-user-dashboard` publicada (incluye `f324339`, `c369108`). **Pendiente**: branch protection en `main`, CI obligatorio para el merge y verificar el workflow en GitHub. |
 
 ### Fase 1 — Seguridad y autorización
 
@@ -130,20 +140,20 @@ nueve criterios técnicos es **83,2/100**.
 | Estrategia de pruebas | 68 | **83** | +15 | 2 140 tests verdes documentados, umbrales en 11 proyectos, 6 rutas de dinero, contratos, smoke script; brechas de cobertura y smoke no ejecutado |
 | CI/CD e infraestructura | 80 | **84** | +4 | Job de cobertura, `smoke-staging`, manifiestos de observabilidad, Secret fuera de configmap; CI sin ejecutar en remoto |
 | Documentación | 74 | **89** | +15 | `docs/` estructurado e indexado, 4 ADRs, runbooks, SLO, backup, informes fechados, enlaces revisados |
-| **Proceso y control de versiones** | **25** | **76** | +51 | 2 003 archivos versionados en 12 commits temáticos, `.gitattributes`, `.gitignore`; faltan remoto y branch protection (0.7) |
+| **Proceso y control de versiones** | **25** | **76** | +51 | 2 003 archivos versionados en 12 commits temáticos, `.gitattributes`, `.gitignore`; al corte faltaban remoto y branch protection (remoto y push resueltos el 22/12; falta la protección) |
 | Postura de seguridad | 58 | **81** | +23 | Autorización y webhooks corregidos, Secret fuera de k8s, `.env` ignorado; **rotación pendiente (0.1)** y `.env` local en texto plano |
 | **Complejidad** | **84** | **85** | +1 | Patrones añadidos (guards, contratos, SLO, conciliación) |
-| **Profesionalismo** | **71** | **83** | +12 | Higiene de repo, ADRs, runbooks, evidencia de pruebas; restan remoto/PR y verificaciones en vivo |
+| **Profesionalismo** | **71** | **83** | +12 | Higiene de repo, ADRs, runbooks, evidencia de pruebas; restan PR/branch protection (remoto ya publicado) y verificaciones en vivo |
 | **Nota combinada** | **76** | **84** | **+8** | |
 
 ### Lectura frente a los hitos del plan
 
 | Hito esperado | Nota esperada | Realidad |
 |---|---:|---|
-| Fase 0 completa | 83 | **No completa al 100 %**: 0.1 y 0.7 pendientes → proceso 76 y seguridad 81 |
+| Fase 0 completa | 83 | **No completa al 100 %**: 0.1 pendiente y 0.7 parcial (remoto + push ✅ el 22/12; falta branch protection) → proceso 76 y seguridad 81 |
 | Fases 0 + 1 | 86 | Fase 1 cerrada; Fase 0 a medias |
 | Fases 0–3 | 89 | Fases 2 y 3 casi cerradas (3.2 y 3.5 parciales) → **84** |
-| Fases 0–5 | 92 | No alcanzado: faltan 0.1, 0.7, objetivos de cobertura y verificaciones en vivo |
+| Fases 0–5 | 92 | No alcanzado: faltan 0.1, la protección de rama de 0.7 (remoto ya publicado), objetivos de cobertura y verificaciones en vivo |
 
 **Nueva nota combinada: 84/100 (+8 respecto a 76).**
 
@@ -162,9 +172,10 @@ El salto es sustancial en versionado (+51), pruebas (+15), documentación (+15) 
    reales. El informe de Fase 1 señala además las claves de EnZona en `.env.production` y
    `.env.staging`; aunque esos archivos no están en el árbol actual, si existen en otros
    entornos deben rotarse.
-2. **0.7 Remoto y protección de rama**: crear el repositorio en GitHub, hacer push de la rama,
-   configurar branch protection en `main`/rama principal y exigir CI para el merge. Sin esto
-   el pipeline de `.github/workflows/ci.yml` nunca se ha ejecutado de verdad.
+2. **0.7 Protección de rama (remoto y push ✅ el 22/12/2026)**: el repositorio está en GitHub con
+   `origin/main` = `01db3d1` y la rama `004-web-user-dashboard` publicada. **Pendiente**:
+   configurar branch protection en `main`, exigir CI para el merge y comprobar la ejecución real
+   del pipeline `.github/workflows/ci.yml`.
 
 ### P1 — Cierre real de la Fase 3 y verificación de la Fase 4
 
@@ -194,7 +205,7 @@ El salto es sustancial en versionado (+51), pruebas (+15), documentación (+15) 
 
 | Criterio | Estado |
 |---|---|
-| 1. `git clone` trae > 500 archivos | ⚠️ 2 003 versionados en local, pero sin remoto no hay `git clone` |
+| 1. `git clone` trae > 500 archivos | ✅ Remoto GitHub con `main` (`01db3d1`) y rama `004-web-user-dashboard` publicados; 2 003 archivos versionados |
 | 2. Ningún secreto en árbol ni historial | ⚠️ Historial limpio y `.env` ignorado; rotación (0.1) pendiente |
 | 3. `lint` y `test` en verde y documentados | ✅ Tests: 2 140/2 140 (7 saltados) según `ESTADO_PRUEBAS.md`; `lint` no se re-verificó en esta revisión |
 | 4. Compra completa sin intervención manual | ⚠️ Script `smoke:e2e` listo; no ejecutado contra staging |
@@ -216,5 +227,6 @@ El salto es sustancial en versionado (+51), pruebas (+15), documentación (+15) 
 
 **Conclusión:** las cinco fases se ejecutaron con una calidad alta y evidencia verificable.
 La nota combinada sube de **76 a 84/100**. Lo que separa al proyecto del objetivo ≥ 88 es
-pequeño y bien identificado: rotación de secretos, repositorio remoto con CI y branch
-protection, cerrar las brechas de cobertura y ejecutar el smoke/alertas en un entorno real.
+pequeño y bien identificado: rotación de secretos, **protección de rama y CI obligatorio en GitHub**
+(el repositorio y el push ya están resueltos desde el 22/12/2026), cerrar las brechas de cobertura
+y ejecutar el smoke/alertas en un entorno real.

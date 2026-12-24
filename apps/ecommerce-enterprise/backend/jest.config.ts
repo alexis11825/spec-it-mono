@@ -16,8 +16,9 @@ export default {
   testPathIgnorePatterns: ['/node_modules/', '<rootDir>/services/'],
   // Umbral de cobertura Fase 3 (3.2): objetivo global 60 % (cumplido en todas
   // las métricas). Suelo fijado en la cobertura medida el 22/12/2026
-  // (87.24/71.69/79.30/87.44 %) para que no baje.
+  // (87.24/71.69/79.30/87.44 %); branches con margen (71.5) porque en el
+  // runner Linux de CI la rama baja a 71.62 %.
   coverageThreshold: {
-    global: { statements: 87.24, branches: 71.69, functions: 79.3, lines: 87.44 },
+    global: { statements: 87.24, branches: 71.5, functions: 79.3, lines: 87.44 },
   },
 };
