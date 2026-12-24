@@ -1,6 +1,6 @@
 # ESTADO_PRUEBAS.md — Fase 3: Calidad y pruebas
 
-**Fecha de ejecución:** 19/12/2026 (actualizaciones: 21/12/2026 `inventory-service` al 80 %; 22/12/2026 suite completa en verde y objetivos de cobertura cumplidos; 23/12/2026 verificación en CI remoto: `SAST`, `Lint` y `Test` en verde).
+**Fecha de ejecución:** 19/12/2026 (actualizaciones: 21/12/2026 `inventory-service` al 80 %; 22/12/2026 suite completa en verde y objetivos de cobertura cumplidos; 23/12/2026 verificación en CI remoto; 24/12/2026 PR #2/#3/#4 fusionados, CI en paralelo, suite e2e del gateway completa y smokes locales de E2E/Odoo/EnZona verificados).
 **Entorno:** Windows 11, Node/Yarn local, PostgreSQL (5432) y Redis (6379) locales, sin `ENZONA_MOCK` (el smoke E2E del 22/12/2026 se ejecutó con el stack local levantado y `ENZONA_MOCK=true`).
 **Alcance:** ítems 3.1 a 3.5 del plan de la Fase 3.
 
@@ -14,7 +14,7 @@
 | 3.2 | Umbral de cobertura en CI (60 % global / 80 % en servicios de dinero) | ✅ Objetivo alcanzado en los 11 proyectos (medido el 22/12/2026); umbrales subidos a los valores medidos |
 | 3.3 | Cobertura de las 6 rutas de dinero (≥ 1 test por ruta) | ✅ Cubiertas a nivel de servicio y de controlador |
 | 3.4 | Pruebas de contrato gateway ↔ microservicios | ✅ `gateway-contracts.spec.ts` (12 tests) |
-| 3.5 | Smoke E2E de staging en un solo comando | ✅ Ejecutado 9/9 en local (22/12/2026, `ENZONA_MOCK=true`); job `smoke-staging` listo para CI |
+| 3.5 | Smoke E2E de staging en un solo comando | ✅ Ejecutado 9/9 en local (22/12 y 24/12/2026, `ENZONA_MOCK=true`); job `smoke-staging` listo para CI |
 
 ---
 
@@ -178,6 +178,23 @@ fallos del script: faltaba `x-idempotency-key` en `POST /payments/create` y el `
 `needs: deploy-staging`): desde esta máquina `staging.ecommerce.cu` no resuelve por DNS y no hay
 repositorio remoto, así que el job aún no se ha estrenado.
 
+> **Actualización 24/12/2026:** ejecutado de nuevo en local con **9/9 pasos OK** (42,8 s): orden #242
+> `paid`, pago #84 completado en mock, stock del producto 1 de 16 → 15. El stack habitual (3000–3005)
+> no tenía `ENZONA_MOCK=true` (el paso 7 devolvía 403), así que se levantaron temporalmente
+> `payment-service` en `:3103` con `ENZONA_MOCK=true` y gateway en `:3100` con
+> `PAYMENT_SERVICE_URL=http://localhost:3103`; los procesos temporales se detuvieron y la contraseña
+> original del admin quedó restaurada.
+
+### Smokes Odoo y EnZona (24/12/2026)
+
+- **Odoo:** `yarn odoo:smoke` ✅ (2,27 s, `uid=2`, 3 productos, 2 socios, 3 órdenes de venta);
+  `yarn odoo:smoke2` ✅ (4,35 s, ubicación `AL4/Existencias/Estanteria A`, almacenes con existencias).
+- **EnZona:** no existe script `enzona:smoke`; la comprobación disponible es
+  `yarn conciliacion:enzona` (solo lectura) ✅ exit 0: 26 pagos completados / 26 órdenes pagadas y
+  **15 diferencias históricas conocidas** (9 montos discrepantes, 2 órdenes pagadas sin pago,
+  2 pagos sin referencia y 2 pagos con orden `cancelled`). Con `--strict` devuelve **exit 1** por
+  esas diferencias, tal como se espera.
+
 ---
 
 ## Verificación en CI remoto (23/12/2026)
@@ -188,6 +205,18 @@ El workflow `.github/workflows/ci.yml` en el PR de la rama `004-web-user-dashboa
 - **Lint** ✅ y **Test** ✅: la suite completa con cobertura pasa en el runner Linux con los 11 umbrales (`ecommerce-backend` branches queda en 71,62 % con suelo 71,5 %).
 - **E2E** ✅: se corrigieron las rutas de `AppModule` en 12 specs, `scripts/init-e2e-db.ts` sincroniza el esquema de `ecommerce_test`, los e2e de microservicios validan `GET /health` en su puerto (3001–3005) y el job ejecuta cada proyecto con su `PORT`.
 - Orden verificado: `Dependency Audit` → `SAST` → `Lint` → `Test` → `E2E` ✅.
+
+**Actualización 24/12/2026 — PR #2, #3 y #4 fusionados en `main` (`8909d8b`):**
+
+- **PR #2 (`7a73d05`):** suite e2e del gateway reparada (12 `*.e2e-spec.ts` habilitados, helper CSRF,
+  login verificado y este seed con MFA, microservicios 3001–3005 en el job E2E, tolerancia a BD e2e
+  vacía y Dockerfiles a `node:24-alpine`). Local: **13 suites / 119 tests en verde**.
+- **PR #3 (`8909d8b`):** corregidos specs erróneos de `notifications` (contra notification-service
+  real), `pickup-locations` (200 con cuerpo vacío), y `checkout-flow`/`inventory-deduction`
+  (`X-Idempotency-Key` + `201`).
+- **PR #4 (`e5d60f0`):** `Lint`, `SAST`, `Test`, `E2E` y `Build` corren en paralelo sobre el mismo
+  commit; solo `Docker` y los deploys conservan dependencias. La branch protection sigue exigiendo
+  los 6 checks en verde.
 
 ---
 
@@ -206,4 +235,13 @@ npx jest --config jest.config.ts src/app/contracts/gateway-contracts.spec.ts
 
 # 4. Smoke E2E (staging o local con los servicios arriba; en local el payment-service debe correr con ENZONA_MOCK=true)
 SMOKE_BASE_URL=http://localhost:3000 SMOKE_EMAIL=admin@tienda.com SMOKE_PASSWORD=... yarn smoke:e2e
+
+# 5. Suite e2e del gateway (13 suites / 119 tests)
+npx jest --config apps/ecommerce-enterprise/backend-e2e/jest.config.ts
+
+# 6. Smokes de Odoo y conciliación EnZona
+yarn odoo:smoke
+yarn odoo:smoke2
+yarn conciliacion:enzona
+yarn conciliacion:enzona --strict   # exit 1 mientras existan diferencias
 ```
