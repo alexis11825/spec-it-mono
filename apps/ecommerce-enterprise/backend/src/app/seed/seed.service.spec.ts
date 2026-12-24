@@ -45,6 +45,9 @@ describe('SeedService', () => {
     mockRepo.save.mockResolvedValueOnce([]);
     await service.onModuleInit();
     expect(mockRepo.create).toHaveBeenCalledTimes(3);
+    expect(mockRepo.create).toHaveBeenCalledWith(
+      expect.objectContaining({ email: 'admin@tienda.com', emailVerificado: true }),
+    );
     expect(mockRepo.save).toHaveBeenCalled();
   });
 });
