@@ -162,6 +162,7 @@ import { ProductCardComponent } from '../../shared/components/product-card.compo
               [producto]="producto"
               (agregarCarrito)="agregarAlCarrito(producto)"
               (toggleWishlist)="toggleWishlist(producto)"
+              (abrirVista)="abrirVistaRapida(producto)"
               [enWishlist]="cartService.enWishlist(producto.id)"
             />
           } @empty {
@@ -243,20 +244,20 @@ import { ProductCardComponent } from '../../shared/components/product-card.compo
           (keydown.escape)="cerrarVistaRapida()"
         >
           <div
-            class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-auto"
+            class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-auto"
           >
             <div class="flex flex-col md:flex-row">
-              <!-- Imagen -->
-              <div class="md:w-1/2 bg-gray-50 flex items-center justify-center p-6 rounded-t-2xl md:rounded-l-2xl md:rounded-tr-none">
-                @if (productoVistaRapida()!.imagen) {
-                  <img loading="lazy" [src]="productoVistaRapida()!.imagen | safeUrl" [alt]="productoVistaRapida()!.nombre" class="w-full h-64 object-contain" />
+              <!-- Imagen ampliada -->
+              <div class="md:w-3/5 bg-gray-50 flex items-center justify-center p-6 rounded-t-2xl md:rounded-l-2xl md:rounded-tr-none">
+                @if (imagenProducto(productoVistaRapida()!)) {
+                  <img loading="lazy" [src]="imagenProducto(productoVistaRapida()!) | safeUrl" [alt]="productoVistaRapida()!.nombre" class="w-full h-72 md:h-[26rem] object-contain" />
                 } @else {
                   <span class="text-7xl">📦</span>
                 }
               </div>
 
               <!-- Detalles -->
-              <div class="md:w-1/2 p-6 flex flex-col gap-3">
+              <div class="md:w-2/5 p-6 flex flex-col gap-3">
                 <div class="flex items-start justify-between">
                   <h2 class="text-xl font-bold text-gray-800">{{ productoVistaRapida()!.nombre }}</h2>
                   <button
@@ -277,6 +278,27 @@ import { ProductCardComponent } from '../../shared/components/product-card.compo
                 }
 
                 <p class="text-gray-600 text-sm leading-relaxed">{{ productoVistaRapida()!.descripcion }}</p>
+
+                <!-- Características -->
+                @if (productoVistaRapida()!.categoria || especificacionesProducto(productoVistaRapida()!).length > 0) {
+                  <div class="border-t border-gray-100 pt-3">
+                    <h3 class="text-sm font-semibold text-gray-700 mb-2">{{ 'catalog.detail.tabSpecs' | trans }}</h3>
+                    <dl class="grid grid-cols-1 gap-1 text-sm">
+                      @if (productoVistaRapida()!.categoria) {
+                        <div class="flex justify-between gap-2">
+                          <dt class="text-gray-500">{{ 'catalog.list.category' | trans }}</dt>
+                          <dd class="text-gray-800 font-medium text-right">{{ productoVistaRapida()!.categoria }}</dd>
+                        </div>
+                      }
+                      @for (spec of especificacionesProducto(productoVistaRapida()!); track spec[0]) {
+                        <div class="flex justify-between gap-2">
+                          <dt class="text-gray-500">{{ spec[0] }}</dt>
+                          <dd class="text-gray-800 font-medium text-right">{{ spec[1] }}</dd>
+                        </div>
+                      }
+                    </dl>
+                  </div>
+                }
 
                 <div class="flex items-center gap-3">
                   <span class="text-3xl font-bold text-blue-600">
@@ -377,6 +399,10 @@ export class ProductListComponent {
       this.productService.cargando();
       cd.detectChanges();
     });
+    effect(() => {
+      this.productService.productoVistaRapida();
+      cd.detectChanges();
+    });
   }
 
   productosOrdenados(): Producto[] {
@@ -395,6 +421,14 @@ export class ProductListComponent {
 
   stockProducto(producto: Producto): number {
     return producto.stockDisponible ?? producto.stock;
+  }
+
+  imagenProducto(producto: Producto): string | undefined {
+    return producto.imagen ?? producto.imagenes?.[0];
+  }
+
+  especificacionesProducto(producto: Producto): [string, string][] {
+    return Object.entries(producto.especificaciones ?? {});
   }
 
   agregarAlCarrito(producto: Producto): void {

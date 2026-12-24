@@ -70,6 +70,22 @@ describe('ProductCardComponent', () => {
     expect(component.agregarCarrito.emit).toHaveBeenCalledWith(productoBase);
   });
 
+  it('debe emitir abrirVista al hacer click en la tarjeta', () => {
+    fixture.componentRef.setInput('producto', productoBase);
+    fixture.detectChanges();
+    jest.spyOn(component.abrirVista, 'emit');
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[role="button"]')!.click();
+    expect(component.abrirVista.emit).toHaveBeenCalledWith(productoBase);
+  });
+
+  it('no debe emitir abrirVista al agregar al carrito', () => {
+    fixture.componentRef.setInput('producto', productoBase);
+    fixture.detectChanges();
+    jest.spyOn(component.abrirVista, 'emit');
+    botonAgregarAlCarrito().click();
+    expect(component.abrirVista.emit).not.toHaveBeenCalled();
+  });
+
   it('debe deshabilitar botón cuando stock es 0', () => {
     const sinStock = { ...productoBase, stock: 0 };
     fixture.componentRef.setInput('producto', sinStock);
