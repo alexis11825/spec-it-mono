@@ -100,6 +100,11 @@ describe('ProductService', () => {
       const result = await service.actualizar(1, { activo: true });
       expect(result.activo).toBe(true);
     });
+
+    it('lanza NotFoundException si el producto no existe', async () => {
+      repo.findOneBy.mockResolvedValue(null);
+      await expect(service.actualizar(999, { activo: true })).rejects.toThrow(NotFoundException);
+    });
   });
 
   describe('eliminar', () => {
@@ -109,6 +114,11 @@ describe('ProductService', () => {
       repo.save.mockImplementation(async (p) => p);
       const result = await service.eliminar(1);
       expect(result.eliminado).toBe(true);
+    });
+
+    it('lanza NotFoundException si el producto no existe', async () => {
+      repo.findOneBy.mockResolvedValue(null);
+      await expect(service.eliminar(999)).rejects.toThrow(NotFoundException);
     });
   });
 
