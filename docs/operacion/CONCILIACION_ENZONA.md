@@ -57,6 +57,19 @@ aparecer en dos si además el monto no coincide).
 
 ---
 
+## Ejecución de referencia (24/12/2026, BD local `ecommerce`)
+
+- `yarn conciliacion:enzona` → **exit 0**, sin errores de script:
+  - 26 pagos completados / 26 órdenes pagadas/enviadas/entregadas.
+  - **15 diferencias totales**: 9 `monto_discrepante` (8 con +200 CUP, patrón de pagos mock antiguos),
+    2 `orden_pagada_sin_pago` (#206, #231), 2 `pago_sin_referencia` (#43, #72) y
+    2 `orden_sin_estado_pagado` (#235 y #236, ambas `cancelled`); 0 `pago_sin_orden`.
+- `yarn conciliacion:enzona --strict` → **exit 1** (comportamiento esperado mientras existan
+  diferencias). Son los datos históricos de prueba documentados en «Interpretación», no un fallo
+  del script.
+
+---
+
 ## Qué NO cubre
 
 - No consulta la API de EnZona: compara **lo que el backend registró**. Un pago
