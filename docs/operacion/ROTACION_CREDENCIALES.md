@@ -1,8 +1,8 @@
 # Runbook — Rotación de credenciales (ítem 0.1 del plan de mejora)
 
-**Estado:** pendiente de ejecución (acción del usuario). Este documento prepara el
-procedimiento y la checklist; no se han rotado credenciales reales desde el repositorio.
-**Última revisión:** 22/12/2026
+**Estado:** rotación local (dev) completada el 24/12/2026 (ver §4.1); staging y
+producción pendientes de ejecución (acción del usuario).
+**Última revisión:** 24/12/2026
 **Ítems del plan relacionados:** 0.1 (rotación de credenciales), 0.5 (nada sensible versionado)
 **Referencias:** [SECURITY.md](./SECURITY.md) §3 (rotación de secrets JWT sin downtime),
 [PLAN_MEJORA_ECOMMERCE_ENTERPRISE.md](./PLAN_MEJORA_ECOMMERCE_ENTERPRISE.md), evaluación
@@ -140,6 +140,31 @@ Seguir el procedimiento de [SECURITY.md](./SECURITY.md) §3 (rotación sin downt
 
 ## 4. Checklist de ejecución
 
+### 4.1 Progreso — rotación local (dev), 24/12/2026
+
+Rotación del entorno local completada el 24/12/2026. Los valores se generaron con
+`node -e "console.log(require('crypto').randomBytes(64).toString('base64'))"` (JWT) y
+`randomBytes(24).toString('base64url')` (restos), se aplicaron en su sitio y **no se
+escriben en este documento**:
+
+| Credencial | Aplicada en | Verificación |
+|---|---|---|
+| `JWT_SECRET` / `JWT_REFRESH_SECRET` | `.env` local (dev) | Preflight `node scripts/validate-env.mjs .env` sin errores de secrets |
+| `DB_PASSWORD` | PostgreSQL local (`ALTER ROLE postgres WITH PASSWORD`) | Login con la nueva clave OK; las claves anteriores (`alexis` del `.env`, desfasada, y la contraseña real vigente) ya fallan |
+| `REDIS_PASSWORD` | Redis local (`CONFIG SET requirepass` + línea `requirepass` en `C:\Redis\redis.conf`) | `PING` con la nueva → `PONG`; sin clave → `NOAUTH` |
+| `SEED_USER_PASSWORD` | `.env` local + `UPDATE users SET password_hash` (49 usuarios de prueba, bcrypt 10 rounds) | Hash verificado con la misma lib `bcrypt` que usa la app |
+
+Notas:
+
+- La contraseña vigente de PostgreSQL local era `postgres`; el valor `alexis` que había en el
+  `.env` estaba desfasado y ya no autenticaba.
+- `SeedService` salta si la tabla `users` no está vacía, por lo que la contraseña del admin local
+  se aplicó con un `UPDATE` directo sobre `users.password_hash`.
+- El stack local (3000–3005) no estaba corriendo al aplicar; al arrancarlo leerá el `.env` nuevo.
+  Redis debe reiniciarse con `redis-server.exe redis.conf` (como hace `dev.bat`) para que la
+  `requirepass` persista.
+- Staging y producción siguen pendientes (filas 4–13 de la checklist).
+
 Marcar cada fila al terminar y anotar la fecha; no escribir valores.
 
 | # | Credencial / entorno | Rotada en origen | Actualizada en `.env.*` / Secret | Verificada (prueba) | Fecha / responsable |
@@ -157,7 +182,8 @@ Marcar cada fila al terminar y anotar la fecha; no escribir valores.
 | 11 | Redis `REDIS_PASSWORD` — staging y producción | ☐ | ☐ | ☐ | |
 | 12 | `OPENROUTER_API_KEY` y `SEED_USER_PASSWORD` si aplica | ☐ | ☐ | ☐ | |
 | 13 | Secretos de CI/CD (`STAGING_*`, `PRODUCTION_*`, `SMOKE_*`, `SEMGREP_APP_TOKEN`) | ☐ | ☐ | ☐ | |
-| 14 | Limpiar el `.env` local (quitar línea suelta `U6TbRw=…` y dejar solo dev si se usa) | ☐ | — | — | |
+| 14 | Limpiar el `.env` local (quitar línea suelta `U6TbRw=…` y dejar solo dev si se usa) | ✅ | ✅ | — | 24/12/2026 — línea suelta ya inexistente en el `.env` |
+| 15 | Rotación local (dev): `JWT_SECRET`/`JWT_REFRESH_SECRET` + `DB_PASSWORD` + `REDIS_PASSWORD` + `SEED_USER_PASSWORD` (ver §4.1) | ✅ | ✅ | ✅ | 24/12/2026 / Alexis (asistido por Qwen Code) |
 
 ---
 
