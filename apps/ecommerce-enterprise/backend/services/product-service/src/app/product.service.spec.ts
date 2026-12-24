@@ -92,6 +92,14 @@ describe('ProductService', () => {
       repo.findOneBy.mockResolvedValue({ id: 1, activo: true });
       await expect(service.actualizar(1, { stock: -5 } as any)).rejects.toThrow(BadRequestException);
     });
+
+    it('permite reactivar un producto oculto', async () => {
+      const producto = { id: 1, activo: false };
+      repo.findOneBy.mockResolvedValue(producto);
+      repo.save.mockImplementation(async (p) => p);
+      const result = await service.actualizar(1, { activo: true });
+      expect(result.activo).toBe(true);
+    });
   });
 
   describe('eliminar', () => {
