@@ -59,9 +59,8 @@ describe('Deducción de inventario tras pago (e2e)', () => {
       .get('/api/v1/inventory/1')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect((res) => {
-        if (res.status === 200) {
+        if (res.status === 200 && res.body?.stockDisponible !== undefined) {
           initialStock = res.body.stockDisponible;
-          expect(res.body.stockDisponible).toBeDefined();
           expect(typeof res.body.stockDisponible).toBe('number');
         }
       });

@@ -29,7 +29,7 @@ export class SeedService implements OnModuleInit {
     const passwordHash = await bcrypt.hash(password, saltRounds);
 
     const users = [
-      this.userRepo.create({ nombre: 'Administrador', email: 'admin@tienda.com', passwordHash, rol: 'admin', activo: true, emailVerificado: true }),
+      this.userRepo.create({ nombre: 'Administrador', email: 'admin@tienda.com', passwordHash, rol: 'admin', activo: true, emailVerificado: true, mfaEnabled: true }),
       this.userRepo.create({ nombre: 'Usuario Demo', email: 'user@tienda.com', passwordHash, rol: 'customer', activo: true, emailVerificado: true }),
       this.userRepo.create({ nombre: 'María García', email: 'maria@tienda.com', passwordHash, rol: 'customer', activo: true, emailVerificado: true }),
     ];
