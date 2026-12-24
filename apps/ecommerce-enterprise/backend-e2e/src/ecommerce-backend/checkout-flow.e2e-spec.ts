@@ -90,6 +90,7 @@ describe('Flujo Carrito → Checkout → Pago (e2e)', () => {
     return api(app)
       .post('/api/v1/orders')
       .set('Authorization', `Bearer ${accessToken}`)
+      .set('X-Idempotency-Key', `e2e-order-${Date.now()}`)
       .send({
         userId,
         items: [
@@ -106,13 +107,11 @@ describe('Flujo Carrito → Checkout → Pago (e2e)', () => {
           provincia: 'La Habana',
         },
       })
+      .expect(201)
       .expect((res) => {
-        // Aceptar 201 (creado) o errores de servicio no disponible
-        if (res.status === 201) {
-          expect(res.body).toBeDefined();
-          expect(res.body.id).toBeDefined();
-          orderId = res.body.id;
-        }
+        expect(res.body).toBeDefined();
+        expect(res.body.id).toBeDefined();
+        orderId = res.body.id;
       });
   });
 
@@ -125,6 +124,7 @@ describe('Flujo Carrito → Checkout → Pago (e2e)', () => {
     return api(app)
       .post('/api/v1/payments/create')
       .set('Authorization', `Bearer ${accessToken}`)
+      .set('X-Idempotency-Key', `e2e-payment-${Date.now()}`)
       .send({
         order_id: orderId,
         amount: 100.0,
