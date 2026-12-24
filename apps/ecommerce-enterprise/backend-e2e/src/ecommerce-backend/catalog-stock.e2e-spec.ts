@@ -1,7 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
-import * as request from 'supertest';
 import { AppModule } from '../../../backend/src/app/app.module';
+import cookieParser from 'cookie-parser';
+import { api, leerCookie, loginE2E, registrarYLogin } from '../support/e2e-helpers';
 
 /**
  * E2E: Catálogo + Stock
@@ -25,6 +26,7 @@ describe('Catálogo + Stock (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.use(cookieParser());
     app.setGlobalPrefix('api/v1');
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
     await app.init();
@@ -36,7 +38,7 @@ describe('Catálogo + Stock (e2e)', () => {
 
   // Login previo para obtener token
   beforeAll(async () => {
-    const res = await request(app.getHttpServer())
+    const res = await api(app)
       .post('/api/v1/auth/login')
       .send({ email: 'admin@tienda.com', password: process.env.SEED_USER_PASSWORD || 'TestPass123!' });
 
@@ -56,7 +58,7 @@ describe('Catálogo + Stock (e2e)', () => {
   // ─── Productos ───────────────────────────────────────────────
 
   it('GET /products — listar productos', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/products')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(200)
@@ -66,7 +68,7 @@ describe('Catálogo + Stock (e2e)', () => {
   });
 
   it('GET /products/:id — obtener producto por ID', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/products/1')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect((res) => {
@@ -81,7 +83,7 @@ describe('Catálogo + Stock (e2e)', () => {
   });
 
   it('GET /products/:id — producto inexistente (404)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/products/999999')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect((res) => {
@@ -90,7 +92,7 @@ describe('Catálogo + Stock (e2e)', () => {
   });
 
   it('GET /products/catalogo-completo — catálogo completo con stock', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/products/catalogo-completo')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(200)
@@ -100,7 +102,7 @@ describe('Catálogo + Stock (e2e)', () => {
   });
 
   it('GET /products/with-stock — productos con stock disponible', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/products/with-stock')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(200)
@@ -110,7 +112,7 @@ describe('Catálogo + Stock (e2e)', () => {
   });
 
   it('GET /products/categories — obtener categorías', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/products/categories')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(200)
@@ -122,7 +124,7 @@ describe('Catálogo + Stock (e2e)', () => {
   // ─── Inventario ──────────────────────────────────────────────
 
   it('GET /inventory — listar inventario', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/inventory')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(200)
@@ -132,7 +134,7 @@ describe('Catálogo + Stock (e2e)', () => {
   });
 
   it('GET /inventory/:productId — inventario por productId', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/inventory/1')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect((res) => {
@@ -144,7 +146,7 @@ describe('Catálogo + Stock (e2e)', () => {
   });
 
   it('POST /inventory/validate-stock — validar stock suficiente', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/inventory/validate-stock')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({
@@ -162,7 +164,7 @@ describe('Catálogo + Stock (e2e)', () => {
   });
 
   it('POST /inventory/validate-stock — rechazar payload vacío', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/inventory/validate-stock')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({})
@@ -174,14 +176,14 @@ describe('Catálogo + Stock (e2e)', () => {
 
   // ─── Protección de endpoints ─────────────────────────────────
 
-  it('GET /products — rechazar sin token (401)', () => {
-    return request(app.getHttpServer())
-      .get('/api/v1/products')
+  it('GET /products/admin — rechazar sin token (401)', () => {
+    return api(app)
+      .get('/api/v1/products/admin')
       .expect(401);
   });
 
   it('GET /inventory — rechazar sin token (401)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/inventory')
       .expect(401);
   });

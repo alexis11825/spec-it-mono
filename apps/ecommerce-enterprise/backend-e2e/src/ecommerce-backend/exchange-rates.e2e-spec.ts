@@ -1,7 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
-import * as request from 'supertest';
 import { AppModule } from '../../../backend/src/app/app.module';
+import cookieParser from 'cookie-parser';
+import { api, leerCookie, loginE2E, registrarYLogin } from '../support/e2e-helpers';
 
 /**
  * E2E: Tipos de Cambio
@@ -34,6 +35,7 @@ describe('Tipos de Cambio (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.use(cookieParser());
     app.setGlobalPrefix('api/v1');
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
     await app.init();
@@ -45,36 +47,15 @@ describe('Tipos de Cambio (e2e)', () => {
 
   // ─── Setup ──────────────────────────────────────────────────
   it('Setup — login admin y registrar usuario', async () => {
-    const adminRes = await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send(ADMIN_CREDS);
-    if (adminRes.status === 201) {
-      const setCookies = adminRes.headers['set-cookie'];
-      const cookies = Array.isArray(setCookies) ? setCookies : [setCookies];
-      const accessCookie = cookies?.find((c: string) => c?.startsWith('access_token='));
-      if (accessCookie) adminToken = accessCookie.split('=')[1];
-      if (adminRes.body.access_token) adminToken = adminRes.body.access_token;
-    }
-
-    await request(app.getHttpServer())
-      .post('/api/v1/auth/register')
-      .send(USER_CREDS);
-
-    const userRes = await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send({ email: USER_CREDS.email, password: USER_CREDS.password });
-    if (userRes.status === 201) {
-      const setCookies = userRes.headers['set-cookie'];
-      const cookies = Array.isArray(setCookies) ? setCookies : [setCookies];
-      const accessCookie = cookies?.find((c: string) => c?.startsWith('access_token='));
-      if (accessCookie) userToken = accessCookie.split('=')[1];
-      if (userRes.body.access_token) userToken = userRes.body.access_token;
-    }
+    const admin = await loginE2E(app, ADMIN_CREDS);
+    adminToken = admin.token;
+    const user = await registrarYLogin(app, USER_CREDS);
+    userToken = user.token;
   });
 
   // ─── GET: Obtener todas las tasas (público) ──────────────────
   it('GET /exchange-rates — obtener todas las tasas (público)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/exchange-rates')
       .expect(200)
       .expect((res) => {
@@ -84,7 +65,7 @@ describe('Tipos de Cambio (e2e)', () => {
 
   // ─── CONVERT: Convertir monto entre monedas (público) ───────
   it('GET /exchange-rates/convert — convertir CUP a MLC', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/exchange-rates/convert?amount=100&from=CUP&to=MLC')
       .expect((res) => {
         if (res.status === 200) {
@@ -95,7 +76,7 @@ describe('Tipos de Cambio (e2e)', () => {
 
   // ─── CONVERT: Convertir USD a CUP ──────────────────────────
   it('GET /exchange-rates/convert — convertir USD a CUP', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/exchange-rates/convert?amount=10&from=USD&to=CUP')
       .expect((res) => {
         if (res.status === 200) {
@@ -106,7 +87,7 @@ describe('Tipos de Cambio (e2e)', () => {
 
   // ─── CONVERT: Moneda inválida ──────────────────────────────
   it('GET /exchange-rates/convert — moneda no soportada', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/exchange-rates/convert?amount=100&from=CUP&to=EUR')
       .expect((res) => {
         // Puede devolver 400 o un resultado con error
@@ -116,7 +97,7 @@ describe('Tipos de Cambio (e2e)', () => {
 
   // ─── POST: Crear/actualizar tasa (admin) ───────────────────
   it('POST /exchange-rates — admin crea/actualiza tasa', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/exchange-rates')
       .set('Authorization', `Bearer ${adminToken}`)
       .send({
@@ -133,7 +114,7 @@ describe('Tipos de Cambio (e2e)', () => {
 
   // ─── Protección: usuario no-admin no puede crear tasa ──────
   it('POST /exchange-rates — rechazar creación por no-admin (403)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/exchange-rates')
       .set('Authorization', `Bearer ${userToken}`)
       .send({ from: 'CUP', to: 'MLC', rate: 1 })
@@ -142,7 +123,7 @@ describe('Tipos de Cambio (e2e)', () => {
 
   // ─── Protección: sin token no puede crear tasa ─────────────
   it('POST /exchange-rates — rechazar sin token (401)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/exchange-rates')
       .send({ from: 'CUP', to: 'MLC', rate: 1 })
       .expect(401);

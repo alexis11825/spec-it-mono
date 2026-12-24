@@ -1,7 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
-import * as request from 'supertest';
 import { AppModule } from '../../../backend/src/app/app.module';
+import cookieParser from 'cookie-parser';
+import { api, leerCookie, loginE2E, registrarYLogin } from '../support/e2e-helpers';
 
 /**
  * E2E: Cupones
@@ -47,6 +48,7 @@ describe('Cupones (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.use(cookieParser());
     app.setGlobalPrefix('api/v1');
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
     await app.init();
@@ -58,38 +60,15 @@ describe('Cupones (e2e)', () => {
 
   // ─── Setup: login admin y usuario ────────────────────────────
   it('Setup — login admin y usuario', async () => {
-    // Login admin
-    const adminRes = await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send(ADMIN_CREDS);
-    if (adminRes.status === 201) {
-      const setCookies = adminRes.headers['set-cookie'];
-      const cookies = Array.isArray(setCookies) ? setCookies : [setCookies];
-      const accessCookie = cookies?.find((c: string) => c?.startsWith('access_token='));
-      if (accessCookie) adminToken = accessCookie.split('=')[1];
-      if (adminRes.body.access_token) adminToken = adminRes.body.access_token;
-    }
-
-    // Registrar usuario no-admin
-    await request(app.getHttpServer())
-      .post('/api/v1/auth/register')
-      .send(USER_CREDS);
-
-    const userRes = await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send({ email: USER_CREDS.email, password: USER_CREDS.password });
-    if (userRes.status === 201) {
-      const setCookies = userRes.headers['set-cookie'];
-      const cookies = Array.isArray(setCookies) ? setCookies : [setCookies];
-      const accessCookie = cookies?.find((c: string) => c?.startsWith('access_token='));
-      if (accessCookie) userToken = accessCookie.split('=')[1];
-      if (userRes.body.access_token) userToken = userRes.body.access_token;
-    }
+    const admin = await loginE2E(app, ADMIN_CREDS);
+    adminToken = admin.token;
+    const user = await registrarYLogin(app, USER_CREDS);
+    userToken = user.token;
   });
 
   // ─── CREATE: Crear cupón (admin) ────────────────────────────
   it('POST /coupons — admin crea cupón', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/coupons')
       .set('Authorization', `Bearer ${adminToken}`)
       .send(NEW_COUPON)
@@ -104,7 +83,7 @@ describe('Cupones (e2e)', () => {
 
   // ─── READ: Listar cupones (admin) ────────────────────────────
   it('GET /coupons — admin lista cupones', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/coupons')
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(200)
@@ -116,7 +95,7 @@ describe('Cupones (e2e)', () => {
   // ─── READ: Obtener cupón por ID (admin) ──────────────────────
   it('GET /coupons/:id — admin obtiene cupón por ID', () => {
     if (!createdCouponId) return;
-    return request(app.getHttpServer())
+    return api(app)
       .get(`/api/v1/coupons/${createdCouponId}`)
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(200)
@@ -128,7 +107,7 @@ describe('Cupones (e2e)', () => {
 
   // ─── VALIDATE: Validar cupón existente ────────────────────────
   it('GET /coupons/validate — validar cupón existente', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get(`/api/v1/coupons/validate?code=${NEW_COUPON.code}`)
       .set('Authorization', `Bearer ${userToken}`)
       .expect((res) => {
@@ -140,7 +119,7 @@ describe('Cupones (e2e)', () => {
 
   // ─── VALIDATE: Validar cupón inexistente ──────────────────────
   it('GET /coupons/validate — cupón inexistente devuelve error', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/coupons/validate?code=CUPON_FANTASMA_999')
       .set('Authorization', `Bearer ${userToken}`)
       .expect((res) => {
@@ -154,7 +133,7 @@ describe('Cupones (e2e)', () => {
 
   // ─── APPLY: Aplicar cupón ───────────────────────────────────
   it('POST /coupons/apply — aplicar cupón', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/coupons/apply')
       .set('Authorization', `Bearer ${userToken}`)
       .send({ code: NEW_COUPON.code, orderId: 1 })
@@ -167,7 +146,7 @@ describe('Cupones (e2e)', () => {
   // ─── UPDATE: Actualizar cupón (admin) ────────────────────────
   it('PATCH /coupons/:id — admin actualiza cupón', () => {
     if (!createdCouponId) return;
-    return request(app.getHttpServer())
+    return api(app)
       .patch(`/api/v1/coupons/${createdCouponId}`)
       .set('Authorization', `Bearer ${adminToken}`)
       .send({ discountPercent: 15 })
@@ -181,7 +160,7 @@ describe('Cupones (e2e)', () => {
   // ─── DELETE: Eliminar cupón (admin) ──────────────────────────
   it('DELETE /coupons/:id — admin elimina cupón', () => {
     if (!createdCouponId) return;
-    return request(app.getHttpServer())
+    return api(app)
       .delete(`/api/v1/coupons/${createdCouponId}`)
       .set('Authorization', `Bearer ${adminToken}`)
       .expect((res) => {
@@ -191,7 +170,7 @@ describe('Cupones (e2e)', () => {
 
   // ─── Protección: usuario no-admin no puede crear cupón ──────
   it('POST /coupons — rechazar creación por usuario no-admin (403)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/coupons')
       .set('Authorization', `Bearer ${userToken}`)
       .send(NEW_COUPON)
@@ -200,7 +179,7 @@ describe('Cupones (e2e)', () => {
 
   // ─── Protección: usuario no-admin no puede listar cupones ────
   it('GET /coupons — rechazar listado por usuario no-admin (403)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/coupons')
       .set('Authorization', `Bearer ${userToken}`)
       .expect(403);
@@ -208,7 +187,7 @@ describe('Cupones (e2e)', () => {
 
   // ─── Protección: sin token no se puede aplicar cupón ────────
   it('POST /coupons/apply — rechazar aplicación sin token (401)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/coupons/apply')
       .send({ code: 'TEST' })
       .expect(401);

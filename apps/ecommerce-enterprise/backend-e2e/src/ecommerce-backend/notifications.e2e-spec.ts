@@ -1,7 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
-import * as request from 'supertest';
 import { AppModule } from '../../../backend/src/app/app.module';
+import cookieParser from 'cookie-parser';
+import { api, leerCookie, loginE2E, registrarYLogin } from '../support/e2e-helpers';
 
 /**
  * E2E: Notificaciones
@@ -31,6 +32,7 @@ describe('Notificaciones (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.use(cookieParser());
     app.setGlobalPrefix('api/v1');
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
     await app.init();
@@ -42,21 +44,13 @@ describe('Notificaciones (e2e)', () => {
 
   // ─── Setup: login ───────────────────────────────────────────
   it('Setup — login para obtener token', async () => {
-    const res = await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send(ADMIN_CREDS);
-    if (res.status === 201) {
-      const setCookies = res.headers['set-cookie'];
-      const cookies = Array.isArray(setCookies) ? setCookies : [setCookies];
-      const accessCookie = cookies?.find((c: string) => c?.startsWith('access_token='));
-      if (accessCookie) accessToken = accessCookie.split('=')[1];
-      if (res.body.access_token) accessToken = res.body.access_token;
-    }
+    const admin = await loginE2E(app, ADMIN_CREDS);
+    accessToken = admin.token;
   });
 
   // ─── CREATE: Crear notificación ─────────────────────────────
   it('POST /notifications — crear notificación', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/notifications')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({
@@ -77,7 +71,7 @@ describe('Notificaciones (e2e)', () => {
 
   // ─── LIST: Listar notificaciones ────────────────────────────
   it('GET /notifications — listar notificaciones', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/notifications')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect((res) => {
@@ -89,7 +83,7 @@ describe('Notificaciones (e2e)', () => {
 
   // ─── LIST con filtro de estado ──────────────────────────────
   it('GET /notifications?status=pending — listar pendientes', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/notifications?status=pending')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect((res) => {
@@ -102,7 +96,7 @@ describe('Notificaciones (e2e)', () => {
   // ─── READ: Obtener notificación por ID ───────────────────────
   it('GET /notifications/:id — obtener notificación por ID', () => {
     if (!createdNotificationId) return;
-    return request(app.getHttpServer())
+    return api(app)
       .get(`/api/v1/notifications/${createdNotificationId}`)
       .set('Authorization', `Bearer ${accessToken}`)
       .expect((res) => {
@@ -115,7 +109,7 @@ describe('Notificaciones (e2e)', () => {
 
   // ─── PROCESS: Procesar notificaciones pendientes ────────────
   it('POST /notifications/process — procesar pendientes', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/notifications/process')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect((res) => {
@@ -128,7 +122,7 @@ describe('Notificaciones (e2e)', () => {
 
   // ─── DEAD-LETTERED: Listar notificaciones fallidas ──────────
   it('GET /notifications/dead-lettered — listar dead-lettered', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/notifications/dead-lettered')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect((res) => {
@@ -142,7 +136,7 @@ describe('Notificaciones (e2e)', () => {
   it('POST /notifications/:id/retry — reintentar (si hay dead-lettered)', () => {
     // Este test intenta reintentar una notificación dead-lettered
     // Si no hay, esperamos un 404 o similar
-    return request(app.getHttpServer())
+    return api(app)
       .post(`/api/v1/notifications/${createdNotificationId || 'nonexistent'}/retry`)
       .set('Authorization', `Bearer ${accessToken}`)
       .expect((res) => {
@@ -152,7 +146,7 @@ describe('Notificaciones (e2e)', () => {
 
   // ─── Validación: crear notificación con tipo inválido ────────
   it('POST /notifications — rechazar tipo inválido (400)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/notifications')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({
@@ -168,7 +162,7 @@ describe('Notificaciones (e2e)', () => {
 
   // ─── Validación: crear notificación sin campos obligatorios ──
   it('POST /notifications — rechazar sin destinatario (400)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/notifications')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({

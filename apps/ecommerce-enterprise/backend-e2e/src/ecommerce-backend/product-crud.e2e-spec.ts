@@ -1,7 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
-import * as request from 'supertest';
 import { AppModule } from '../../../backend/src/app/app.module';
+import cookieParser from 'cookie-parser';
+import { api, leerCookie, loginE2E, registrarYLogin } from '../support/e2e-helpers';
 
 /**
  * E2E: CRUD de Productos (admin)
@@ -45,6 +46,7 @@ describe('CRUD de Productos admin (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.use(cookieParser());
     app.setGlobalPrefix('api/v1');
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
     await app.init();
@@ -56,47 +58,19 @@ describe('CRUD de Productos admin (e2e)', () => {
 
   // ─── Login como admin ────────────────────────────────────────
   it('Setup — login como admin', async () => {
-    const res = await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send(ADMIN_CREDS);
-
-    expect(res.status).toBe(201);
-    const setCookies = res.headers['set-cookie'];
-    const cookies = Array.isArray(setCookies) ? setCookies : [setCookies];
-    const accessCookie = cookies?.find((c: string) => c?.startsWith('access_token='));
-    if (accessCookie) {
-      adminToken = accessCookie.split('=')[1];
-    }
-    if (res.body.access_token) {
-      adminToken = res.body.access_token;
-    }
+    const admin = await loginE2E(app, ADMIN_CREDS);
+    adminToken = admin.token;
   });
 
   // ─── Registrar usuario no-admin ──────────────────────────────
   it('Setup — registrar usuario sin rol admin', async () => {
-    await request(app.getHttpServer())
-      .post('/api/v1/auth/register')
-      .send(USER_CREDS);
-
-    const loginRes = await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send({ email: USER_CREDS.email, password: USER_CREDS.password });
-
-    expect(loginRes.status).toBe(201);
-    const setCookies = loginRes.headers['set-cookie'];
-    const cookies = Array.isArray(setCookies) ? setCookies : [setCookies];
-    const accessCookie = cookies?.find((c: string) => c?.startsWith('access_token='));
-    if (accessCookie) {
-      userToken = accessCookie.split('=')[1];
-    }
-    if (loginRes.body.access_token) {
-      userToken = loginRes.body.access_token;
-    }
+    const user = await registrarYLogin(app, USER_CREDS);
+    userToken = user.token;
   });
 
   // ─── CREATE: Crear producto (admin) ──────────────────────────
   it('POST /products — admin crea producto', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/products')
       .set('Authorization', `Bearer ${adminToken}`)
       .send(NEW_PRODUCT)
@@ -114,7 +88,7 @@ describe('CRUD de Productos admin (e2e)', () => {
   // ─── READ: Obtener producto por ID ───────────────────────────
   it('GET /products/:id — obtener producto creado', () => {
     if (!createdProductId) return; // skip si no se creó
-    return request(app.getHttpServer())
+    return api(app)
       .get(`/api/v1/products/${createdProductId}`)
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(200)
@@ -127,7 +101,7 @@ describe('CRUD de Productos admin (e2e)', () => {
   // ─── UPDATE: Actualizar producto ─────────────────────────────
   it('PATCH /products/:id — actualizar producto', () => {
     if (!createdProductId) return;
-    return request(app.getHttpServer())
+    return api(app)
       .patch(`/api/v1/products/${createdProductId}`)
       .set('Authorization', `Bearer ${adminToken}`)
       .send({ nombre: 'Producto E2E Actualizado', precio: 149.99 })
@@ -142,7 +116,7 @@ describe('CRUD de Productos admin (e2e)', () => {
   // ─── DELETE: Eliminar producto ───────────────────────────────
   it('DELETE /products/:id — eliminar producto', () => {
     if (!createdProductId) return;
-    return request(app.getHttpServer())
+    return api(app)
       .delete(`/api/v1/products/${createdProductId}`)
       .set('Authorization', `Bearer ${adminToken}`)
       .expect((res) => {
@@ -153,7 +127,7 @@ describe('CRUD de Productos admin (e2e)', () => {
   // ─── Verificar que el producto fue eliminado ────────────────
   it('GET /products/:id — producto eliminado (404)', () => {
     if (!createdProductId) return;
-    return request(app.getHttpServer())
+    return api(app)
       .get(`/api/v1/products/${createdProductId}`)
       .set('Authorization', `Bearer ${adminToken}`)
       .expect((res) => {
@@ -163,7 +137,7 @@ describe('CRUD de Productos admin (e2e)', () => {
 
   // ─── Protección: usuario no-admin no puede crear ────────────
   it('POST /products — rechazar creación por usuario no-admin (403)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/products')
       .set('Authorization', `Bearer ${userToken}`)
       .send(NEW_PRODUCT)
@@ -172,7 +146,7 @@ describe('CRUD de Productos admin (e2e)', () => {
 
   // ─── Protección: usuario no-admin no puede actualizar ───────
   it('PATCH /products/:id — rechazar actualización por usuario no-admin (403)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .patch('/api/v1/products/1')
       .set('Authorization', `Bearer ${userToken}`)
       .send({ nombre: 'Hackeado' })
@@ -181,7 +155,7 @@ describe('CRUD de Productos admin (e2e)', () => {
 
   // ─── Protección: usuario no-admin no puede eliminar ──────────
   it('DELETE /products/:id — rechazar eliminación por usuario no-admin (403)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .delete('/api/v1/products/1')
       .set('Authorization', `Bearer ${userToken}`)
       .expect(403);
@@ -189,7 +163,7 @@ describe('CRUD de Productos admin (e2e)', () => {
 
   // ─── Validación: crear producto con datos inválidos ──────────
   it('POST /products — rechazar producto sin nombre (400)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/products')
       .set('Authorization', `Bearer ${adminToken}`)
       .send({ descripcion: 'Sin nombre', precio: -10, stock: -5 })

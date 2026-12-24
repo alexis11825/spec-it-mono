@@ -1,7 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
-import * as request from 'supertest';
 import { AppModule } from '../../../backend/src/app/app.module';
+import cookieParser from 'cookie-parser';
+import { api, leerCookie, loginE2E, registrarYLogin } from '../support/e2e-helpers';
 
 /**
  * E2E: Reviews
@@ -32,6 +33,7 @@ describe('Reviews (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.use(cookieParser());
     app.setGlobalPrefix('api/v1');
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
     await app.init();
@@ -43,26 +45,14 @@ describe('Reviews (e2e)', () => {
 
   // ─── Setup: registro y login ────────────────────────────────
   it('Setup — registrar y obtener token', async () => {
-    const regRes = await request(app.getHttpServer())
-      .post('/api/v1/auth/register')
-      .send(TEST_USER);
-    if (regRes.status === 201) userId = regRes.body.usuario?.id;
-
-    const loginRes = await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send({ email: TEST_USER.email, password: TEST_USER.password });
-    expect(loginRes.status).toBe(201);
-    const setCookies = loginRes.headers['set-cookie'];
-    const cookies = Array.isArray(setCookies) ? setCookies : [setCookies];
-    const accessCookie = cookies?.find((c: string) => c?.startsWith('access_token='));
-    if (accessCookie) accessToken = accessCookie.split('=')[1];
-    if (loginRes.body.access_token) accessToken = loginRes.body.access_token;
-    if (!userId && loginRes.body.usuario?.id) userId = loginRes.body.usuario.id;
+    const user = await registrarYLogin(app, TEST_USER);
+    userId = user.userId;
+    accessToken = user.token;
   });
 
   // ─── CREATE: Crear reseña ────────────────────────────────────
   it('POST /reviews — crear reseña', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/reviews')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({
@@ -81,7 +71,7 @@ describe('Reviews (e2e)', () => {
 
   // ─── READ: Obtener reseñas de un producto ────────────────────
   it('GET /reviews/product/:productId — obtener reseñas del producto', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/reviews/product/1')
       .expect(200)
       .expect((res) => {
@@ -92,7 +82,7 @@ describe('Reviews (e2e)', () => {
   // ─── READ: Obtener reseña por ID ────────────────────────────
   it('GET /reviews/:id — obtener reseña por ID', () => {
     if (!createdReviewId) return;
-    return request(app.getHttpServer())
+    return api(app)
       .get(`/api/v1/reviews/${createdReviewId}`)
       .expect(200)
       .expect((res) => {
@@ -103,7 +93,7 @@ describe('Reviews (e2e)', () => {
   // ─── DELETE: Eliminar reseña ────────────────────────────────
   it('DELETE /reviews/:id — eliminar reseña', () => {
     if (!createdReviewId) return;
-    return request(app.getHttpServer())
+    return api(app)
       .delete(`/api/v1/reviews/${createdReviewId}`)
       .set('Authorization', `Bearer ${accessToken}`)
       .expect((res) => {
@@ -113,7 +103,7 @@ describe('Reviews (e2e)', () => {
 
   // ─── Validación: crear reseña sin autenticación ──────────────
   it('POST /reviews — rechazar sin autenticación (401)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/reviews')
       .send({
         productId: 1,
@@ -125,7 +115,7 @@ describe('Reviews (e2e)', () => {
 
   // ─── Validación: reseña con calificación fuera de rango ─────
   it('POST /reviews — rechazar calificación fuera de rango (400)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/reviews')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({
@@ -140,7 +130,7 @@ describe('Reviews (e2e)', () => {
 
   // ─── Validación: reseña con comentario muy corto ────────────
   it('POST /reviews — rechazar comentario muy corto (400)', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/reviews')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({
@@ -155,7 +145,7 @@ describe('Reviews (e2e)', () => {
 
   // ─── Reseñas de producto inexistente ─────────────────────────
   it('GET /reviews/product/:productId — producto inexistente devuelve vacío', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/reviews/product/999999')
       .expect(200)
       .expect((res) => {

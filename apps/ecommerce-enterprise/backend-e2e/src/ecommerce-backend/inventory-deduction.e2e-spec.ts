@@ -1,7 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
-import * as request from 'supertest';
 import { AppModule } from '../../../backend/src/app/app.module';
+import cookieParser from 'cookie-parser';
+import { api, leerCookie, loginE2E, registrarYLogin } from '../support/e2e-helpers';
 
 /**
  * E2E: Deducción de inventario tras pago
@@ -34,6 +35,7 @@ describe('Deducción de inventario tras pago (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.use(cookieParser());
     app.setGlobalPrefix('api/v1');
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
     await app.init();
@@ -45,37 +47,14 @@ describe('Deducción de inventario tras pago (e2e)', () => {
 
   // ─── Setup: registro y login ────────────────────────────────
   it('Setup — registrar y obtener token', async () => {
-    const res = await request(app.getHttpServer())
-      .post('/api/v1/auth/register')
-      .send(TEST_USER);
-
-    expect([201, 409]).toContain(res.status); // 409 si ya existe
-    if (res.status === 201) {
-      userId = res.body.usuario?.id;
-    }
-
-    const loginRes = await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send({ email: TEST_USER.email, password: TEST_USER.password });
-
-    expect(loginRes.status).toBe(201);
-    const setCookies = loginRes.headers['set-cookie'];
-    const cookies = Array.isArray(setCookies) ? setCookies : [setCookies];
-    const accessCookie = cookies?.find((c: string) => c?.startsWith('access_token='));
-    if (accessCookie) {
-      accessToken = accessCookie.split('=')[1];
-    }
-    if (loginRes.body.access_token) {
-      accessToken = loginRes.body.access_token;
-    }
-    if (!userId && loginRes.body.usuario?.id) {
-      userId = loginRes.body.usuario.id;
-    }
+    const user = await registrarYLogin(app, TEST_USER);
+    userId = user.userId;
+    accessToken = user.token;
   });
 
   // ─── Paso 1: Verificar stock inicial ──────────────────────────
   it('GET /inventory/:productId — consultar stock inicial', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/inventory/1')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect((res) => {
@@ -89,7 +68,7 @@ describe('Deducción de inventario tras pago (e2e)', () => {
 
   // ─── Paso 2: Crear orden ─────────────────────────────────────
   it('POST /orders — crear orden para prueba de inventario', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/orders')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({
@@ -117,7 +96,7 @@ describe('Deducción de inventario tras pago (e2e)', () => {
   // ─── Paso 3: Crear pago con items para deducción ─────────────
   it('POST /payments/create — crear pago con items para stock', () => {
     if (!orderId) orderId = 1;
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/payments/create')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({
@@ -135,7 +114,7 @@ describe('Deducción de inventario tras pago (e2e)', () => {
 
   // ─── Paso 4: Validar stock después de la operación ───────────
   it('POST /inventory/validate-stock — validar stock post-pago', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/inventory/validate-stock')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({
@@ -151,7 +130,7 @@ describe('Deducción de inventario tras pago (e2e)', () => {
 
   // ─── Paso 5: Validar stock excesivo ───────────────────────────
   it('POST /inventory/validate-stock — stock insuficiente para cantidad grande', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/inventory/validate-stock')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({
@@ -167,7 +146,7 @@ describe('Deducción de inventario tras pago (e2e)', () => {
 
   // ─── Paso 6: Verificar inventario completo ───────────────────
   it('GET /inventory — listar inventario con campos correctos', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .get('/api/v1/inventory')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(200)
@@ -185,7 +164,7 @@ describe('Deducción de inventario tras pago (e2e)', () => {
 
   // ─── Paso 7: Validar con items vacíos ─────────────────────────
   it('POST /inventory/validate-stock — rechazar items vacíos', () => {
-    return request(app.getHttpServer())
+    return api(app)
       .post('/api/v1/inventory/validate-stock')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({ items: [] })
