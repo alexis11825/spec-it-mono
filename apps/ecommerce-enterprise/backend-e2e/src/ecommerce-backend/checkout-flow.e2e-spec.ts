@@ -42,6 +42,7 @@ describe('Flujo Carrito → Checkout → Pago (e2e)', () => {
   });
 
   afterAll(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
     await app.close();
   });
 
@@ -148,6 +149,7 @@ describe('Flujo Carrito → Checkout → Pago (e2e)', () => {
   it('GET /payments/status — estado del servicio de pagos', () => {
     return api(app)
       .get('/api/v1/payments/status')
+      .set('Authorization', `Bearer ${accessToken}`)
       .expect(200)
       .expect((res) => {
         expect(res.body.message).toBeDefined();
@@ -173,7 +175,7 @@ describe('Flujo Carrito → Checkout → Pago (e2e)', () => {
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(200)
       .expect((res) => {
-        expect(Array.isArray(res.body) || res.body.data).toBe(true);
+        expect(Array.isArray(res.body) || Array.isArray(res.body.data)).toBe(true);
       });
   });
 

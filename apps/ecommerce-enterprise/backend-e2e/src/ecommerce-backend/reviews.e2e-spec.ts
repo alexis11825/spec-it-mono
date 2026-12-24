@@ -40,6 +40,7 @@ describe('Reviews (e2e)', () => {
   });
 
   afterAll(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
     await app.close();
   });
 

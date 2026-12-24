@@ -46,6 +46,7 @@ describe('Órdenes — listar/detalle/PDF (e2e)', () => {
   });
 
   afterAll(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
     await app.close();
   });
 
@@ -90,7 +91,7 @@ describe('Órdenes — listar/detalle/PDF (e2e)', () => {
       .set('Authorization', `Bearer ${userToken}`)
       .expect(200)
       .expect((res) => {
-        expect(Array.isArray(res.body) || res.body.data).toBe(true);
+        expect(Array.isArray(res.body) || Array.isArray(res.body.data)).toBe(true);
       });
   });
 

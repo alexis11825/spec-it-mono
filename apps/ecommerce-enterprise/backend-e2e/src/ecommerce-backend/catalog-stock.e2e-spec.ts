@@ -33,26 +33,17 @@ describe('Catálogo + Stock (e2e)', () => {
   });
 
   afterAll(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
     await app.close();
   });
 
   // Login previo para obtener token
   beforeAll(async () => {
-    const res = await api(app)
-      .post('/api/v1/auth/login')
-      .send({ email: 'admin@tienda.com', password: process.env.SEED_USER_PASSWORD || 'TestPass123!' });
-
-    if (res.status === 201) {
-      const setCookies = res.headers['set-cookie'];
-      const cookies = Array.isArray(setCookies) ? setCookies : [setCookies];
-      const accessCookie = cookies?.find((c: string) => c?.startsWith('access_token='));
-      if (accessCookie) {
-        accessToken = accessCookie.split('=')[1];
-      }
-      if (res.body.access_token) {
-        accessToken = res.body.access_token;
-      }
-    }
+    const admin = await loginE2E(app, {
+      email: 'admin@tienda.com',
+      password: process.env.SEED_USER_PASSWORD || 'TestPass123!',
+    });
+    accessToken = admin.token;
   });
 
   // ─── Productos ───────────────────────────────────────────────
