@@ -1,11 +1,11 @@
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 WORKDIR /app
 COPY package.json yarn.lock ./
 RUN yarn install --frozen-lockfile
 COPY . .
 RUN npx nx build ecommerce-backend --prod
 
-FROM node:20-alpine
+FROM node:24-alpine
 WORKDIR /app
 ARG GATEWAY_PORT=3000
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup

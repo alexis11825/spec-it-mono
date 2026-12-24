@@ -1,5 +1,5 @@
 ARG SERVICE_NAME
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 WORKDIR /app
 COPY package.json yarn.lock ./
 RUN yarn install --frozen-lockfile
@@ -7,7 +7,7 @@ COPY . .
 ARG SERVICE_NAME
 RUN npx nx build ${SERVICE_NAME} --prod
 
-FROM node:20-alpine
+FROM node:24-alpine
 WORKDIR /app
 ARG SERVICE_NAME
 ARG SERVICE_PORT=3000
