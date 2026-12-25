@@ -322,6 +322,20 @@ describe('PaymentPollingService', () => {
       expect(mockVerification.finalizar).not.toHaveBeenCalled();
     });
 
+    it('finaliza aunque el pago no tenga metadata', async () => {
+      mockPaymentRepo.find.mockResolvedValueOnce([pagoPV({ metadata: null })]);
+      mockVerification.verificarEstado.mockResolvedValueOnce('completed');
+      mockVerification.finalizar.mockResolvedValueOnce({ newStatus: 'completed', transitionApplied: true });
+
+      await service.verificarPagosPendientes();
+
+      expect(mockVerification.finalizar).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 86 }),
+        'completed',
+        { source: 'polling_pending_verification', items: undefined },
+      );
+    });
+
     it('tolera errores de verificación y omite el QR estático y pagos sin referencia', async () => {
       mockPaymentRepo.find.mockResolvedValueOnce([
         pagoPV({ id: 1, method: 'enzona_qr_statico', qrCode: 'QR-COMERCIO' }),
@@ -350,6 +364,7 @@ describe('PaymentPollingService', () => {
           orderId: 2,
           status: 'pending_verification',
           method: 'enzona_qr_statico',
+          qrCode: 'QR-COMERCIO',
           enzonaTransactionId: null,
         },
       ]);

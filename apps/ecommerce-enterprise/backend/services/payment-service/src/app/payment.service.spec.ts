@@ -1318,6 +1318,71 @@ describe('PaymentService', () => {
 
       expect(result).toBeNull();
     });
+
+    it('no re-verifica si el throttle de Redis está activo', async () => {
+      const pago = makePayment({ status: 'pending' });
+      mockPaymentRepo.findOneBy.mockResolvedValueOnce(pago);
+      mockRedisService.setNx.mockResolvedValueOnce(false);
+      const verificar = jest.spyOn(verificationService, 'verificarEstado');
+
+      const result = await service.obtenerPorOrden(100);
+
+      expect(result).toBe(pago);
+      expect(verificar).not.toHaveBeenCalled();
+      verificar.mockRestore();
+    });
+
+    it('aplica el nuevo estado cuando la verificación bajo demanda lo cambia', async () => {
+      const pago = makePayment({ status: 'pending' });
+      mockPaymentRepo.findOneBy.mockResolvedValueOnce(pago);
+      const verificar = jest.spyOn(verificationService, 'verificarEstado').mockResolvedValueOnce('completed');
+      const finalizar = jest.spyOn(verificationService, 'finalizar').mockResolvedValueOnce({
+        newStatus: 'completed',
+        transitionApplied: true,
+      } as any);
+
+      const result = await service.obtenerPorOrden(100);
+
+      expect(result?.status).toBe('completed');
+      expect(finalizar).toHaveBeenCalledWith(
+        pago,
+        'completed',
+        expect.objectContaining({ source: 'on_demand_verification' }),
+      );
+      verificar.mockRestore();
+      finalizar.mockRestore();
+    });
+
+    it('recarga el pago si otra instancia ya aplicó la transición', async () => {
+      const pago = makePayment({ status: 'pending' });
+      const recargado = makePayment({ status: 'completed' });
+      mockPaymentRepo.findOneBy.mockResolvedValueOnce(pago).mockResolvedValueOnce(recargado);
+      const verificar = jest.spyOn(verificationService, 'verificarEstado').mockResolvedValueOnce('completed');
+      const finalizar = jest.spyOn(verificationService, 'finalizar').mockResolvedValueOnce({
+        newStatus: 'completed',
+        transitionApplied: false,
+      } as any);
+
+      const result = await service.obtenerPorOrden(100);
+
+      expect(result).toBe(recargado);
+      expect(mockPaymentRepo.findOneBy).toHaveBeenCalledTimes(2);
+      verificar.mockRestore();
+      finalizar.mockRestore();
+    });
+
+    it('tolera errores de verificación bajo demanda', async () => {
+      const pago = makePayment({ status: 'pending' });
+      mockPaymentRepo.findOneBy.mockResolvedValueOnce(pago);
+      const verificar = jest
+        .spyOn(verificationService, 'verificarEstado')
+        .mockRejectedValueOnce(new Error('timeout'));
+
+      const result = await service.obtenerPorOrden(100);
+
+      expect(result).toBe(pago);
+      verificar.mockRestore();
+    });
   });
 
   // ── procesarWebhookTransfermovil ────────────────────────────────

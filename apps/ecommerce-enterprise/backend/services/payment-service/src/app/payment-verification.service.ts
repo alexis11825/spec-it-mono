@@ -232,7 +232,7 @@ export class PaymentVerificationService {
       enzonaReconciliation: {
         at: new Date().toISOString(),
         transactionUuid: uuid,
-        transactionCode: String(coincidencia.transaction_code ?? ''),
+        transactionCode: String(coincidencia.transaction_code),
         merchantOpId: coincidencia.merchant_op_id ?? null,
       },
     };

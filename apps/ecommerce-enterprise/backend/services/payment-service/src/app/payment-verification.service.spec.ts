@@ -236,6 +236,134 @@ describe('PaymentVerificationService', () => {
 
       await expect(service.verificarEstado(pago)).resolves.toBe('completed');
     });
+
+    it('tolera errores al reconciliar contra GET /payments', async () => {
+      const pago = pagoBase({
+        method: 'enzona_qr',
+        enzonaTransactionId: null,
+        qrCode: 'qr-1',
+        amount: 0.04,
+        orderId: 244,
+        createdAt: new Date('2026-12-25T18:07:22.000Z'),
+        metadata: { description: 'Orden No244' } as any,
+      });
+      cb.consultarEstadoQREnzona.mockResolvedValueOnce(null);
+      cb.listarPagosEnzona.mockRejectedValueOnce(new Error('listar caido'));
+      await expect(service.verificarEstado(pago)).resolves.toBeNull();
+
+      cb.consultarEstadoQREnzona.mockResolvedValueOnce(null);
+      cb.listarPagosEnzona.mockRejectedValueOnce('fallo texto');
+      await expect(service.verificarEstado(pago)).resolves.toBeNull();
+    });
+
+    it('devuelve el estado Wallet no terminal cuando la QRAPI no da estado y la reconciliación encuentra el pago', async () => {
+      const pago = pagoBase({
+        method: 'enzona_qr',
+        enzonaTransactionId: null,
+        qrCode: 'qr-1',
+        amount: 0.04,
+        orderId: 244,
+        createdAt: new Date('2026-12-25T18:07:22.000Z'),
+        metadata: { description: 'Orden No244' } as any,
+      });
+      cb.consultarEstadoQREnzona.mockResolvedValueOnce(null);
+      cb.listarPagosEnzona.mockResolvedValueOnce({
+        payments: [
+          {
+            transaction_uuid: 'tx-qr-real',
+            transaction_code: '1504',
+            transaction_description: 'Orden No244',
+            amount: { total: '0.04' },
+          },
+        ],
+      });
+      cb.consultarEstadoEnzona.mockResolvedValueOnce({ status_code: 5001 });
+
+      await expect(service.verificarEstado(pago)).resolves.toBe('pending_verification');
+    });
+
+    it('devuelve failed cuando la reconciliación encuentra un pago rechazado en Wallet', async () => {
+      const pago = pagoBase({
+        method: 'enzona_qr',
+        enzonaTransactionId: null,
+        qrCode: 'qr-1',
+        amount: 0.04,
+        orderId: 244,
+        createdAt: new Date('2026-12-25T18:07:22.000Z'),
+        metadata: { description: 'Orden No244' } as any,
+      });
+      cb.consultarEstadoQREnzona.mockResolvedValueOnce(null);
+      cb.listarPagosEnzona.mockResolvedValueOnce({
+        payments: [
+          {
+            transaction_uuid: 'tx-qr-real',
+            transaction_code: '1504',
+            transaction_description: 'Orden No244',
+            amount: { total: '0.04' },
+          },
+        ],
+      });
+      cb.consultarEstadoEnzona.mockResolvedValueOnce({ status_code: 1112 });
+
+      await expect(service.verificarEstado(pago)).resolves.toBe('failed');
+    });
+
+    it('mantiene el estado pendiente del QR si la reconciliación encuentra un Wallet aún pendiente', async () => {
+      const pago = pagoBase({
+        method: 'enzona_qr',
+        enzonaTransactionId: null,
+        qrCode: 'qr-1',
+        amount: 0.04,
+        orderId: 244,
+        createdAt: new Date('2026-12-25T18:07:22.000Z'),
+        metadata: { description: 'Orden No244' } as any,
+      });
+      cb.consultarEstadoQREnzona.mockResolvedValueOnce({ status_code: 1113 });
+      cb.listarPagosEnzona.mockResolvedValueOnce({
+        payments: [
+          {
+            transaction_uuid: 'tx-qr-real',
+            transaction_code: '1504',
+            transaction_description: 'Orden No244',
+            amount: { total: '0.04' },
+          },
+        ],
+      });
+      cb.consultarEstadoEnzona.mockResolvedValueOnce({ status_code: 1120 });
+
+      await expect(service.verificarEstado(pago)).resolves.toBe('pending');
+    });
+
+    it('resuelve el transaction_uuid con descripción en payload y tolera campos opcionales ausentes', async () => {
+      const pago = pagoBase({
+        method: 'enzona_qr',
+        enzonaTransactionId: null,
+        qrCode: 'qr-1',
+        amount: 0.04,
+        orderId: 244,
+        createdAt: new Date('2026-12-25T18:07:22.000Z'),
+        metadata: { payload: { description: 'Orden No244' } } as any,
+      });
+      cb.listarPagosEnzona.mockResolvedValueOnce({
+        payments: [
+          { transaction_uuid: 'u-sin-codigo', transaction_code: null, amount: null },
+          { transaction_uuid: 'u-sin-monto', transaction_code: '1504', amount: { total: undefined } },
+          {
+            transaction_uuid: 'tx-ok',
+            transaction_code: '1504',
+            transaction_description: 'Orden No244',
+            amount: { total: '0.04' },
+            merchant_op_id: 'op-1',
+          },
+        ],
+      });
+
+      await expect(service.resolverTransactionUuidQR(pago)).resolves.toBe('tx-ok');
+      expect(paymentRepo.update).toHaveBeenCalledWith(
+        1,
+        expect.objectContaining({ enzonaTransactionId: 'tx-ok' }),
+      );
+    });
   });
 
   describe('verificación Wallet (a través de verificarEstado)', () => {
