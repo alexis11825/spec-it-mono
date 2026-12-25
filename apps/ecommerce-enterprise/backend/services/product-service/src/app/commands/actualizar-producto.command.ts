@@ -16,6 +16,7 @@ export class ActualizarProductoCommand {
       codigo?: string;
       odooId?: number;
       calificacion?: number;
+      activo?: boolean;
     },
   ) {}
 }

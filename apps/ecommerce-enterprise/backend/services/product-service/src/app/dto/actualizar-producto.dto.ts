@@ -1,4 +1,4 @@
-import { IsString, IsNumber, IsOptional, Min, IsIn } from 'class-validator';
+import { IsString, IsNumber, IsOptional, Min, IsIn, IsBoolean } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class ActualizarProductoDto {
@@ -68,4 +68,9 @@ export class ActualizarProductoDto {
   @IsOptional()
   @IsNumber({}, { message: 'La calificación debe ser un número' })
   calificacion?: number;
+
+  @ApiPropertyOptional({ description: 'Producto visible en catálogo', example: true })
+  @IsOptional()
+  @IsBoolean({ message: 'El estado activo debe ser booleano' })
+  activo?: boolean;
 }

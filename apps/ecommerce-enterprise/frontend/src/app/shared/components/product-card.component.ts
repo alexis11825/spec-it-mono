@@ -13,7 +13,13 @@ import { IProducto, EtiquetaProducto } from '../../core/interfaces';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, TransPipe, StockBadgeComponent, RatingStarsComponent, PriceTagComponent],
   template: `
-    <div class="bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 group cursor-pointer">
+    <div
+      (click)="abrirVista.emit(producto())"
+      (keydown.enter)="abrirVista.emit(producto())"
+      role="button"
+      tabindex="0"
+      class="bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 group cursor-pointer"
+    >
       <!-- Imagen del producto -->
       <div class="relative aspect-square bg-gray-50 overflow-hidden">
         @if (producto().imagen) {
@@ -41,7 +47,7 @@ import { IProducto, EtiquetaProducto } from '../../core/interfaces';
         
         <!-- Botón Lista de deseos -->
         <button
-          (click)="toggleWishlist.emit(producto())"
+          (click)="$event.stopPropagation(); toggleWishlist.emit(producto())"
           class="absolute top-3 right-3 z-10 bg-white/90 hover:bg-white p-2 rounded-full shadow-md transition-all cursor-pointer border-none opacity-0 group-hover:opacity-100"
           [class.text-red-500]="enWishlist()"
           [class.text-gray-400]="!enWishlist()"
@@ -86,7 +92,7 @@ import { IProducto, EtiquetaProducto } from '../../core/interfaces';
 
         <!-- CTA -->
         <button
-          (click)="agregarCarrito.emit(producto())"
+          (click)="$event.stopPropagation(); agregarCarrito.emit(producto())"
           [disabled]="stockDisponible() <= 0"
           class="w-full py-3 px-4 rounded-lg font-medium text-sm transition-all duration-200 cursor-pointer border-none
             bg-blue-600 hover:bg-blue-700 text-white
@@ -107,6 +113,7 @@ export class ProductCardComponent {
   readonly producto = input.required<IProducto>();
   readonly agregarCarrito = output<IProducto>();
   readonly toggleWishlist = output<IProducto>();
+  readonly abrirVista = output<IProducto>();
   readonly enWishlist = input<boolean>(false);
 
   private readonly t = inject(TranslationService);

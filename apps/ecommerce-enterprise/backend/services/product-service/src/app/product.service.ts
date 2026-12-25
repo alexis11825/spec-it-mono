@@ -128,11 +128,17 @@ export class ProductService {
     return saved;
   }
 
+  private async buscarPorIdParaEdicion(id: number): Promise<Product> {
+    const producto = await this.repo.findOneBy({ id });
+    if (!producto) throw new NotFoundException(`Producto #${id} no encontrado`);
+    return producto;
+  }
+
   async actualizar(id: number, data: Partial<Product>): Promise<Product> {
     if (data.stock !== undefined && data.stock < 0) {
       throw new BadRequestException('El stock no puede ser negativo al actualizar el producto');
     }
-    const producto = await this.obtenerPorId(id);
+    const producto = await this.buscarPorIdParaEdicion(id);
     Object.assign(producto, data);
     const saved = await this.repo.save(producto);
     await this.invalidarCacheProducto(saved.id);
@@ -140,7 +146,7 @@ export class ProductService {
   }
 
   async eliminar(id: number): Promise<{ eliminado: boolean }> {
-    const producto = await this.obtenerPorId(id);
+    const producto = await this.buscarPorIdParaEdicion(id);
     producto.activo = false; // Soft delete
     await this.repo.save(producto);
     await this.invalidarCacheProducto(id);
