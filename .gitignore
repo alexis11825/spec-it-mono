@@ -64,3 +64,7 @@ __pycache__/
 
 # Documentos subidos (papeles de órdenes: manifiestos, comprobantes…)
 uploads/
+
+# Artefactos locales de smokes/CI (bundles generados, scripts temporales)
+.smoke-stack/
+.tmp-ci/
