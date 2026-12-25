@@ -15,6 +15,7 @@ Contexto adicional:
 
 - [Reintentos y DLQ](../operacion/REINTENTOS_Y_DLQ.md) — política de reintentos por flujo.
 - [Rotación de credenciales](./ROTACION_CREDENCIALES.md) — runbook y checklist del ítem 0.1 (Odoo, JWT, EnZona, Transfermovil, SMTP, DB/Redis).
+- [Secret de Kubernetes](./K8S_SECRET.md) — crear/actualizar `ecommerce-secrets` (`yarn k8s:secret`).
 - [Observabilidad](./OBSERVABILIDAD.md) — cómo desplegar y probar las alertas.
 - [SLO](./SLO.md) — umbrales por servicio.
 - [Backup y restauración](./BACKUP_RESTORE.md) — restauración verificada y registro de pruebas.

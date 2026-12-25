@@ -43,6 +43,10 @@ transiciones críticas se hacen con `UPDATE ... WHERE estado NOT IN (terminales)
 ```bat
 yarn outbox:dlq
 yarn outbox:dlq --inventory   :: DLQ propia de inventario (dlq_mensaje)
+
+:: Con otro fichero de entorno (p. ej. staging)
+yarn outbox:dlq --dotenv .env.staging
+yarn outbox:dlq --dotenv .env.staging --inventory
 ```
 
 ### Reprocesar
@@ -61,6 +65,25 @@ yarn outbox:dlq --all
 El script resetea `intentos`, quita `deadLettered` y republica el payload en el
 stream del canal. Si Redis no responde, deja el mensaje reencolado y el polling
 del servicio lo publicará cuando vuelva.
+
+### Ejecutar contra staging
+
+Los scripts aceptan `--dotenv .env.staging` (atajo: `yarn outbox:dlq:staging`).
+`.env.staging` vive en el servidor y no se versiona; si ejecutas desde el host
+y el fichero usa `DB_HOST=postgres` / `REDIS_HOST=redis`, sobreescribe
+`DB_HOST=localhost` y `REDIS_HOST=localhost`.
+
+```bash
+# 1) Listar pendientes y DLQ (solo lectura)
+yarn outbox:dlq:staging
+yarn outbox:dlq:staging --inventory
+
+# 2) Simular el reproceso sin publicar
+yarn outbox:dlq:staging --all --dry-run
+
+# 3) Reprocesar por id tras revisar el payload
+yarn outbox:dlq:staging --id <uuid>
+```
 
 > **Antes de reprocesar en bloque**, revisa el canal y la antigüedad. Republicar
 > un `payment.completed` viejo puede volver a disparar la deducción de stock (es

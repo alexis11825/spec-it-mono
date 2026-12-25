@@ -22,10 +22,36 @@ yarn conciliacion:enzona --json informe-diciembre.json
 
 :: Para cron/monitorización: exit code 1 si hay diferencias
 yarn conciliacion:enzona --strict
+
+:: Con otro fichero de entorno (p. ej. staging)
+yarn conciliacion:enzona --dotenv .env.staging --strict
 ```
 
-Requiere `DB_*` en el entorno (se lee `.env`). No necesita Redis ni que los
-servicios estén arrancados.
+Requiere `DB_*` en el entorno (se lee `.env`, o el fichero indicado con
+`--dotenv`; las variables ya definidas en el entorno tienen prioridad sobre
+el fichero). No necesita Redis ni que los servicios estén arrancados.
+
+### Ejecutar contra staging
+
+`.env.staging` vive en el servidor de staging y no se versiona. Dos formas:
+
+1. En el propio servidor (con el repositorio y Node/Yarn disponibles):
+
+   ```bash
+   yarn conciliacion:enzona:staging --strict --json conciliacion-staging.json
+   # equivale a: yarn conciliacion:enzona --dotenv .env.staging --strict --json ...
+   ```
+
+   Si `.env.staging` usa `DB_HOST=postgres` (nombre del contenedor) y ejecutas
+   desde el host, sobreescribe la variable:
+   `DB_HOST=localhost yarn conciliacion:enzona:staging --strict`.
+
+2. Desde otra máquina con acceso a PostgreSQL de staging (p. ej. túnel SSH al
+   5432): copia el `.env.staging` del servidor o pásalo por `--dotenv` y
+   añade `DB_HOST=localhost`.
+
+`--strict` devuelve exit 1 mientras haya diferencias: es el resultado esperado;
+guarda el JSON o la salida y revísalos antes de cerrar el mes.
 
 ---
 
