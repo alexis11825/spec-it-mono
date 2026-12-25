@@ -121,6 +121,7 @@ describe('CheckoutComponent', () => {
       detenerTodoQR: jest.fn(),
       cancelarFlujoQR: jest.fn(),
       regenerarQR: jest.fn().mockResolvedValue(undefined),
+      verificarEstadoActual: jest.fn().mockResolvedValue(false),
     };
 
     routerMock = { navigate: jest.fn() };
@@ -295,13 +296,25 @@ describe('CheckoutComponent', () => {
   });
 
   describe('cancelarQR', () => {
-    it('debe cancelar el flujo QR y volver al paso de pago', () => {
+    it('debe cancelar el flujo QR y volver al paso de pago', async () => {
       component.pasoActual.set('confirmar');
 
-      component.cancelarQR();
+      await component.cancelarQR();
 
+      expect(qrServiceMock.verificarEstadoActual).toHaveBeenCalled();
       expect(qrServiceMock.cancelarFlujoQR).toHaveBeenCalled();
       expect(component.pasoActual()).toBe('pago');
+    });
+
+    it('no cancela si el pago ya fue confirmado', async () => {
+      qrServiceMock.cancelarFlujoQR.mockClear();
+      qrServiceMock.verificarEstadoActual.mockResolvedValueOnce(true);
+      component.pasoActual.set('confirmar');
+
+      await component.cancelarQR();
+
+      expect(qrServiceMock.cancelarFlujoQR).not.toHaveBeenCalled();
+      expect(component.pasoActual()).toBe('confirmar');
     });
   });
 

@@ -63,7 +63,7 @@ export class PaymentPollingService {
 
     const pagosStuck = await this.paymentRepo.find({
       where: {
-        status: 'pending' as PaymentStatus,
+        status: In(['pending', 'pending_verification'] as PaymentStatus[]),
       },
     });
 
@@ -72,6 +72,26 @@ export class PaymentPollingService {
       // El QR estático se reconcilia por monto con GET /payments, no por
       // consulta de estado: su código de comercio no es un recurso de pago.
       if (pago.method === 'enzona_qr_statico') continue;
+
+      // Los pagos que ya quedaron en pending_verification (p. ej. QR creados
+      // así o sin webhook) se rechequean en cada pasada de 2 min para detectar
+      // la confirmación sin esperar al cron horario.
+      if (pago.status === 'pending_verification') {
+        try {
+          const nuevoStatus = await this.verificationService.verificarEstado(pago);
+          if (nuevoStatus && nuevoStatus !== pago.status) {
+            await this.verificationService.finalizar(pago, nuevoStatus, {
+              source: 'polling_pending_verification',
+              items: (pago.metadata as Record<string, unknown> | undefined)?.items,
+            });
+          }
+        } catch (err: any) {
+          this.logger.warn(
+            `No se pudo recheck estado de EnZona para pago #${pago.id}: ${err.message}`,
+          );
+        }
+        continue;
+      }
 
       // Si es mayor a 60 min, decidir si marcar failed o pending_verification
       if (pago.createdAt < cutoff60) {

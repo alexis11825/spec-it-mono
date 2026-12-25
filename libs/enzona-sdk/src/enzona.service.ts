@@ -376,8 +376,16 @@ export class EnzonaService {
       const body = error.response?.data;
       const code = error.code ?? error.cause?.code;
       const msg = error.message ?? error.cause?.message;
+      const fault = body?.fault;
+      const detalle = (
+        fault
+          ? `HTTP ${status ?? 'n/d'} (fault ${fault.code ?? 'n/d'}: ${fault.description ?? fault.message ?? 'sin descripción'})`
+          : status
+            ? `HTTP ${status}`
+            : msg || code || 'error desconocido'
+      ).slice(0, 200);
       this.logger.error(`Error al crear pago QR EnZona — code: ${code}, message: ${msg}, status: ${status}, body: ${JSON.stringify(body)}, payload: ${JSON.stringify(payload)}`);
-      throw new InternalServerErrorException('Fallo al crear el pago QR con EnZona');
+      throw new InternalServerErrorException(`Fallo al crear el pago QR con EnZona: ${detalle}`);
     }
   }
 

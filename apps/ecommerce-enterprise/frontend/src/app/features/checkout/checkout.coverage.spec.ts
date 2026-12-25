@@ -147,6 +147,7 @@ describe('CheckoutComponent — cobertura de métodos', () => {
       detenerTodoQR: jest.fn(),
       cancelarFlujoQR: jest.fn(),
       regenerarQR: jest.fn().mockResolvedValue(undefined),
+      verificarEstadoActual: jest.fn().mockResolvedValue(false),
     };
     routerMock = { navigate: jest.fn() };
     routeMock = { snapshot: { queryParamMap: { get: jest.fn().mockReturnValue(null) } } };
@@ -884,6 +885,12 @@ describe('CheckoutComponent — cobertura de métodos', () => {
       await component.regenerarQR();
       expect(qrMock.regenerarQR).toHaveBeenCalled();
       expect(component.pasoActual()).toBe('confirmar');
+    });
+
+    it('no regenera si el pago ya fue confirmado', async () => {
+      qrMock.verificarEstadoActual.mockResolvedValueOnce(true);
+      await component.regenerarQR();
+      expect(qrMock.regenerarQR).not.toHaveBeenCalled();
     });
   });
 });

@@ -49,26 +49,6 @@ interface EnzonaPagoResponse {
   [key: string]: unknown;
 }
 
-/**
- * Elemento devuelto por `GET /payment/v1.0.0/payments`.
- * La Payment API incluye los pagos por QR con transaction_code 1504/1505,
- * aunque el `qr_code` de la QRAPI no funcione como identificador en ella.
- */
-interface EnzonaPagoListado {
-  transaction_uuid?: string;
-  merchant_uuid?: string;
-  merchant_op_id?: string;
-  transaction_code?: string | number;
-  transaction_description?: string;
-  status_code?: number | string;
-  status_denom?: string;
-  refunded_amount?: string | number;
-  transaction_created_at?: string;
-  amount?: { total?: string | number; [key: string]: unknown };
-  links?: EnzonaLink[];
-  [key: string]: unknown;
-}
-
 // ── EnZona shared helpers ───────────────────────────────────────────
 
 /** Normaliza la moneda al formato que EnZona acepta (CUP, CUC, USD). */
@@ -268,9 +248,6 @@ const RESOLVED_IDS_TTL = 3600;
 
 /** Estados finales de un pago — ninguna transición posterior es válida */
 const ESTADOS_TERMINALES: PaymentStatus[] = ['completed', 'failed', 'refunded'];
-
-/** Códigos de transacción de EnZona para pagos a comercio por QR. */
-const CODIGOS_PAGO_QR = ['1504', '1505'];
 
 /** Tolerancia al comparar montos en CUP (evita falsos negativos por decimales). */
 const TOLERANCIA_MONTO = 0.001;
@@ -1576,6 +1553,10 @@ export class PaymentService {
     if (!pago) return null;
 
     if (pago.status === 'pending' || pago.status === 'pending_verification') {
+      // Throttle: el frontend sondea cada 5 s; no consultar EnZona más de una
+      // vez cada 10 s por pago (clave distinta de la del throttle de finalizar).
+      const permitido = await this.redisService.setNx(`pay:verify:ondemand:${pago.id}`, '1', 10);
+      if (!permitido) return pago;
       try {
         const nuevoStatus = await this.verificationService.verificarEstado(pago);
         if (nuevoStatus !== pago.status) {
@@ -1644,7 +1625,7 @@ export class PaymentService {
 
     let transactionId = pago.enzonaTransactionId?.trim() || null;
     if (!transactionId && metodo.startsWith('enzona_qr')) {
-      transactionId = await this.resolverTransactionUuidQR(pago);
+      transactionId = await this.verificationService.resolverTransactionUuidQR(pago);
       if (!transactionId) {
         throw new ConflictException(
           'No se pudo localizar el transaction_uuid del pago QR en EnZona. ' +
@@ -1788,111 +1769,6 @@ export class PaymentService {
     );
 
     return { payment: refundResult, refunded: true };
-  }
-
-  /**
-   * Resuelve el `transaction_uuid` real de un pago QR consultando
-   * `GET /payments` y lo persiste en el pago local.
-   *
-   * La QRAPI no devuelve el UUID al crear el código y, una vez usado, el
-   * QR no se puede consultar (error 4078). La Payment API sí lista el pago con
-   * `transaction_code` 1504/1505, así que se correlaciona por descripción,
-   * monto y fecha. Devuelve null si no hay una coincidencia inequívoca.
-   */
-  private async resolverTransactionUuidQR(pago: Payment): Promise<string | null> {
-    const metadata = (pago.metadata ?? {}) as Record<string, unknown>;
-    const payload = (metadata['payload'] ?? {}) as Record<string, unknown>;
-    const descripcion = String(metadata['description'] ?? payload['description'] ?? '').trim();
-
-    const creado = new Date(pago.createdAt);
-    if (Number.isNaN(creado.getTime())) {
-      this.logger.warn(`Pago #${pago.id} sin fecha de creación válida — no se puede reconciliar el QR`);
-      return null;
-    }
-    const toDateOnly = (d: Date) => d.toISOString().slice(0, 10);
-    const desde = toDateOnly(new Date(creado.getTime() - 24 * 60 * 60 * 1000));
-    const hasta = toDateOnly(new Date(creado.getTime() + 48 * 60 * 60 * 1000));
-    const montoPago = Number(pago.amount);
-
-    const respuesta = await this.cb.listarPagosEnzona({
-      limit: 200,
-      offset: 0,
-      startDate: desde,
-      endDate: hasta,
-    });
-    const pagos = this.extraerPagosDeListado(respuesta);
-
-    const candidatos = pagos.filter((p) => {
-      const codigo = String(p.transaction_code ?? '');
-      const monto = Number(p.amount?.total ?? 0);
-      return (
-        CODIGOS_PAGO_QR.includes(codigo) &&
-        !!p.transaction_uuid &&
-        Number.isFinite(monto) &&
-        Math.abs(monto - montoPago) < TOLERANCIA_MONTO
-      );
-    });
-
-    let coincidencia = descripcion
-      ? candidatos.find((p) => String(p.transaction_description ?? '').trim() === descripcion)
-      : undefined;
-    if (!coincidencia && descripcion) {
-      coincidencia = candidatos.find((p) =>
-        String(p.transaction_description ?? '').includes(descripcion),
-      );
-    }
-    if (!coincidencia) {
-      const patron = new RegExp(`\\b${pago.orderId}\\b`);
-      coincidencia = candidatos.find((p) => patron.test(String(p.transaction_description ?? '')));
-    }
-    if (!coincidencia && candidatos.length === 1) {
-      coincidencia = candidatos[0];
-    }
-
-    if (!coincidencia) {
-      this.logger.warn(
-        `No se pudo reconciliar el transaction_uuid del pago QR #${pago.id} (orden ${pago.orderId}, ` +
-          `${candidatos.length} candidatos por monto/fecha en EnZona)`,
-      );
-      return null;
-    }
-
-    const uuid = String(coincidencia.transaction_uuid).trim();
-    const metadataActualizada = {
-      ...metadata,
-      enzonaReconciliation: {
-        at: new Date().toISOString(),
-        transactionUuid: uuid,
-        transactionCode: String(coincidencia.transaction_code ?? ''),
-        merchantOpId: coincidencia.merchant_op_id ?? null,
-      },
-    };
-
-    await this.paymentRepo.update(pago.id, {
-      enzonaTransactionId: uuid,
-      metadata: metadataActualizada as Record<string, any>,
-    });
-    pago.enzonaTransactionId = uuid;
-    pago.metadata = metadataActualizada as Record<string, any>;
-
-    this.logger.log(
-      `Pago QR #${pago.id} (orden ${pago.orderId}) reconciliado con EnZona: transaction_uuid=${uuid} ` +
-        `(code ${coincidencia.transaction_code}, op ${coincidencia.merchant_op_id})`,
-    );
-    return uuid;
-  }
-
-  /** Extrae la lista de pagos desde la respuesta de `GET /payments`. */
-  private extraerPagosDeListado(respuesta: Record<string, unknown> | null): EnzonaPagoListado[] {
-    if (!respuesta) return [];
-    if (Array.isArray((respuesta as Record<string, unknown>)['payments'])) {
-      return (respuesta as Record<string, unknown>)['payments'] as EnzonaPagoListado[];
-    }
-    for (const clave of ['data', 'items', 'results']) {
-      const valor = (respuesta as Record<string, unknown>)[clave];
-      if (Array.isArray(valor)) return valor as EnzonaPagoListado[];
-    }
-    return [];
   }
 
   /**

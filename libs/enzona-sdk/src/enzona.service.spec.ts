@@ -134,6 +134,31 @@ describe('EnzonaService', () => {
     });
   });
 
+  describe('crearPagoQR', () => {
+    it('incluye el fault real de EnZona en el error que propaga', async () => {
+      mockAxiosInstance.post
+        .mockResolvedValueOnce({ data: { access_token: 'token123', expires_in: 3600 } })
+        .mockRejectedValueOnce({
+          response: {
+            status: 401,
+            data: { fault: { code: 900901, message: 'Runtime Error', description: 'Invalid Credentials' } },
+          },
+        })
+        .mockResolvedValueOnce({ data: '' }) // POST /revoke
+        .mockResolvedValueOnce({ data: { access_token: 'token123', expires_in: 3600 } })
+        .mockRejectedValueOnce({
+          response: {
+            status: 401,
+            data: { fault: { code: 900901, message: 'Runtime Error', description: 'Invalid Credentials' } },
+          },
+        });
+
+      await expect(service.crearPagoQR({ amount: '0.02' })).rejects.toThrow(
+        /HTTP 401 \(fault 900901: Invalid Credentials\)/,
+      );
+    });
+  });
+
   describe('refund', () => {
     it('envía la devolución al endpoint del transaction_uuid con body vacío (total)', async () => {
       process.env.ENZONA_SEND_MERCHANT_UUID = 'true';
