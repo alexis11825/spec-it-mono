@@ -51,7 +51,7 @@ describe('CheckoutQrService', () => {
       expect(service.qrCompletado()).toBe(false);
       expect(service.qrExpirado()).toBe(false);
       expect(service.qrCodeData()).toBe('qr-data-xyz');
-      expect(service.qrSegundosRestantes()).toBe(600);
+      expect(service.qrSegundosRestantes()).toBe(180);
     });
 
     it('debe conectar WebSocket y suscribirse a payment-status', () => {
@@ -127,7 +127,7 @@ describe('CheckoutQrService', () => {
       expect(service.qrCodeData()).toBeNull();
       expect(service.qrImageUrl()).toBeNull();
       expect(service.qrEstatico()).toBe(false);
-      expect(service.qrSegundosRestantes()).toBe(600);
+      expect(service.qrSegundosRestantes()).toBe(180);
     });
 
     it('no debe seguir sondeando el pago después de cancelar', () => {
@@ -163,10 +163,87 @@ describe('CheckoutQrService', () => {
       expect(service.qrTimeLeft()).toBe('2:05');
     });
 
-    it('debe formatear 600 segundos como 10:00', () => {
+    it('debe formatear 180 segundos como 3:00', () => {
       service.iniciarFlujoQR(100, 200, 'qr-data');
 
-      expect(service.qrTimeLeft()).toBe('10:00');
+      expect(service.qrTimeLeft()).toBe('3:00');
+    });
+  });
+
+  describe('verificarEstadoActual', () => {
+    it('muestra éxito y navega si el pago ya está completado', async () => {
+      jest.useFakeTimers();
+      paymentService.obtenerPagoPorOrden.mockResolvedValue({ found: true, status: 'completed' });
+
+      service.iniciarFlujoQR(100, 200, 'qr-data');
+      await expect(service.verificarEstadoActual()).resolves.toBe(true);
+
+      expect(service.qrCompletado()).toBe(true);
+      expect(service.mostrandoQR()).toBe(false);
+      expect(service.qrExpirado()).toBe(false);
+      jest.useRealTimers();
+    });
+
+    it('marca expirado si el pago falló y mantiene espera si sigue pendiente', async () => {
+      jest.useFakeTimers();
+      paymentService.obtenerPagoPorOrden.mockResolvedValueOnce({ found: true, status: 'failed' });
+
+      service.iniciarFlujoQR(100, 200, 'qr-data');
+      await expect(service.verificarEstadoActual()).resolves.toBe(false);
+      expect(service.qrExpirado()).toBe(true);
+      jest.useRealTimers();
+
+      jest.useFakeTimers();
+      paymentService.obtenerPagoPorOrden.mockResolvedValueOnce({ found: true, status: 'pending_verification' });
+      service.iniciarFlujoQR(101, 201, 'qr-data');
+      await expect(service.verificarEstadoActual()).resolves.toBe(false);
+      expect(service.qrExpirado()).toBe(false);
+      expect(service.mostrandoQR()).toBe(true);
+      jest.useRealTimers();
+    });
+
+    it('devuelve false si no hay orden activa o falla la consulta', async () => {
+      await expect(service.verificarEstadoActual()).resolves.toBe(false);
+
+      jest.useFakeTimers();
+      paymentService.obtenerPagoPorOrden.mockRejectedValueOnce(new Error('red'));
+      service.iniciarFlujoQR(100, 200, 'qr-data');
+      await expect(service.verificarEstadoActual()).resolves.toBe(false);
+      expect(service.qrExpirado()).toBe(false);
+      jest.useRealTimers();
+    });
+  });
+
+  describe('expiración del countdown', () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    it('comprueba el pago al expirar y muestra éxito si ya fue pagado', async () => {
+      paymentService.obtenerPagoPorOrden.mockResolvedValue({ found: true, status: 'completed' });
+
+      service.iniciarFlujoQR(100, 200, 'qr-data');
+      jest.advanceTimersByTime(180_000);
+      await Promise.resolve();
+      await Promise.resolve();
+
+      expect(service.qrCompletado()).toBe(true);
+      expect(service.qrExpirado()).toBe(false);
+    });
+
+    it('marca expirado y deja de sondear si al expirar sigue pendiente', async () => {
+      paymentService.obtenerPagoPorOrden.mockResolvedValue({ found: true, status: 'pending_verification' });
+
+      service.iniciarFlujoQR(100, 200, 'qr-data');
+      jest.advanceTimersByTime(180_000);
+      await Promise.resolve();
+      await Promise.resolve();
+
+      expect(service.qrExpirado()).toBe(true);
+      expect(service.qrCompletado()).toBe(false);
+
+      paymentService.obtenerPagoPorOrden.mockClear();
+      jest.advanceTimersByTime(15_000);
+      expect(paymentService.obtenerPagoPorOrden).not.toHaveBeenCalled();
     });
   });
 
@@ -216,7 +293,7 @@ describe('CheckoutQrService', () => {
 
       jest.advanceTimersByTime(700_000);
       expect(service.qrExpirado()).toBe(false);
-      expect(service.qrSegundosRestantes()).toBe(600);
+      expect(service.qrSegundosRestantes()).toBe(180);
 
       service.detenerTodoQR();
     });

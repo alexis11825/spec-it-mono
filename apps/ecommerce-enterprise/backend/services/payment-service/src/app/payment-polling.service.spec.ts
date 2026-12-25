@@ -277,6 +277,65 @@ describe('PaymentPollingService', () => {
     });
   });
 
+  describe('verificarPagosPendientes — pagos en pending_verification', () => {
+    const pagoPV = (overrides: Record<string, unknown> = {}) => ({
+      id: 86,
+      orderId: 244,
+      status: 'pending_verification',
+      method: 'enzona_qr',
+      enzonaTransactionId: null,
+      qrCode: 'qr-86',
+      createdAt: new Date(Date.now() - 5 * 60 * 1000),
+      metadata: { items: [{ productId: 2, quantity: 2 }] },
+      ...overrides,
+    });
+
+    beforeEach(() => {
+      mockVerification.verificarEstado.mockReset();
+      mockVerification.finalizar.mockReset();
+    });
+
+    it('rechequea el pago en cada pasada de 2 min y lo finaliza si cambió', async () => {
+      mockPaymentRepo.find.mockResolvedValueOnce([pagoPV()]);
+      mockVerification.verificarEstado.mockResolvedValueOnce('completed');
+      mockVerification.finalizar.mockResolvedValueOnce({ newStatus: 'completed', transitionApplied: true });
+
+      await service.verificarPagosPendientes();
+
+      expect(mockVerification.verificarEstado).toHaveBeenCalledWith(expect.objectContaining({ id: 86 }));
+      expect(mockVerification.finalizar).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 86 }),
+        'completed',
+        { source: 'polling_pending_verification', items: [{ productId: 2, quantity: 2 }] },
+      );
+    });
+
+    it('no finaliza si el estado no cambió o la verificación devuelve null', async () => {
+      mockPaymentRepo.find.mockResolvedValueOnce([pagoPV()]);
+      mockVerification.verificarEstado.mockResolvedValueOnce('pending_verification');
+      await service.verificarPagosPendientes();
+      expect(mockVerification.finalizar).not.toHaveBeenCalled();
+
+      mockPaymentRepo.find.mockResolvedValueOnce([pagoPV()]);
+      mockVerification.verificarEstado.mockResolvedValueOnce(null);
+      await service.verificarPagosPendientes();
+      expect(mockVerification.finalizar).not.toHaveBeenCalled();
+    });
+
+    it('tolera errores de verificación y omite el QR estático y pagos sin referencia', async () => {
+      mockPaymentRepo.find.mockResolvedValueOnce([
+        pagoPV({ id: 1, method: 'enzona_qr_statico', qrCode: 'QR-COMERCIO' }),
+        pagoPV({ id: 2, qrCode: null, enzonaTransactionId: null }),
+        pagoPV({ id: 3 }),
+      ]);
+      mockVerification.verificarEstado.mockRejectedValueOnce(new Error('timeout'));
+
+      await expect(service.verificarPagosPendientes()).resolves.toBeUndefined();
+      expect(mockVerification.verificarEstado).toHaveBeenCalledTimes(1);
+      expect(mockVerification.verificarEstado).toHaveBeenCalledWith(expect.objectContaining({ id: 3 }));
+    });
+  });
+
   describe('verificarPagosPendientesVerificacion — ramas restantes', () => {
     beforeEach(() => {
       mockVerification.verificarEstado.mockReset();

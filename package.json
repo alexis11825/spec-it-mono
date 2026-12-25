@@ -12,7 +12,7 @@
     "ecom:service:product": "SET PORT=3001 && SET NODE_OPTIONS=--disable-warning=DEP0205 && nx serve product-service",
     "ecom:service:inventory": "SET PORT=3004 && SET NODE_OPTIONS=--disable-warning=DEP0205 && nx serve inventory-service",
     "ecom:service:order": "SET PORT=3002 && SET NODE_OPTIONS=--disable-warning=DEP0205 && nx serve order-service",
-    "ecom:service:payment": "SET PAYMENT_WEBHOOK_URL=https://longer-conscious-commentary-profiles.trycloudflare.com/api/v1/payments/webhook && SET PORT=3003 && SET NODE_OPTIONS=--disable-warning=DEP0205 && nx serve payment-service",
+    "ecom:service:payment": "SET PAYMENT_WEBHOOK_URL=https://nutrition-owners-ensuring-funky.trycloudflare.com/api/v1/payments/webhook && SET PORT=3003 && SET NODE_OPTIONS=--disable-warning=DEP0205 && nx serve payment-service",
     "ecom:service:notification": "SET PORT=3005 && SET NODE_OPTIONS=--disable-warning=DEP0205 && nx serve notification-service",
     "ecom:services:product-order": "concurrently \"cmd /k \"set PORT=3001 && nx serve product-service\"\" \"cmd /k \"set PORT=3002 && nx serve order-service\"\"",
     "nx": "nx",

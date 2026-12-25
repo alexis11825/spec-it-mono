@@ -14,6 +14,9 @@ export interface QrState {
   qrSegundosRestantes: number;
 }
 
+/** Segundos que el checkout espera la confirmación del QR antes de ofrecer regenerarlo. */
+export const QR_TIEMPO_ESPERA_SEGUNDOS = 180;
+
 @Injectable({ providedIn: 'root' })
 export class CheckoutQrService {
   private readonly paymentService = inject(PaymentService);
@@ -29,7 +32,7 @@ export class CheckoutQrService {
   readonly qrImageUrl = signal<string | null>(null);
   /** QR estático del comercio: no expira ni tiene countdown. */
   readonly qrEstatico = signal(false);
-  readonly qrSegundosRestantes = signal(600);
+  readonly qrSegundosRestantes = signal(QR_TIEMPO_ESPERA_SEGUNDOS);
 
   private qrOrderId = signal<number | null>(null);
   private qrPaymentId = signal<number | null>(null);
@@ -59,7 +62,7 @@ export class CheckoutQrService {
     this.mostrandoQR.set(true);
     this.qrCompletado.set(false);
     this.qrExpirado.set(false);
-    this.qrSegundosRestantes.set(600);
+    this.qrSegundosRestantes.set(QR_TIEMPO_ESPERA_SEGUNDOS);
 
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem('pending_order_id', String(orderId));
@@ -92,12 +95,38 @@ export class CheckoutQrService {
     this.qrCodeData.set(null);
     this.qrImageUrl.set(null);
     this.qrEstatico.set(false);
-    this.qrSegundosRestantes.set(600);
+    this.qrSegundosRestantes.set(QR_TIEMPO_ESPERA_SEGUNDOS);
     this.qrOrderId.set(null);
     this.qrPaymentId.set(null);
   }
 
+  /**
+   * Consulta el estado actual del pago de la orden QR. Si ya está completado
+   * muestra el éxito y navega; si falló deja el flujo en expirado.
+   * Devuelve true cuando el pago se completó (para no cancelar/regenerar).
+   */
+  async verificarEstadoActual(): Promise<boolean> {
+    const orderId = this.qrOrderId();
+    if (!orderId) return false;
+    try {
+      const pagoStatus = await this.paymentService.obtenerPagoPorOrden(orderId);
+      if (pagoStatus?.status === 'completed') {
+        this.onQRPaymentCompleted(orderId);
+        return true;
+      }
+      if (pagoStatus?.status === 'failed') {
+        this.detenerTodoQR();
+        this.mostrandoQR.set(false);
+        this.qrExpirado.set(true);
+      }
+    } catch {
+      // Sin respuesta del backend: se mantiene el estado actual.
+    }
+    return false;
+  }
+
   async regenerarQR(): Promise<void> {
+    if (await this.verificarEstadoActual()) return;
     this.cancelarFlujoQR();
   }
 
@@ -148,14 +177,17 @@ export class CheckoutQrService {
 
   private iniciarCountdownQR(): void {
     this.detenerCountdownQR();
-    this.qrSegundosRestantes.set(600);
+    this.qrSegundosRestantes.set(QR_TIEMPO_ESPERA_SEGUNDOS);
     this.qrCountdownTimer = setInterval(() => {
       const current = this.qrSegundosRestantes();
       if (current <= 1) {
         this.detenerCountdownQR();
-        this.qrExpirado.set(true);
-        this.detenerPollingQR();
-        this.cerrarWebSocketQR();
+        void this.verificarEstadoActual().then((completado) => {
+          if (completado) return;
+          this.qrExpirado.set(true);
+          this.detenerPollingQR();
+          this.cerrarWebSocketQR();
+        });
       } else {
         this.qrSegundosRestantes.set(current - 1);
       }
@@ -163,6 +195,7 @@ export class CheckoutQrService {
   }
 
   private onQRPaymentCompleted(orderId: number): void {
+    if (this.qrCompletado()) return;
     this.detenerTodoQR();
     this.mostrandoQR.set(false);
     this.qrCompletado.set(true);
@@ -171,6 +204,7 @@ export class CheckoutQrService {
     limpiarClaveOrden();
     setTimeout(() => {
       this.router.navigate(['/checkout/success'], { queryParams: { orden: orderId } });
+      this.cancelarFlujoQR();
     }, 2000);
   }
 

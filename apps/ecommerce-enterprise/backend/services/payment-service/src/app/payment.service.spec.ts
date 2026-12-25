@@ -146,6 +146,7 @@ function makePayment(overrides: Partial<Payment> = {}): Payment {
 
 describe('PaymentService', () => {
   let service: PaymentService;
+  let verificationService: PaymentVerificationService;
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -209,6 +210,7 @@ describe('PaymentService', () => {
     }).compile();
 
     service = module.get<PaymentService>(PaymentService);
+    verificationService = module.get<PaymentVerificationService>(PaymentVerificationService);
   });
 
   it('debe estar definido', () => {
@@ -2179,13 +2181,12 @@ describe('PaymentService', () => {
 
   describe('extraerPagosDeListado / resolverTransactionUuidQR / helpers', () => {
     it('extrae listas de pagos en distintos formatos y descarta respuestas inválidas', () => {
-      const p = service as any;
-      expect(p.extraerPagosDeListado(null)).toEqual([]);
-      expect(p.extraerPagosDeListado({ payments: [{ id: 1 }] })).toEqual([{ id: 1 }]);
-      expect(p.extraerPagosDeListado({ data: [{ id: 2 }] })).toEqual([{ id: 2 }]);
-      expect(p.extraerPagosDeListado({ items: [{ id: 3 }] })).toEqual([{ id: 3 }]);
-      expect(p.extraerPagosDeListado({ results: [{ id: 4 }] })).toEqual([{ id: 4 }]);
-      expect(p.extraerPagosDeListado({ payments: 'no' })).toEqual([]);
+      expect(verificationService.extraerPagosDeListado(null)).toEqual([]);
+      expect(verificationService.extraerPagosDeListado({ payments: [{ id: 1 }] })).toEqual([{ id: 1 }]);
+      expect(verificationService.extraerPagosDeListado({ data: [{ id: 2 }] })).toEqual([{ id: 2 }]);
+      expect(verificationService.extraerPagosDeListado({ items: [{ id: 3 }] })).toEqual([{ id: 3 }]);
+      expect(verificationService.extraerPagosDeListado({ results: [{ id: 4 }] })).toEqual([{ id: 4 }]);
+      expect(verificationService.extraerPagosDeListado({ payments: 'no' })).toEqual([]);
     });
 
     it('rechaza una fecha de creación inválida al reconciliar QR', async () => {
@@ -2196,7 +2197,7 @@ describe('PaymentService', () => {
         createdAt: new Date('fecha-invalida'),
         metadata: { description: 'Orden 1' },
       });
-      await expect((service as any).resolverTransactionUuidQR(pago)).resolves.toBeNull();
+      await expect((verificationService as any).resolverTransactionUuidQR(pago)).resolves.toBeNull();
       expect(mockCb.listarPagosEnzona).not.toHaveBeenCalled();
     });
 
@@ -2221,35 +2222,35 @@ describe('PaymentService', () => {
 
       mockCb.listarPagosEnzona.mockResolvedValueOnce({ payments: [candidatoBase] });
       await expect(
-        (service as any).resolverTransactionUuidQR(crearPago({ description: 'Orden No216' })),
+        (verificationService as any).resolverTransactionUuidQR(crearPago({ description: 'Orden No216' })),
       ).resolves.toBe('uuid-1');
 
       mockCb.listarPagosEnzona.mockResolvedValueOnce({
         payments: [candidatoBase, { transaction_uuid: 'uuid-2', transaction_code: '1505', amount: { total: '25' } }],
       });
       await expect(
-        (service as any).resolverTransactionUuidQR(crearPago({ description: 'Orden No216 extra' })),
+        (verificationService as any).resolverTransactionUuidQR(crearPago({ description: 'Orden No216 extra' })),
       ).resolves.toBeNull();
       // Con descripción exacta contenido, el primer candidato no coincide; probamos coincidencia contiene:
       mockCb.listarPagosEnzona.mockResolvedValueOnce({
         payments: [{ ...candidatoBase, transaction_description: 'Venta Orden No216 extra' }],
       });
       await expect(
-        (service as any).resolverTransactionUuidQR(crearPago({ description: 'Orden No216' })),
+        (verificationService as any).resolverTransactionUuidQR(crearPago({ description: 'Orden No216' })),
       ).resolves.toBe('uuid-1');
 
       mockCb.listarPagosEnzona.mockResolvedValueOnce({
         payments: [{ ...candidatoBase, transaction_description: 'Pago de la orden 100 confirmado' }],
       });
       await expect(
-        (service as any).resolverTransactionUuidQR(crearPago(null)),
+        (verificationService as any).resolverTransactionUuidQR(crearPago(null)),
       ).resolves.toBe('uuid-1');
 
       mockCb.listarPagosEnzona.mockResolvedValueOnce({
         payments: [{ ...candidatoBase, transaction_description: 'Sin coincidencia' }],
       });
       await expect(
-        (service as any).resolverTransactionUuidQR(crearPago({ description: 'otra' })),
+        (verificationService as any).resolverTransactionUuidQR(crearPago({ description: 'otra' })),
       ).resolves.toBe('uuid-1');
     });
 
@@ -2274,7 +2275,7 @@ describe('PaymentService', () => {
         ],
       });
 
-      await expect((service as any).resolverTransactionUuidQR(pago)).resolves.toBeNull();
+      await expect((verificationService as any).resolverTransactionUuidQR(pago)).resolves.toBeNull();
     });
 
     it('extraerItemsDePago soporta metadata.items, payload.items y valores inválidos', () => {

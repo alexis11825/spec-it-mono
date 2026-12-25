@@ -36,7 +36,7 @@ interface DireccionGuardada {
     <div class="space-y-6">
       <h1 class="text-3xl font-bold text-gray-800">{{ 'checkout.title' | trans }}</h1>
 
-      @if (qrService.mostrandoQR()) {
+      @if (qrService.mostrandoQR() || qrService.qrCompletado()) {
         <!-- ═══ VISTA QR ═══ -->
         <div class="bg-white rounded-lg shadow-md p-8 text-center max-w-md mx-auto">
           @if (qrService.qrCompletado()) {
@@ -1157,13 +1157,16 @@ export class CheckoutComponent implements OnDestroy, OnInit {
     }
   }
 
-  cancelarQR(): void {
+  async cancelarQR(): Promise<void> {
+    // Antes de cerrar la vista QR comprobar si el pago ya se confirmó.
+    if (await this.qrService.verificarEstadoActual()) return;
     this.qrService.cancelarFlujoQR();
     // Volver a elegir método de pago en lugar de dejar la vista QR activa.
     this.pasoActual.set('pago');
   }
 
   async regenerarQR(): Promise<void> {
+    if (await this.qrService.verificarEstadoActual()) return;
     await this.qrService.regenerarQR();
     this.pasoActual.set('confirmar');
   }

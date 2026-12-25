@@ -4,7 +4,7 @@ import { mapEnzonaStatusOrDefault } from './payment-status.mapper';
 
 describe('PaymentVerificationService', () => {
   let service: PaymentVerificationService;
-  let paymentRepo: { findOneBy: jest.Mock };
+  let paymentRepo: { findOneBy: jest.Mock; update: jest.Mock };
   let qr: {
     connect: jest.Mock;
     startTransaction: jest.Mock;
@@ -24,6 +24,7 @@ describe('PaymentVerificationService', () => {
     consultarEstadoQREnzona: jest.Mock;
     consultarEstadoEnzona: jest.Mock;
     completarPagoEnzona: jest.Mock;
+    listarPagosEnzona: jest.Mock;
     buscarRegistrosOdoo: jest.Mock;
     actualizarRegistroOdoo: jest.Mock;
   };
@@ -63,12 +64,13 @@ describe('PaymentVerificationService', () => {
       release: jest.fn().mockResolvedValue(undefined),
       manager: { createQueryBuilder: jest.fn(() => qb) },
     };
-    paymentRepo = { findOneBy: jest.fn() };
+    paymentRepo = { findOneBy: jest.fn(), update: jest.fn().mockResolvedValue({ affected: 1 }) };
     dataSource = { createQueryRunner: jest.fn(() => qr) };
     cb = {
       consultarEstadoQREnzona: jest.fn(),
       consultarEstadoEnzona: jest.fn(),
       completarPagoEnzona: jest.fn(),
+      listarPagosEnzona: jest.fn().mockResolvedValue({ payments: [] }),
       buscarRegistrosOdoo: jest.fn().mockResolvedValue([]),
       actualizarRegistroOdoo: jest.fn().mockResolvedValue(undefined),
     };
@@ -175,6 +177,64 @@ describe('PaymentVerificationService', () => {
       await expect(service.verificarEstado(pago)).resolves.toBe('pending');
       cb.consultarEstadoQREnzona.mockRejectedValueOnce('fallo texto');
       await expect(service.verificarEstado(pago)).resolves.toBe('pending');
+    });
+
+    it('reconcilia el transaction_uuid vía GET /payments y completa el pago cuando la QRAPI no lo refleja', async () => {
+      const pago = pagoBase({
+        method: 'enzona_qr',
+        enzonaTransactionId: null,
+        qrCode: 'qr-1',
+        amount: 0.04,
+        orderId: 244,
+        createdAt: new Date('2026-12-25T18:07:22.000Z'),
+        metadata: { description: 'Orden No244' } as any,
+      });
+      cb.consultarEstadoQREnzona.mockResolvedValueOnce(null);
+      cb.listarPagosEnzona.mockResolvedValueOnce({
+        payments: [
+          {
+            transaction_uuid: 'tx-qr-real',
+            transaction_code: '1504',
+            transaction_description: 'Orden No244',
+            amount: { total: '0.04' },
+          },
+        ],
+      });
+      cb.consultarEstadoEnzona.mockResolvedValueOnce({ status_code: 1116 });
+      cb.completarPagoEnzona.mockResolvedValueOnce({ status_code: 1111 });
+
+      await expect(service.verificarEstado(pago)).resolves.toBe('completed');
+      expect(paymentRepo.update).toHaveBeenCalledWith(
+        1,
+        expect.objectContaining({ enzonaTransactionId: 'tx-qr-real' }),
+      );
+      expect(cb.completarPagoEnzona).toHaveBeenCalledWith('tx-qr-real');
+    });
+
+    it('reconcilia también si la QRAPI devuelve error de red', async () => {
+      const pago = pagoBase({
+        method: 'enzona_qr',
+        enzonaTransactionId: null,
+        qrCode: 'qr-1',
+        amount: 0.04,
+        orderId: 244,
+        createdAt: new Date('2026-12-25T18:07:22.000Z'),
+        metadata: { description: 'Orden No244' } as any,
+      });
+      cb.consultarEstadoQREnzona.mockRejectedValueOnce(new Error('QRAPI caída'));
+      cb.listarPagosEnzona.mockResolvedValueOnce({
+        payments: [
+          {
+            transaction_uuid: 'tx-qr-real',
+            transaction_code: '1505',
+            transaction_description: 'Pago orden 244',
+            amount: { total: '0.04' },
+          },
+        ],
+      });
+      cb.consultarEstadoEnzona.mockResolvedValueOnce({ status_code: 1111 });
+
+      await expect(service.verificarEstado(pago)).resolves.toBe('completed');
     });
   });
 
