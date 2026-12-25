@@ -31,10 +31,10 @@ describe('TransfermovilService', () => {
 
     service = moduleRef.get<TransfermovilService>(TransfermovilService);
 
-    // Mock crypto para la validación de firma
+    // Mock crypto para la validación de firma (digest hex de 64 caracteres)
     (crypto.createHmac as jest.Mock).mockReturnValue({
       update: jest.fn().mockReturnThis(),
-      digest: jest.fn().mockReturnValue('hashed_digest'),
+      digest: jest.fn().mockReturnValue('a'.repeat(64)),
     });
     (crypto.timingSafeEqual as jest.Mock).mockReturnValue(true);
   });
@@ -113,13 +113,14 @@ describe('TransfermovilService', () => {
 
   describe('validarFirma', () => {
     it('debería retornar true si la firma es válida', () => {
-      const isValid = service.validarFirma('raw_body', 'sha256=valid_signature');
+      const isValid = service.validarFirma('raw_body', `sha256=${'a'.repeat(64)}`);
       expect(isValid).toBe(true);
+      expect(crypto.timingSafeEqual).toHaveBeenCalled();
     });
 
     it('debería retornar false si la firma es inválida', () => {
       (crypto.timingSafeEqual as jest.Mock).mockReturnValueOnce(false);
-      const isValid = service.validarFirma('raw_body', 'sha256=invalid_signature');
+      const isValid = service.validarFirma('raw_body', `sha256=${'b'.repeat(64)}`);
       expect(isValid).toBe(false);
     });
   });

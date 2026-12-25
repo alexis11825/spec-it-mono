@@ -20,6 +20,7 @@ describe('OdooService — SSL/TLS', () => {
 
   const createServiceWithConfig = async (configOverrides: Record<string, any> = {}) => {
     const mockAxiosInstance = { post: jest.fn() };
+    (axios.create as jest.Mock).mockClear();
     (axios.create as jest.Mock).mockReturnValue(mockAxiosInstance);
 
     const defaultConfig: Record<string, any> = {

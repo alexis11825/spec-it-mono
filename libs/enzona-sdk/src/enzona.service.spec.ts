@@ -46,6 +46,12 @@ describe('EnzonaService', () => {
       // Service should not crash when only legacy credentials are provided
       // (it logs a warning but continues)
     });
+
+    it('usa la ruta de pagos por defecto cuando ENZONA_PAYMENT_PATH está vacío', () => {
+      process.env.ENZONA_PAYMENT_PATH = '   ';
+      const s = new EnzonaService();
+      expect(s['paymentPath']).toBe('/payment/v1.0.0/payments');
+    });
   });
 
   describe('crearPago', () => {
@@ -66,16 +72,22 @@ describe('EnzonaService', () => {
       await expect(service.crearPago({})).rejects.toThrow(InternalServerErrorException);
     });
 
-    it('renueva el token y reintenta una vez cuando el recurso responde 401', async () => {
+    it('revoca el token y pide uno nuevo para reintentar cuando el recurso responde 401', async () => {
       mockAxiosInstance.post
         .mockResolvedValueOnce({ data: { access_token: 'token-viejo', expires_in: 3600 } })
         .mockRejectedValueOnce({ response: { status: 401, data: { fault: { code: 900901 } } } })
+        .mockResolvedValueOnce({ data: '' }) // POST /revoke
         .mockResolvedValueOnce({ data: { access_token: 'token-nuevo', expires_in: 3600 } })
         .mockResolvedValueOnce({ data: { transaction_uuid: 'tx-reintento' } });
 
       const result = await service.crearPago({ amount: 1 });
 
       expect(result.transaction_uuid).toBe('tx-reintento');
+      expect(mockAxiosInstance.post).toHaveBeenCalledWith(
+        expect.stringContaining('/revoke'),
+        expect.stringContaining('token=token-viejo'),
+        expect.objectContaining({ headers: expect.objectContaining({ Authorization: expect.stringMatching(/^Basic /) }) }),
+      );
       expect(mockAxiosInstance.post).toHaveBeenLastCalledWith(
         expect.any(String),
         { amount: 1 },
@@ -89,12 +101,13 @@ describe('EnzonaService', () => {
       mockAxiosInstance.post
         .mockResolvedValueOnce({ data: { access_token: 'token-igual', expires_in: 3600 } })
         .mockRejectedValueOnce({ response: { status: 401, data: { fault: { code: 900901 } } } })
+        .mockResolvedValueOnce({ data: '' }) // POST /revoke
         .mockResolvedValueOnce({ data: { access_token: 'token-igual', expires_in: 3600 } })
         .mockRejectedValueOnce({ response: { status: 401, data: { fault: { code: 900901 } } } });
 
       await expect(service.crearPago({})).rejects.toThrow(InternalServerErrorException);
-      // token, pago (401), token de nuevo, reintento del pago (401)
-      expect(mockAxiosInstance.post).toHaveBeenCalledTimes(4);
+      // token, pago (401), revoke, token de nuevo, reintento del pago (401)
+      expect(mockAxiosInstance.post).toHaveBeenCalledTimes(5);
     });
 
     it('lanza error si EnZona responde sin JSON válido', async () => {

@@ -4,7 +4,7 @@ import { HealthCheckController, HEALTH_INDICATORS } from './health.controller';
 
 describe('HealthCheckController', () => {
   let controller: HealthCheckController;
-  let mockHealthCheckService: Partial<HealthCheckService>;
+  let mockHealthCheckService: { check: jest.Mock };
   let mockIndicator: any;
 
   beforeEach(async () => {
@@ -32,9 +32,10 @@ describe('HealthCheckController', () => {
   });
 
   it('ejecuta check de liveness correctamente', async () => {
-    await controller.check();
-    expect(mockHealthCheckService.check).toHaveBeenCalled();
-    expect(mockIndicator.isHealthy).toHaveBeenCalled();
+    const result = await controller.check();
+    expect(result.status).toBe('ok');
+    expect(mockHealthCheckService.check).not.toHaveBeenCalled();
+    expect(mockIndicator.isHealthy).not.toHaveBeenCalled();
   });
 
   it('ejecuta check de readiness correctamente', async () => {
@@ -54,7 +55,8 @@ describe('HealthCheckController', () => {
     }).compile();
     
     const ctrl = module.get<HealthCheckController>(HealthCheckController);
-    await ctrl.check();
+    const result = await ctrl.readiness();
     expect(mockHealthCheckService.check).toHaveBeenCalled();
+    expect(result).toEqual([{ unknown: { status: 'up' } }]);
   });
 });

@@ -215,8 +215,8 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     }
     this.streamLoops = [];
 
-    await this.subscriber.quit().catch(() => {});
-    await this.client.quit().catch(() => {});
+    await this.subscriber.quit().catch(() => undefined);
+    await this.client.quit().catch(() => undefined);
   }
 
   /** Indica si Redis está conectado y disponible */
@@ -302,8 +302,8 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     stream: string,
     group: string,
     consumer: string,
-    count: number = 10,
-    blockMs: number = 0,
+    count = 10,
+    blockMs = 0,
   ): Promise<StreamMessage[]> {
     try {
       // BLOCK 0 en Redis = bloquear indefinidamente; usar 1ms para no bloquear
@@ -360,8 +360,8 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     stream: string,
     group: string,
     consumer: string,
-    minIdleMs: number = 30000,
-    count: number = 10,
+    minIdleMs = 30000,
+    count = 10,
   ): Promise<StreamMessage[]> {
     try {
       // XAUTOCLAIM stream group consumer minIdleTime start COUNT count
@@ -419,7 +419,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     const consumerName = options?.consumerName ?? this.instanceConsumerId;
 
     // 1. Intentar crear consumer group (si Redis está disponible)
-    let groupCreated = await this.createConsumerGroup(stream, group);
+    const groupCreated = await this.createConsumerGroup(stream, group);
 
     if (!groupCreated) {
       this.logger.warn(
