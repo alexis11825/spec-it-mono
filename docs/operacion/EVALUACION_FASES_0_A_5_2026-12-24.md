@@ -142,9 +142,9 @@ no están entre los 6 checks obligatorios de PR, los merges pasan aunque el pipe
 | 5.5 Archivos basura | ✅ | Limpieza de material antiguo en PR #2 (`75c7964`): 2 003 → 1 916 archivos versionados, sin basura en la raíz. |
 
 **Higiene de cierre:** el plan, las dos evaluaciones anteriores, `ESTADO_PRUEBAS.md` y el informe del
-24/12 **ya están versionados en `main`** (commit `52066c6`, PR #5). En el árbol de trabajo actual
-(rama `feat/smoke-e2e-local`, commit local `7575a32`, por detrás de `origin/feat/smoke-e2e-local`
-`297aed1`) solo queda sin seguimiento `.smoke-stack/`; conviene ignorarlo o borrarlo al terminar.
+24/12 **ya están versionados en `main`** (commit `52066c6`, PR #5). `.smoke-stack/` y `.tmp-ci/` se
+añadieron a `.gitignore`, así que el árbol de trabajo queda limpio (`git status` sin archivos sin
+seguimiento).
 
 ---
 
@@ -180,7 +180,7 @@ en rojo) está cerrada.
 | 2 | **Job `Smoke E2E` del PR #6** — ✅ resuelto | Fallaba en `297aed1` por el `clean` del gateway; corregido en `d593dfe`, PR #6 fusionado (`7579932`). `Smoke E2E` en `success` en los runs `51526851460` (`7579932`) y `51610299165` (`f950a6a`). | El smoke local en CI queda cubierto sin depender de staging. |
 | 3 | **GitHub Actions sin secrets ni environments** (abierto) | API: `actions/secrets` 0, `actions/variables` 0, `environments` 0. | `3.5` no puede ejecutarse contra staging ni `deploy-gate` deja pasar los deploys; los P2 de k8s/staging siguen bloqueados. |
 | 4 | **0.1 parcialmente resuelto** | `ROTACION_CREDENCIALES.md` §4.1 y filas 14–15 ✅ (rotación local dev: JWT, DB, Redis, usuario semilla), versionado en el PR #8 (`f950a6a`). Filas 1–13 ☐ (staging/producción y portales). | Ya no es un P0 «sin empezar», pero sigue impidiendo cerrar la Fase 0 y el ítem 2 de la definición de terminado. |
-| 5 | **Sincronía local** — ✅ resuelto | Rama `docs/evaluacion-2026-12-24` en `4f418e7`, mismo árbol que `main` `f950a6a`; sin cambios pendientes salvo `.smoke-stack/` (y `.tmp-ci/`). | Sin riesgo de trabajar sobre copia desactualizada; queda limpiar los directorios sin seguimiento. |
+| 5 | **Sincronía local** — ✅ resuelto | `main` local en `32ba50c` (PR #9); el commit pendiente de `docs/evaluacion-2026-12-24` se incorporó por PR y `.smoke-stack/` y `.tmp-ci/` quedaron ignorados en `.gitignore`. | Sin riesgo de trabajar sobre copia desactualizada ni directorios sin seguimiento. |
 
 ---
 
@@ -244,14 +244,17 @@ pipeline push a `main` en verde (Trivy CRITICAL del frontend).
 3. **3.5 Smoke contra staging real**: configurar los secrets `STAGING_HOST`, `STAGING_USER`,
    `STAGING_SSH_KEY`, `STAGING_URL`, `SMOKE_EMAIL`, `SMOKE_PASSWORD` (hoy los secrets y environments
    de Actions están a 0) y registrar la salida del job `smoke-staging` tras un deploy.
-4. **Higiene local**: eliminar o ignorar `.smoke-stack/` (y `.tmp-ci/`), que siguen sin seguimiento.
+4. **Higiene local** — ✅ resuelto: `.smoke-stack/` y `.tmp-ci/` ignorados en `.gitignore`.
 
 ### P2 — Operación
 
-5. Crear el `Secret` `ecommerce-secrets` en k8s antes de aplicar manifiestos (requiere `kubectl` y
-   kubeconfig; no disponibles en esta máquina).
-6. Ejecutar en staging la conciliación EnZona (`--strict` con datos reales) y el reproceso de DLQ;
-   en local ya se ejecutó (26/26 y 111 mensajes en DLQ, dry-run).
+5. **Secret `ecommerce-secrets` en k8s**: tooling listo (`yarn k8s:secret --env-file .env.staging
+   --dry-run` valida claves —incluida `GRAFANA_ADMIN_PASSWORD`, que faltaba en la plantilla— y lo
+   aplica por stdin; ver `docs/operacion/K8S_SECRET.md`). Crearlo en el clúster sigue pendiente de
+   `kubectl` y kubeconfig (no disponibles en esta máquina).
+6. **Conciliación y DLQ en staging**: scripts con `--dotenv .env.staging` y atajos `:staging`
+   documentados (`CONCILIACION_ENZONA.md`, `REINTENTOS_Y_DLQ.md`); en local ya se ejecutó (26/26 y
+   111 mensajes en DLQ, dry-run). Ejecutarlos en staging real sigue pendiente de acceso.
 7. Verificar en un entorno real el panel Grafana de SLO (los runbooks y el dashboard están
    versionados; la prueba en vivo de alertas sí está hecha).
 
@@ -290,5 +293,5 @@ pipeline push a `main` en verde (Trivy CRITICAL del frontend).
   no se pudieron verificar en vivo el `Secret` de k8s, el deploy ni el smoke contra staging. Los
   secrets y environments de GitHub se verificaron por API en la verificación de la mañana (0 en ambos)
   y no consta que hayan cambiado.
-- **Estado local:** la rama actual es `docs/evaluacion-2026-12-24` en `4f418e7`, con el mismo árbol
-  que `main` / `origin/main` (`f950a6a`); solo quedan sin seguimiento `.smoke-stack/` y `.tmp-ci/`.
+- **Estado local:** `main` / `origin/main` en `32ba50c` (PR #9); las ramas de trabajo se sincronizan
+  con `main` y `.smoke-stack/` y `.tmp-ci/` quedan ignorados en `.gitignore`.
