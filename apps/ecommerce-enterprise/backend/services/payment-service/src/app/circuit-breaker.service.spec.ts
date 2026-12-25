@@ -361,6 +361,19 @@ describe('CircuitBreakerService', () => {
       }
     });
 
+    it('el fallback de EnzonaCrearPagoQR incluye el detalle del error real', () => {
+      const error = new Error(
+        'Fallo al crear el pago QR con EnZona: HTTP 401 (fault 900901: Invalid Credentials)',
+      );
+      const resultado = fallback('EnzonaCrearPagoQR')(error) as Record<string, unknown>;
+
+      expect(resultado.error).toBe(true);
+      expect(resultado.detalle).toBe(error.message);
+      expect(resultado.mensaje).toContain('HTTP 401');
+      expect(resultado.mensaje).toContain('900901');
+      expect(resultado.message).toContain('Invalid Credentials');
+    });
+
     it('devuelve null en los fallbacks de lectura', () => {
       for (const nombre of [
         'EnzonaObtenerEstado',

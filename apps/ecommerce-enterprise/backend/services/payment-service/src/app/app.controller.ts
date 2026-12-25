@@ -63,7 +63,10 @@ export class AppController {
   @RequiereIdempotencia()
   @Post('create')
   @ApiOperation({ summary: 'Crear un nuevo pago' })
-  async crearPago(@Body() raw: Record<string, unknown>): Promise<CrearPagoResponseDto> {
+  async crearPago(
+    @Body() raw: Record<string, unknown>,
+    @Headers('x-idempotency-key') idempotencyKey?: string,
+  ): Promise<CrearPagoResponseDto> {
     const dto = new CrearPagoDto();
     if (raw.user_id != null) dto.user_id = safeNumber(raw.user_id, 'user_id');
     dto.orderId = safeNumber(raw.order_id ?? raw.orderId, 'orderId');
@@ -74,6 +77,7 @@ export class AppController {
       dto.providerId = safeNumber(raw.provider_id ?? raw.providerId, 'providerId');
     }
     if (raw.idempotencyKey != null) dto.idempotencyKey = String(raw.idempotencyKey);
+    else if (idempotencyKey?.trim()) dto.idempotencyKey = idempotencyKey.trim();
     if (raw.metadata != null && typeof raw.metadata === 'object') dto.metadata = raw.metadata as Record<string, unknown>;
     if (raw.return_url != null) dto.return_url = String(raw.return_url);
     if (raw.cancel_url != null) dto.cancel_url = String(raw.cancel_url);

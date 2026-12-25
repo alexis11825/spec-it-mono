@@ -148,6 +148,16 @@ describe('AppController', () => {
       expect(resultado.redirectUrl).toBe('https://api.enzona.net/pay/abc');
     });
 
+    it('usa la clave del header x-idempotency-key si el body no la trae', async () => {
+      await controller.crearPago(
+        { order_id: 102, amount: 20, currency: 'CUP', method: 'enzona' },
+        'pay_order_102_2000',
+      );
+
+      const dtoEnviado = paymentService.crearPago.mock.calls[0][0];
+      expect(dtoEnviado.idempotencyKey).toBe('pay_order_102_2000');
+    });
+
     it('aplica los valores por defecto y mapea todos los campos opcionales', async () => {
       await controller.crearPago({
         orderId: 55,

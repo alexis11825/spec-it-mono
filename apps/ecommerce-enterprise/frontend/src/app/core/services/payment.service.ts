@@ -60,8 +60,20 @@ export class PaymentService {
    * En modo real redirige a la pasarela correspondiente (EnZona o Transfermovil).
    */
   async crearPago(datos: CrearPagoPayload): Promise<CrearPagoResponse> {
-    const res = await firstValueFrom(this.odooHttp.post<CrearPagoResponse>('/payments/create', datos));
+    const idempotencyKey = datos.idempotencyKey?.trim() || this.generarClaveIdempotencia();
+    const res = await firstValueFrom(
+      this.odooHttp.post<CrearPagoResponse>('/payments/create', datos, {
+        headers: { 'x-idempotency-key': idempotencyKey },
+      }),
+    );
     return res ?? { paymentId: 0, enzonaTransactionId: null, redirectUrl: null, qrCode: null, status: 'failed', error: true, message: 'Sin respuesta del servidor' };
+  }
+
+  private generarClaveIdempotencia(): string {
+    const uuid = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    return `pay_${uuid}`;
   }
 
   /**

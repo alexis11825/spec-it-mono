@@ -58,12 +58,17 @@ export class CircuitBreakerService {
       (payload: Record<string, unknown>) => this.enzona.crearPagoQR(payload),
       { ...opts, name: 'EnzonaCrearPagoQR' },
     );
-    this.enzonaCrearPagoQR.fallback(() => ({
-      error: true,
-      mensaje: 'Servicio QR de EnZona no disponible temporalmente',
-      message: 'Servicio QR de EnZona no disponible temporalmente',
-      circuito: 'abierto',
-    }));
+    this.enzonaCrearPagoQR.fallback((error: Error) => {
+      const detalle = error?.message ?? 'error desconocido';
+      this.logger.error(`Circuit Breaker [EnzonaCrearPagoQR] fallback: ${detalle}`);
+      return {
+        error: true,
+        mensaje: `Servicio QR de EnZona no disponible temporalmente: ${detalle}`,
+        message: `Servicio QR de EnZona no disponible temporalmente: ${detalle}`,
+        detalle,
+        circuito: 'abierto',
+      };
+    });
     this.registrarEventos(this.enzonaCrearPagoQR);
 
     // QR estático del comercio (GET /payments/vendor/code) — sin QRAPI

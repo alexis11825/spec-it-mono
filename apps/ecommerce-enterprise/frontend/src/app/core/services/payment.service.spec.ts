@@ -33,9 +33,10 @@ describe('PaymentService', () => {
       amount: 500,
       currency: 'CUP',
       method: 'enzona_wallet',
+      idempotencyKey: 'pay_order_1_50000',
     };
 
-    it('debe crear un pago exitosamente', async () => {
+    it('debe crear un pago exitosamente enviando la clave de idempotencia en el header', async () => {
       const mockResponse = {
         paymentId: 10,
         enzonaTransactionId: 'tx-123',
@@ -49,7 +50,19 @@ describe('PaymentService', () => {
 
       expect(result.paymentId).toBe(10);
       expect(result.status).toBe('pending');
-      expect(odooHttpMock.post).toHaveBeenCalledWith('/payments/create', mockPayload);
+      expect(odooHttpMock.post).toHaveBeenCalledWith('/payments/create', mockPayload, {
+        headers: { 'x-idempotency-key': 'pay_order_1_50000' },
+      });
+    });
+
+    it('genera una clave de idempotencia si el payload no la trae', async () => {
+      const { idempotencyKey: _omit, ...sinClave } = mockPayload;
+      odooHttpMock.post.mockReturnValue(of({ paymentId: 11, status: 'pending' }));
+
+      await service.crearPago(sinClave);
+
+      const headers = odooHttpMock.post.mock.calls[0][2].headers;
+      expect(headers['x-idempotency-key']).toMatch(/^pay_[A-Za-z0-9._:-]{8,}$/);
     });
 
     it('debe retornar respuesta de error si el backend no responde', async () => {
