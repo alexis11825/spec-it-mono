@@ -7,6 +7,7 @@
  *   npx tsx scripts/outbox-dlq.ts --all                 # reprocesa toda la DLQ
  *   npx tsx scripts/outbox-dlq.ts --all --dry-run       # simula sin publicar
  *   npx tsx scripts/outbox-dlq.ts --inventory           # lista la DLQ de inventario
+ *   npx tsx scripts/outbox-dlq.ts --dotenv .env.staging
  *
  * Reprocesar = resetea el contador y vuelve a publicar el payload en el stream
  * de Redis del canal original. Si Redis no está disponible, el mensaje queda
@@ -16,11 +17,10 @@
  * metadatos de decoradores. Requiere DB_* y REDIS_* en el entorno (.env).
  */
 import 'reflect-metadata';
+import { existsSync } from 'node:fs';
 import * as dotenv from 'dotenv';
 import { DataSource } from 'typeorm';
 import Redis from 'ioredis';
-
-dotenv.config();
 
 interface MensajeOutbox {
   id: string;
@@ -38,6 +38,7 @@ interface Opciones {
   inventario: boolean;
   dryRun: boolean;
   id: string | null;
+  envFile: string | null;
 }
 
 function parsearArgumentos(argv: string[]): Opciones {
@@ -47,6 +48,7 @@ function parsearArgumentos(argv: string[]): Opciones {
     inventario: false,
     dryRun: false,
     id: null,
+    envFile: null,
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -58,15 +60,29 @@ function parsearArgumentos(argv: string[]): Opciones {
       opciones.inventario = true;
     } else if (arg === '--dry-run') {
       opciones.dryRun = true;
+    } else if (arg === '--dotenv') {
+      opciones.envFile = argv[++i] ?? null;
     } else if (arg === '--help' || arg === '-h') {
       console.log(
-        'Uso: npx tsx scripts/outbox-dlq.ts [--id <uuid> | --all] [--dry-run] [--inventory]',
+        'Uso: npx tsx scripts/outbox-dlq.ts [--id <uuid> | --all] [--dry-run] [--inventory] [--dotenv .env]',
       );
       process.exit(0);
     }
   }
   if (opciones.id || opciones.todos) opciones.listar = false;
   return opciones;
+}
+
+function cargarEntorno(envFile: string | null): void {
+  if (!envFile) {
+    dotenv.config();
+    return;
+  }
+  if (!existsSync(envFile)) {
+    console.error(`No existe el fichero de entorno: ${envFile}`);
+    process.exit(1);
+  }
+  dotenv.config({ path: envFile });
 }
 
 function crearRedis(): Redis {
@@ -87,6 +103,7 @@ const COLUMNAS = `id, canal, payload, intentos, "ultimoError", "creadoEn", "dead
 
 async function main(): Promise<void> {
   const opciones = parsearArgumentos(process.argv.slice(2));
+  cargarEntorno(opciones.envFile);
 
   if (!process.env.DB_PASSWORD) {
     console.error('DB_PASSWORD no está configurada (revisa .env)');

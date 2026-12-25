@@ -14,14 +14,14 @@
  *   npx tsx scripts/conciliacion-enzona.ts --json informe.json
  *   npx tsx scripts/conciliacion-enzona.ts --strict     # exit 1 si hay diferencias
  *   npx tsx scripts/conciliacion-enzona.ts --desde 2026-11-01
+ *   npx tsx scripts/conciliacion-enzona.ts --dotenv .env.staging
  *
  * Pensado para ejecutarse por cron o a mano antes de cerrar el mes. Solo lee.
  */
 import 'reflect-metadata';
+import { existsSync } from 'node:fs';
 import * as dotenv from 'dotenv';
 import { DataSource } from 'typeorm';
-
-dotenv.config();
 
 const TOLERANCIA_MONTO = 0.01;
 
@@ -62,19 +62,22 @@ function parsearArgumentos(argv: string[]): {
   json: string | null;
   strict: boolean;
   desde: string | null;
+  envFile: string | null;
 } {
   let json: string | null = null;
   let strict = false;
   let desde: string | null = null;
+  let envFile: string | null = null;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--json') json = argv[++i] ?? null;
     else if (arg === '--strict') strict = true;
     else if (arg === '--desde') desde = argv[++i] ?? null;
+    else if (arg === '--dotenv') envFile = argv[++i] ?? null;
     else if (arg === '--help' || arg === '-h') {
       console.log(
-        'Uso: npx tsx scripts/conciliacion-enzona.ts [--desde YYYY-MM-DD] [--json salida.json] [--strict]',
+        'Uso: npx tsx scripts/conciliacion-enzona.ts [--desde YYYY-MM-DD] [--json salida.json] [--strict] [--dotenv .env]',
       );
       process.exit(0);
     }
@@ -85,11 +88,24 @@ function parsearArgumentos(argv: string[]): {
     process.exit(2);
   }
 
-  return { json, strict, desde };
+  return { json, strict, desde, envFile };
+}
+
+function cargarEntorno(envFile: string | null): void {
+  if (!envFile) {
+    dotenv.config();
+    return;
+  }
+  if (!existsSync(envFile)) {
+    console.error(`No existe el fichero de entorno: ${envFile}`);
+    process.exit(1);
+  }
+  dotenv.config({ path: envFile });
 }
 
 async function main(): Promise<void> {
-  const { json, strict, desde } = parsearArgumentos(process.argv.slice(2));
+  const { json, strict, desde, envFile } = parsearArgumentos(process.argv.slice(2));
+  cargarEntorno(envFile);
 
   if (!process.env.DB_PASSWORD) {
     console.error('DB_PASSWORD no está configurada (revisa .env)');
