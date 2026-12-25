@@ -47,9 +47,9 @@ export class EnzonaService {
       this.baseUrl = 'https://api.enzona.net';
     }
 
-    this.paymentPath = (process.env.ENZONA_PAYMENT_PATH ?? '/payment/v1.0.0/payments').trim();
-    this.qrMerchantPath = (process.env.ENZONA_QR_PATH ?? '/qr/v1.0.0/qr/merchant').trim();
-    this.qrStatusPath = (process.env.ENZONA_QR_STATUS_PATH ?? '/qr/v1.0.0/qr').trim();
+    this.paymentPath = (process.env.ENZONA_PAYMENT_PATH ?? '').trim() || '/payment/v1.0.0/payments';
+    this.qrMerchantPath = (process.env.ENZONA_QR_PATH ?? '').trim() || '/qr/v1.0.0/qr/merchant';
+    this.qrStatusPath = (process.env.ENZONA_QR_STATUS_PATH ?? '').trim() || '/qr/v1.0.0/qr';
     // El recurso vive dentro de la Payment API: {ENZONA_PAYMENT_PATH}/vendor/code.
     this.staticQrPath =
       process.env.ENZONA_STATIC_QR_PATH?.trim() || `${this.paymentPath}/vendor/code`;
@@ -138,8 +138,9 @@ export class EnzonaService {
    * 200 y 401 en llamadas consecutivas, y también que la pasarela puede
    * devolver un token que sus recursos rechazan. Sin este reintento la
    * aplicación conservaba el token inválido hasta su expiración y todas las
-   * llamadas fallaban durante casi una hora. Aquí se descarta el token y se
-   * reintenta una sola vez con el que entregue EnZona (aunque sea el mismo).
+   * llamadas fallaban durante casi una hora. Aquí se descarta el token, se
+   * revoca en EnZona (POST /revoke: si no, /token devuelve el mismo token
+   * cacheado aunque esté inválido) y se reintenta una sola vez.
    */
   private async conTokenEnzona<T>(fn: (token: string) => Promise<T>): Promise<T> {
     const token = await this.obtenerAccessToken();
@@ -153,17 +154,44 @@ export class EnzonaService {
       this.logger.warn(
         `EnZona rechazó el token (status: ${status}, fault: ${faultCode ?? 'n/d'}) — ` +
           `token ${this.huellaToken(token)} emitido hace ${this.edadTokenSegundos()}s; ` +
-          'se descarta y se reintenta una vez',
+          'se revoca, se descarta y se reintenta una vez',
       );
       this.descartarToken();
+      await this.revocarToken(token);
       const nuevoToken = await this.obtenerAccessToken();
       if (nuevoToken === token) {
         this.logger.warn(
-          `EnZona devolvió el mismo token (${this.huellaToken(token)}): se reintenta igualmente ` +
-            '(la pasarela alterna entre llamadas aceptadas y rechazadas con el mismo token)',
+          `EnZona devolvió el mismo token (${this.huellaToken(token)}): se reintenta igualmente`,
         );
       }
       return await fn(nuevoToken);
+    }
+  }
+
+  /**
+   * Revoca el token en EnZona (POST /revoke) para que /token emita uno nuevo.
+   * EnZona cachea la respuesta de /token por cliente: descartar solo el token
+   * local devuelve el mismo UUID inválido. Mejor esfuerzo: si la revocación
+   * falla no se interrumpe el reintento.
+   */
+  private async revocarToken(token: string): Promise<void> {
+    if (!this.consumerKey || !this.consumerSecret) return;
+    try {
+      const credentials = Buffer.from(`${this.consumerKey}:${this.consumerSecret}`).toString('base64');
+      await this.http.post(
+        `${this.baseUrl}/revoke`,
+        new URLSearchParams({ token, token_type_hint: 'access_token' }).toString(),
+        {
+          headers: {
+            Authorization: `Basic ${credentials}`,
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+        },
+      );
+    } catch (error) {
+      this.logger.warn(
+        `No se pudo revocar el token EnZona (${this.huellaToken(token)}): ${error?.message ?? error}`,
+      );
     }
   }
 
