@@ -1,0 +1,19 @@
+{
+  "name": "odoo-client",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/odoo-client/src",
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/libs/odoo-client"],
+      "options": {
+        "jestConfig": "libs/odoo-client/jest.config.ts"
+      }
+    }
+  },
+  "tags": ["scope:shared", "type:lib"]
+}

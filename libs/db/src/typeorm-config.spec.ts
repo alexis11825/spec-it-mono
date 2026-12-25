@@ -1,6 +1,17 @@
 import { ConfigService } from '@nestjs/config';
 import { createTypeOrmConfig, getMigrationDataSourceConfig } from './typeorm-config';
 
+interface PgOptions {
+  type: string;
+  host?: string;
+  port?: number;
+  password?: string;
+  ssl?: unknown;
+  synchronize?: boolean;
+  migrations?: string[];
+  extra: { ssl?: unknown; poolSize?: number };
+}
+
 describe('TypeORM Config', () => {
   let configService: Partial<Record<string, any>>;
 
@@ -30,7 +41,7 @@ describe('TypeORM Config', () => {
     });
 
     it('debería generar la configuración correcta para desarrollo', () => {
-      const config = createTypeOrmConfig(configService as ConfigService, 'test_service');
+      const config = createTypeOrmConfig(configService as ConfigService, 'test_service') as unknown as PgOptions;
       expect(config.type).toBe('postgres');
       expect(config.host).toBe('db_host');
       expect(config.port).toBe(6543);
@@ -46,7 +57,7 @@ describe('TypeORM Config', () => {
         return defaultValue;
       });
 
-      const config = createTypeOrmConfig(configService as ConfigService, 'test_service');
+      const config = createTypeOrmConfig(configService as ConfigService, 'test_service') as unknown as PgOptions;
       expect(config.extra.ssl).toEqual({ rejectUnauthorized: true });
       expect(config.ssl).toEqual({ rejectUnauthorized: true });
       expect(config.extra.poolSize).toBe(10); // Prod default
@@ -63,7 +74,7 @@ describe('TypeORM Config', () => {
       process.env.DB_PASSWORD = 'migration_pass';
       process.env.DB_PORT = '7000';
       
-      const config = getMigrationDataSourceConfig();
+      const config = getMigrationDataSourceConfig() as unknown as PgOptions;
       expect(config.type).toBe('postgres');
       expect(config.password).toBe('migration_pass');
       expect(config.port).toBe(7000);

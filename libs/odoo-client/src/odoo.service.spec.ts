@@ -60,7 +60,7 @@ describe('OdooService', () => {
   });
 
   it('createRecord debería llamar a jsonRpc con los parámetros correctos', async () => {
-    mockAxiosInstance.post.mockResolvedValueOnce({ data: { result: 1, error: null } }); // Auth
+    mockAxiosInstance.post.mockResolvedValueOnce({ data: { result: 99, error: null } }); // Auth
     mockAxiosInstance.post.mockResolvedValueOnce({ data: { result: 123, error: null } }); // Create
 
     await service.onModuleInit();
