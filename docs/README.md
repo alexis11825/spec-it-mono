@@ -32,6 +32,7 @@
 | [SLO.md](./operacion/SLO.md) | Service Level Objectives por servicio |
 | [SECURITY.md](./operacion/SECURITY.md) | Seguridad y operaciones: PCI DSS, MFA, rotación JWT, backups, TLS |
 | [ROTACION_CREDENCIALES.md](./operacion/ROTACION_CREDENCIALES.md) | Runbook y checklist para rotar credenciales (Odoo, JWT, EnZona, Transfermovil, SMTP, DB, Redis) — ítem 0.1 |
+| [K8S_SECRET.md](./operacion/K8S_SECRET.md) | Crear/actualizar el Secret `ecommerce-secrets` de k8s (`yarn k8s:secret`) |
 | [PCI-DSS-COMPLIANCE.md](./operacion/PCI-DSS-COMPLIANCE.md) | Cumplimiento PCI DSS SAQ A y arquitectura de pagos |
 | [INCIDENT_RESPONSE.md](./operacion/INCIDENT_RESPONSE.md) | Plan de respuesta a incidentes, CSIRT y playbooks |
 | [migrations-guide.md](./operacion/migrations-guide.md) | Guía de migraciones de base de datos |

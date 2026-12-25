@@ -1398,6 +1398,8 @@ k8s/
 ```bash
 # Aplicar todos los manifiestos
 kubectl apply -f k8s/namespace.yaml
+yarn k8s:secret --env-file .env.staging --dry-run   # valida las claves sin kubectl
+yarn k8s:secret --env-file .env.staging             # crea/actualiza ecommerce-secrets
 kubectl apply -f k8s/configmap.yaml
 kubectl apply -f k8s/infrastructure.yaml
 kubectl apply -f k8s/microservices-deployment.yaml
@@ -1405,6 +1407,9 @@ kubectl apply -f k8s/gateway-deployment.yaml
 kubectl apply -f k8s/frontend-deployment.yaml
 kubectl apply -f k8s/ingress.yaml
 ```
+
+El procedimiento del Secret (claves, rotación y verificación) está en
+[`docs/operacion/K8S_SECRET.md`](../../docs/operacion/K8S_SECRET.md).
 
 ---
 
