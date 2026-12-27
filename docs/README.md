@@ -22,6 +22,7 @@
 |---|---|
 | [RUNBOOKS.md](./operacion/RUNBOOKS.md) | Índice de runbooks y reglas de intervención |
 | [PROBLEMAS_COMUNES.md](./operacion/PROBLEMAS_COMUNES.md) | Catálogo de problemas comunes (causas y soluciones) por dominio: gateway, pagos/EnZona, stock/Odoo, BD, eventos, frontend, CI/CD, entorno local, seguridad y operación |
+| [PROBLEMAS_COMUNES_CLIENTES.md](./operacion/PROBLEMAS_COMUNES_CLIENTES.md) | Catálogo orientado al cliente: problemas por los que se llama a soporte o se reclama, de principio a fin (registro, catálogo, carrito, pago, pedido, envío, postventa, facturación, seguridad y atención) |
 | [RUNBOOK_ORDEN_ATASCADA.md](./operacion/RUNBOOK_ORDEN_ATASCADA.md) | Orden que no avanza de estado |
 | [RUNBOOK_PAGO_SIN_CONFIRMAR.md](./operacion/RUNBOOK_PAGO_SIN_CONFIRMAR.md) | Pago cobrado sin confirmación en el backend |
 | [RUNBOOK_DLQ_MENSAJES.md](./operacion/RUNBOOK_DLQ_MENSAJES.md) | Mensajes en Dead Letter Queue |
