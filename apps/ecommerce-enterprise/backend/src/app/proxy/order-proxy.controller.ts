@@ -328,6 +328,24 @@ export class OrderProxyController {
     return this.proxy.forward('orders', `orders/${id}/documents/${docId}`, 'DELETE');
   }
 
+  // ── Comprobantes contables ───────────────────────────────────────
+
+  @Get(':id/comprobantes')
+  @Permission('pedidos', 'ver')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Listar los comprobantes contables de la orden (panel)' })
+  listarComprobantes(@Param('id') id: string) {
+    return this.proxy.forward('orders', `orders/${id}/comprobantes`, 'GET');
+  }
+
+  @Post(':id/comprobantes/:comprobanteId/reintentar')
+  @Permission('pedidos', 'editar')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Reintentar la sincronización de un comprobante contable con Odoo (panel)' })
+  reintentarComprobante(@Param('id') id: string, @Param('comprobanteId') comprobanteId: string) {
+    return this.proxy.forward('orders', `orders/${id}/comprobantes/${comprobanteId}/reintentar`, 'POST');
+  }
+
   /**
    * Lee el cuerpo binario (multipart) tal cual y lo devuelve como Buffer para
    * reenviarlo al microservicio sin reserializar el archivo.

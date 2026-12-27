@@ -216,16 +216,19 @@ export class OdooService implements OnModuleInit {
 
   /**
    * Crea un registro en un modelo de Odoo.
-   * @param model  Nombre del modelo (ej: 'sale.order')
-   * @param data   Campos del registro a crear
-   * @returns      ID del registro creado
+   * @param model    Nombre del modelo (ej: 'sale.order')
+   * @param data     Campos del registro a crear
+   * @param context  Contexto opcional de Odoo (ej. active_model/active_ids para asistentes)
+   * @returns        ID del registro creado
    */
-  async createRecord(model: string, data: Record<string, any>): Promise<{ id: number }> {
-    const id = await this.jsonRpc('object', 'execute_kw', [
-      model,
-      'create',
-      [data],
-    ]);
+  async createRecord(
+    model: string,
+    data: Record<string, any>,
+    context?: Record<string, any>,
+  ): Promise<{ id: number }> {
+    const args: any[] = [model, 'create', [data]];
+    if (context) args.push({ context });
+    const id = await this.jsonRpc('object', 'execute_kw', args);
     this.logger.log(`Registro creado en ${model}: id=${id}`);
     return { id };
   }
@@ -307,9 +310,17 @@ export class OdooService implements OnModuleInit {
    * @param ids     IDs de los registros sobre los que ejecutar el método
    * @param kwargs  Argumentos nombrados opcionales
    */
-  async executeMethod(model: string, method: string, ids: number[], kwargs?: Record<string, any>): Promise<any> {
+  async executeMethod(
+    model: string,
+    method: string,
+    ids: number[],
+    kwargs?: Record<string, any>,
+    context?: Record<string, any>,
+  ): Promise<any> {
+    const mergedKwargs: Record<string, any> | undefined =
+      kwargs || context ? { ...(kwargs ?? {}), ...(context ? { context } : {}) } : undefined;
     const args: any[] = [model, method, ids];
-    if (kwargs) args.push(kwargs);
+    if (mergedKwargs) args.push(mergedKwargs);
     const result = await this.jsonRpc('object', 'execute_kw', args);
     this.logger.log(`executeMethod ${model}.${method}(${ids}): OK`);
     return result;

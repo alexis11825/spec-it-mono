@@ -40,7 +40,9 @@ import { OrdenCreadaHandler } from './events/handlers/orden-creada.handler';
 import { OrdenCanceladaHandler } from './events/handlers/orden-cancelada.handler';
 import { OrderEventListener } from './events/order-event-listener.service';
 import { OrdenSaga } from './saga/orden.saga';
-import { OdooOrderSyncService } from './odoo-order-sync.service';
+import { ComprobanteContable } from './contabilidad/comprobante-contable.entity';
+import { ContabilidadSyncService } from './contabilidad/contabilidad-sync.service';
+import { ContabilidadController } from './contabilidad/contabilidad.controller';
 import { OrderPdfService } from './order-pdf.service';
 import { StatsController } from './stats.controller';
 import { StatsService } from './stats.service';
@@ -60,7 +62,7 @@ const Sagas = [OrdenSaga];
       inject: [ConfigService],
       useFactory: (config: ConfigService) => createTypeOrmConfig(config, 'order_service'),
     }),
-    TypeOrmModule.forFeature([Order, OrderItem, Coupon, CouponUsage, PickupLocation, OutboxMensajeEntity, OrderStatusHistory, OrderDocument, FunnelEvent, AnalyticsSnapshot]),
+    TypeOrmModule.forFeature([Order, OrderItem, Coupon, CouponUsage, PickupLocation, OutboxMensajeEntity, OrderStatusHistory, OrderDocument, FunnelEvent, AnalyticsSnapshot, ComprobanteContable]),
     CqrsModule,
     OutboxModule,
     RedisModule,
@@ -69,7 +71,7 @@ const Sagas = [OrdenSaga];
     ServiceAuthModule,
     ObservabilityModule.forRoot(),
   ],
-  controllers: [OrderController, TrackingController, CouponController, PickupLocationController, StatsController, OrderDocumentController, AnalyticsController],
-  providers: [OrderService, CouponService, PickupLocationService, OrderPdfService, OrderDocumentService, StatsService, AnalyticsService, EnvValidatorService, OutboxMetricsService, ...CommandHandlers, ...QueryHandlers, ...EventHandlers, ...Sagas, OrderEventListener, OdooOrderSyncService],
+  controllers: [OrderController, TrackingController, CouponController, PickupLocationController, StatsController, OrderDocumentController, AnalyticsController, ContabilidadController],
+  providers: [OrderService, CouponService, PickupLocationService, OrderPdfService, OrderDocumentService, StatsService, AnalyticsService, EnvValidatorService, OutboxMetricsService, ...CommandHandlers, ...QueryHandlers, ...EventHandlers, ...Sagas, OrderEventListener, ContabilidadSyncService],
 })
 export class AppModule {}

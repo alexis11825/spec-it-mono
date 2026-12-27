@@ -173,7 +173,7 @@ apps/ecommerce-enterprise/
 │       │       ├── coupon.service.ts       # Validación, aplicación (contador usos), CRUD, límite por usuario
 │       │       ├── coupon.controller.ts    # GET /coupons/validate, POST /coupons/apply, CRUD
 │       │       ├── order-event-listener.service.ts  # Bridge Redis Streams → EventBus
-│       │       ├── odoo-order-sync.service.ts       # Sync órdenes pagadas → Odoo sale.order
+│       │       ├── contabilidad/          # Comprobantes contables → Odoo por RPC: comprobante-contable.entity.ts (comprobantes_contables), contabilidad-sync.service.ts (factura, cobro, envío, COGS y reversos; consumer group contabilidad-sync; cron de reintentos), contabilidad.controller.ts (GET/POST comprobantes, admin)
 │       │       ├── order-pdf.service.ts   # Genera HTML imprimible de la orden
 │       │       ├── stats.controller.ts    # GET /stats/revenue, /stats/orders-by-status, /stats/top-products, /stats/ticket-average, /stats/sales-by-locality, /stats/sales-by-payment-method, /stats/shipping
 │       │       ├── stats.service.ts       # Agregaciones SQL para dashboard admin (revenue, orders, products, ticket, province, payment, envíos/entregas)
@@ -352,6 +352,19 @@ Adicionales:
 | `AddContactoToConfiguracionTienda` | `src/migrations/` (raíz) | Crea `configuracion_tienda` si no existe y agrega `emailContacto`/`telefonoContacto`/`direccionContacto` (columnas camelCase entrecomilladas) — idempotente |
 | `CreateRolesYPermissions` | `src/migrations/` (raíz) | Crea `permissions`, `roles` y `role_permissions`; siembra 38 permisos en 9 módulos y 4 roles del sistema con sus permisos (`ON CONFLICT DO NOTHING`, idempotente) |
 | `CreateStaticQrPayments` | `src/migrations/` (raíz) | Crea `static_qr_payments` — bandeja de pagos del QR estático de EnZona: transacción única, monto/moneda, estado `unassigned`/`assigned`/`ignored`, vínculo a pago/orden y payload original; índices por estado, monto y fecha |
+| `CreateComprobantesContables` | `src/migrations/` (raíz) | Crea `comprobantes_contables` — registro ligero de los comprobantes que el ecommerce emite en Odoo por RPC (factura, cobro, ingreso de envío, COGS, nota de crédito y reversos): estado, `odoo_id`, `odoo_ref`, payload, intentos; índice único `(order_id, COALESCE(payment_id,0), tipo)` |
+
+### Comprobantes contables → Odoo
+
+Odoo es el libro contable; el ecommerce solo guarda un registro ligero en `comprobantes_contables` (estado, `odoo_id`, reintentos). `ContabilidadSyncService` (order-service, consumer group `contabilidad-sync`) escucha `payment.completed` y `payment.refunded`:
+
+- **factura_venta**: `account.move` `out_invoice` (ref `ECOMP-FACT-{orderId}`), líneas al 7100 con ITBIS 10% **por encima** del precio neto, publicada.
+- **cobro**: `account.payment.register` por el importe de mercancía en diario banco (1110) si el método es `enzona*`/`transfermovil`, o caja (1100) en otro caso; queda abierta la CxC del ITBIS.
+- **ingreso_envio**: asiento Dr banco/caja / Cr 7900 por el envío cobrado (no va en la factura).
+- **costo_venta**: asiento Dr 5100 / Cr 1300 por Σ `quantity × cost_price`.
+- **nota_credito / reembolso_pago / reverso_envio / reverso_costo_venta**: al recibir `payment.refunded`.
+
+Los fallos de Odoo dejan el comprobante en `error` y el cron `*/5 * * * *` reintenta hasta 5 veces (luego `fallido`); se puede reintentar a mano desde `POST /api/v1/orders/:id/comprobantes/:comprobanteId/reintentar`. Cuentas, impuesto y diarios se resuelven en Odoo por código/tipo y se pueden sobreescribir con las variables `ODOO_ACCOUNT_*`, `ODOO_TAX_ITBIS_SALE_ID` y `ODOO_JOURNAL_*_ID`.
 
 ### Scripts de Odoo
 
@@ -742,6 +755,8 @@ El gateway reenvía las peticiones del frontend a cada microservicio mediante **
 | `/api/v1/orders/:id/history` | order-service:3002 | Historial de estados de la orden (`order_status_history`) |
 | `/api/v1/orders/:id/ship` | order-service:3002 | Marcar como enviada con tracking, mensajería y costo (admin) |
 | `/api/v1/orders/:id/deliver` | order-service:3002 | Marcar como entregada (admin) |
+| `/api/v1/orders/:id/comprobantes` | order-service:3002 | Listar los comprobantes contables de la orden (admin) |
+| `/api/v1/orders/:id/comprobantes/:comprobanteId/reintentar` | order-service:3002 | Reintentar la sincronización de un comprobante con Odoo (admin) |
 | `/api/v1/tracking/:code` | order-service:3002 | Seguimiento público por número de guía (`@Public` — sin sesión; sólo estado y fechas) |
 | `/api/v1/orders/export/csv` | order-service:3002 | Exportar órdenes a CSV — `tipo=ventas\|facturas\|todos` (admin) |
 | `/api/v1/coupons` | order-service:3002 | CRUD + validación de cupones |
