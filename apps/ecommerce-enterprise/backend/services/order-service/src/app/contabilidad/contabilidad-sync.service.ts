@@ -6,7 +6,7 @@ import { DataSource, In, IsNull, LessThan, Repository } from 'typeorm';
 import { OdooService } from '@project/odoo-client';
 import { RedisService, EventChannels, StreamMessage } from '@project/redis';
 import { Order } from '../order.entity';
-import { ComprobanteContable, ComprobanteTipo } from './comprobante-contable.entity';
+import { ComprobanteContable, ComprobanteEstado, ComprobanteTipo } from './comprobante-contable.entity';
 
 type DiarioTipo = 'bank' | 'cash';
 type DiarioClase = 'sale' | 'misc' | 'bank' | 'cash';
@@ -118,6 +118,121 @@ export class ContabilidadSyncService implements OnModuleInit {
     await this.comprobanteRepo.update(fila.id, { estado: 'pendiente', intentos: 0, ultimoError: null });
     await this.sincronizarFila({ ...fila, estado: 'pendiente', intentos: 0 });
     return (await this.comprobanteRepo.findOneBy({ id: comprobanteId })) ?? fila;
+  }
+
+  /**
+   * Estado global de la contabilidad para el panel: conteos por estado y tipo,
+   * cobertura de facturas sobre órdenes pagadas y los comprobantes atascados.
+   */
+  async resumen(): Promise<{
+    porEstado: Record<ComprobanteEstado, number>;
+    porTipo: Array<{ tipo: string; estado: string; total: number }>;
+    ordenesPagadas: number;
+    facturasSincronizadas: number;
+    ordenesPagadasSinFactura: number[];
+    problematicos: Array<{
+      id: number;
+      orderId: number;
+      tipo: string;
+      estado: string;
+      intentos: number;
+      ultimoError: string | null;
+      updatedAt: string | null;
+    }>;
+    ultimaSincronizacion: string | null;
+  }> {
+    const porEstadoFilas = await this.dataSource.query(
+      `SELECT estado, COUNT(*)::int AS total FROM comprobantes_contables GROUP BY estado`,
+    );
+    const porEstado: Record<ComprobanteEstado, number> = {
+      pendiente: 0,
+      sincronizado: 0,
+      error: 0,
+      fallido: 0,
+    };
+    for (const fila of porEstadoFilas ?? []) {
+      if (fila.estado in porEstado) {
+        porEstado[fila.estado as ComprobanteEstado] = Number(fila.total ?? 0);
+      }
+    }
+
+    const porTipoFilas = await this.dataSource.query(
+      `SELECT tipo, estado, COUNT(*)::int AS total
+         FROM comprobantes_contables
+        GROUP BY tipo, estado
+        ORDER BY tipo, estado`,
+    );
+
+    const [pagadasRow] = await this.dataSource.query(
+      `SELECT COUNT(DISTINCT o.id)::int AS total
+         FROM orders o
+         JOIN payments p ON p.order_id = o.id AND p.status = 'completed'
+        WHERE (COALESCE(o.subtotal, 0) - COALESCE(o.discount_amount, 0)) > 0`,
+    );
+
+    const [facturasRow] = await this.dataSource.query(
+      `SELECT COUNT(DISTINCT c.order_id)::int AS total
+         FROM comprobantes_contables c
+         JOIN payments p ON p.order_id = c.order_id AND p.status = 'completed'
+         JOIN orders o ON o.id = c.order_id
+        WHERE c.tipo = 'factura_venta'
+          AND c.estado = 'sincronizado'
+          AND (COALESCE(o.subtotal, 0) - COALESCE(o.discount_amount, 0)) > 0`,
+    );
+
+    const sinFacturaFilas = await this.dataSource.query(
+      `SELECT DISTINCT o.id
+         FROM orders o
+         JOIN payments p ON p.order_id = o.id AND p.status = 'completed'
+        WHERE (COALESCE(o.subtotal, 0) - COALESCE(o.discount_amount, 0)) > 0
+          AND NOT EXISTS (
+            SELECT 1 FROM comprobantes_contables c
+             WHERE c.order_id = o.id AND c.tipo = 'factura_venta'
+          )
+        ORDER BY o.id DESC
+        LIMIT 50`,
+    );
+
+    const problematicosFilas = await this.dataSource.query(
+      `SELECT id, order_id AS "orderId", tipo, estado, intentos,
+              ultimo_error AS "ultimoError", updated_at AS "updatedAt"
+         FROM comprobantes_contables
+        WHERE estado IN ('pendiente', 'error', 'fallido')
+        ORDER BY updated_at DESC
+        LIMIT 50`,
+    );
+
+    const [ultimaRow] = await this.dataSource.query(
+      `SELECT MAX(updated_at) AS ultima
+         FROM comprobantes_contables
+        WHERE estado = 'sincronizado'`,
+    );
+
+    return {
+      porEstado,
+      porTipo: (porTipoFilas ?? []).map((f: any) => ({
+        tipo: f.tipo,
+        estado: f.estado,
+        total: Number(f.total ?? 0),
+      })),
+      ordenesPagadas: Number(pagadasRow?.total ?? 0),
+      facturasSincronizadas: Number(facturasRow?.total ?? 0),
+      ordenesPagadasSinFactura: (sinFacturaFilas ?? []).map((f: any) => Number(f.id)),
+      problematicos: (problematicosFilas ?? []).map((f: any) => ({
+        id: Number(f.id),
+        orderId: Number(f.orderId),
+        tipo: f.tipo,
+        estado: f.estado,
+        intentos: Number(f.intentos ?? 0),
+        ultimoError: f.ultimoError ?? null,
+        updatedAt: f.updatedAt instanceof Date ? f.updatedAt.toISOString() : (f.updatedAt ?? null),
+      })),
+      ultimaSincronizacion: ultimaRow?.ultima
+        ? ultimaRow.ultima instanceof Date
+          ? ultimaRow.ultima.toISOString()
+          : String(ultimaRow.ultima)
+        : null,
+    };
   }
 
   // ─── Eventos ───────────────────────────────────────────────────────

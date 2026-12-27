@@ -17,6 +17,7 @@ import { AdminUsersController } from './admin-users.controller';
 import { StatsProxyController } from './stats-proxy.controller';
 import { AnalyticsProxyController } from './analytics-proxy.controller';
 import { AnalyticsAdminController } from './analytics-admin.controller';
+import { ContabilidadProxyController } from './contabilidad-proxy.controller';
 import { AuditModule } from '../audit/audit.module';
 import { UsersModule } from '../users/users.module';
 import { ShippingModule } from '../shipping/shipping.module';
@@ -24,7 +25,7 @@ import { ShippingModule } from '../shipping/shipping.module';
 
 @Module({
   imports: [AuthModule, AppConfigModule, AuditModule, UsersModule, ShippingModule],
-  controllers: [ProductProxyController, OrderProxyController, TrackingProxyController, CouponProxyController, PaymentProxyController, ExchangeRateProxyController, ReviewProxyController, PickupLocationProxyController, InventoryProxyController, AdminAuditController, AdminUsersController, StatsProxyController, AnalyticsProxyController, AnalyticsAdminController],
+  controllers: [ProductProxyController, OrderProxyController, TrackingProxyController, CouponProxyController, PaymentProxyController, ExchangeRateProxyController, ReviewProxyController, PickupLocationProxyController, InventoryProxyController, AdminAuditController, AdminUsersController, StatsProxyController, AnalyticsProxyController, AnalyticsAdminController, ContabilidadProxyController],
   providers: [HttpClient, HttpProxyService],
 })
 export class ProxyModule {}
