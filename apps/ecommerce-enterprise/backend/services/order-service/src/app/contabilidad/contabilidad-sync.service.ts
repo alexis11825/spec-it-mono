@@ -880,7 +880,9 @@ export class ContabilidadSyncService implements OnModuleInit {
   }
 
   private tasaItbis(): number {
-    const tasa = Number(this.configService.get<string>('ODOO_ITBIS_RATE', '10'));
+    const raw = this.configService.get<string>('ODOO_ITBIS_RATE', '10');
+    if (raw === '' || raw === null || raw === undefined) return 10;
+    const tasa = Number(raw);
     return Number.isFinite(tasa) && tasa >= 0 ? tasa : 10;
   }
 
