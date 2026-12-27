@@ -1,0 +1,37 @@
+id,code,name,account_type,reconcile,deprecated
+cu.1100,1100,Caja y bancos en CUP,asset_cash,True,False
+cu.1101,1101,Caja y bancos en MLC,asset_cash,True,False
+cu.1110,1110,Bancos - Cuenta corriente,asset_cash,True,False
+cu.1111,1111,Bancos - Cuenta en MLC,asset_cash,True,False
+cu.1200,1200,Cuentas por cobrar a clientes,asset_receivable,True,False
+cu.1210,1210,Anticipos recibidos de clientes,liability_current,False,False
+cu.1300,1300,Existencias de mercancías,asset_current,True,False
+cu.1400,1400,Anticipos pagados a proveedores,asset_current,False,False
+cu.1500,1500,Impuestos recuperables (ITBIS),asset_current,False,False
+cu.1600,1600,Otros activos corrientes,asset_current,False,False
+cu.2100,2100,Maquinaria y equipos,asset_fixed,False,False
+cu.2110,2110,Mobiliario y equipos de oficina,asset_fixed,False,False
+cu.2120,2120,Vehículos,asset_fixed,False,False
+cu.2200,2200,Amortizaciones acumuladas,asset_non_current,False,False
+cu.2900,2900,Otros activos no corrientes,asset_non_current,False,False
+cu.3100,3100,Cuentas por pagar a proveedores,liability_payable,True,False
+cu.3200,3200,Anticipos de clientes,liability_current,False,False
+cu.3300,3300,Impuestos por pagar (ITBIS),liability_current,False,False
+cu.3400,3400,Aportaciones sociales y por pagar al Estado,liability_current,False,False
+cu.3500,3500,Préstamos a corto plazo,liability_current,False,False
+cu.3600,3600,Préstamos a largo plazo,liability_non_current,False,False
+cu.4100,4100,Capital social,equity,False,False
+cu.4200,4200,Reservas,equity,False,False
+cu.4300,4300,Resultado del ejercicio,equity_inventory,False,False
+cu.5100,5100,Costo de los bienes vendidos,expense_direct_cost,False,False
+cu.5200,5200,Gastos de depreciación,expense_depreciation,False,False
+cu.6100,6100,Gastos de personal,expense,False,False
+cu.6200,6200,Gastos de servicios públicos,expense,False,False
+cu.6300,6300,Gastos de alquiler,expense,False,False
+cu.6400,6400,Gastos de comercialización,expense,False,False
+cu.6500,6500,Gastos administrativos,expense,False,False
+cu.6900,6900,Otros gastos,expense,False,False
+cu.7100,7100,Ingresos por ventas de mercancías,income,False,False
+cu.7200,7200,Ingresos por prestación de servicios,income_activity,False,False
+cu.7900,7900,Otros ingresos,income_other,False,False
+cu.9999,9999,Cuentas de regularización,asset_current,True,False
