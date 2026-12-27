@@ -7,7 +7,7 @@ import { ToastrService } from '../../core/services/toastr.service';
 
 describe('AdminOrderDetailComponent — reembolso', () => {
   let component: AdminOrderDetailComponent;
-  let adminMock: { reembolsarPago: jest.Mock; reembolsarPagoManual: jest.Mock };
+  let adminMock: { reembolsarPago: jest.Mock; reembolsarPagoManual: jest.Mock; reintentarComprobante: jest.Mock; listarComprobantesOrden: jest.Mock };
   let toastr: ToastrService;
 
   const pagoCompletado: AdminOrderPayment = {
@@ -23,6 +23,8 @@ describe('AdminOrderDetailComponent — reembolso', () => {
     adminMock = {
       reembolsarPago: jest.fn(),
       reembolsarPagoManual: jest.fn(),
+      reintentarComprobante: jest.fn().mockResolvedValue({ id: 7, estado: 'sincronizado' }),
+      listarComprobantesOrden: jest.fn().mockResolvedValue([]),
     };
 
     TestBed.configureTestingModule({
@@ -148,5 +150,21 @@ describe('AdminOrderDetailComponent — reembolso', () => {
 
     expect(adminMock.reembolsarPagoManual).not.toHaveBeenCalled();
     expect(errorSpy).toHaveBeenCalled();
+  });
+
+  it('reintenta un comprobante contable y recarga la lista', async () => {
+    const comprobante = {
+      id: 7, orderId: 1, paymentId: 10, tipo: 'cobro', estado: 'error' as const,
+      monto: 100, moneda: 'CUP', odooModel: null, odooId: null, odooRef: null,
+      intentos: 2, ultimoError: 'Odoo caído', createdAt: '', updatedAt: '',
+    };
+    adminMock.listarComprobantesOrden.mockResolvedValue([{ ...comprobante, estado: 'sincronizado' }]);
+
+    await component.reintentarComprobante(comprobante);
+
+    expect(adminMock.reintentarComprobante).toHaveBeenCalledWith(1, 7);
+    expect(adminMock.listarComprobantesOrden).toHaveBeenCalledWith(1);
+    expect(component.comprobantes()[0].estado).toBe('sincronizado');
+    expect(component.reintentandoComprobante()).toBeNull();
   });
 });

@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { AdminOverviewComponent } from './admin-overview.component';
-import { AdminService, AdminStats, RevenueDataPoint, OrdersByStatus, TopProduct, TopCategory, LowStockAlert, AdminAuditEntry, MonthlyRevenuePoint, EmbudoConversion, ResumenKpis, ClientesKpis } from './admin.service';
+import { AdminService, AdminStats, RevenueDataPoint, OrdersByStatus, TopProduct, TopCategory, LowStockAlert, AdminAuditEntry, MonthlyRevenuePoint, EmbudoConversion, ResumenKpis, ClientesKpis, ContabilidadResumen } from './admin.service';
 import { PLATFORM_ID } from '@angular/core';
+import { ToastrService } from '../../core/services/toastr.service';
 
 describe('AdminOverviewComponent', () => {
   let component: AdminOverviewComponent;
@@ -17,6 +18,8 @@ describe('AdminOverviewComponent', () => {
     obtenerIngresosMensuales: jest.Mock;
     obtenerEmbudoConversion: jest.Mock;
     obtenerTopCategorias: jest.Mock;
+    obtenerResumenContabilidad: jest.Mock;
+    reintentarComprobante: jest.Mock;
   };
 
   const mockStats: AdminStats = { productos: 42, ordenes: 15, usuarios: 8 };
@@ -59,6 +62,18 @@ describe('AdminOverviewComponent', () => {
     visitas: 1000, carrito: 300, checkout: 120, compra: 60,
     tasaVisitaCarrito: 30, tasaCarritoCheckout: 40, tasaCheckoutCompra: 50,
   };
+  const mockContabilidad: ContabilidadResumen = {
+    porEstado: { pendiente: 0, sincronizado: 4, error: 1, fallido: 0 },
+    porTipo: [{ tipo: 'cobro', estado: 'error', total: 1 }],
+    ordenesPagadas: 1,
+    facturasSincronizadas: 1,
+    ordenesPagadasSinFactura: [],
+    problematicos: [{
+      id: 7, orderId: 42, tipo: 'cobro', estado: 'error',
+      intentos: 2, ultimoError: 'Odoo caído', updatedAt: '2026-12-27T11:00:00.000Z',
+    }],
+    ultimaSincronizacion: '2026-12-27T10:00:00.000Z',
+  };
 
   beforeEach(() => {
     adminServiceMock = {
@@ -73,6 +88,8 @@ describe('AdminOverviewComponent', () => {
       obtenerIngresosMensuales: jest.fn().mockResolvedValue(mockMonthly),
       obtenerEmbudoConversion: jest.fn().mockResolvedValue(mockFunnel),
       obtenerTopCategorias: jest.fn().mockResolvedValue(mockTopCategories),
+      obtenerResumenContabilidad: jest.fn().mockResolvedValue(mockContabilidad),
+      reintentarComprobante: jest.fn().mockResolvedValue({ id: 7, estado: 'sincronizado' }),
     };
 
     TestBed.configureTestingModule({
@@ -123,6 +140,8 @@ describe('AdminOverviewComponent', () => {
       expect(adminServiceMock.obtenerIngresosMensuales).toHaveBeenCalledWith(12);
       expect(adminServiceMock.obtenerEmbudoConversion).toHaveBeenCalledWith(30);
       expect(adminServiceMock.obtenerTopCategorias).toHaveBeenCalledWith(10);
+      expect(adminServiceMock.obtenerResumenContabilidad).toHaveBeenCalled();
+      expect(component.contabilidad()).toEqual(mockContabilidad);
     });
 
     it('debe setear cargando=false al finalizar', async () => {
@@ -272,6 +291,64 @@ describe('AdminOverviewComponent', () => {
     it('debe retornar días para fechas antiguas', () => {
       const fecha = new Date(Date.now() - 2 * 86400000).toISOString();
       expect(component.tiempoRelativo(fecha)).toContain('d');
+    });
+  });
+
+  describe('contabilidad', () => {
+    it('debe calcular si la contabilidad está al día', async () => {
+      await component.cargarDatos();
+      expect(component.contabilidadAlDia()).toBe(false);
+      expect(component.contabilidadProblematicos()).toBe(1);
+
+      component.contabilidad.set({
+        porEstado: { pendiente: 0, sincronizado: 5, error: 0, fallido: 0 },
+        porTipo: [],
+        ordenesPagadas: 5,
+        facturasSincronizadas: 5,
+        ordenesPagadasSinFactura: [],
+        problematicos: [],
+        ultimaSincronizacion: '2026-12-27T10:00:00.000Z',
+      });
+      expect(component.contabilidadAlDia()).toBe(true);
+      expect(component.contabilidadProblematicos()).toBe(0);
+    });
+
+    it('devuelve false/suma 0 sin resumen cargado', () => {
+      component.contabilidad.set(null);
+      expect(component.contabilidadAlDia()).toBe(false);
+      expect(component.contabilidadProblematicos()).toBe(0);
+    });
+
+    it('reintentarComprobante llama al servicio, refresca el resumen y avisa', async () => {
+      const toastr = TestBed.inject(ToastrService);
+      const exito = jest.spyOn(toastr, 'exito').mockImplementation(() => undefined);
+      await component.cargarDatos();
+      const item = mockContabilidad.problematicos[0];
+
+      await component.reintentarComprobante(item);
+
+      expect(adminServiceMock.reintentarComprobante).toHaveBeenCalledWith(42, 7);
+      expect(adminServiceMock.obtenerResumenContabilidad).toHaveBeenCalledTimes(2);
+      expect(component.reintentandoComprobante()).toBeNull();
+      expect(exito).toHaveBeenCalledWith('Comprobante reintentado');
+    });
+
+    it('reintentarComprobante muestra el error si falla', async () => {
+      const toastr = TestBed.inject(ToastrService);
+      const error = jest.spyOn(toastr, 'error').mockImplementation(() => undefined);
+      adminServiceMock.reintentarComprobante.mockRejectedValue(new Error('Odoo caído'));
+
+      await component.reintentarComprobante(mockContabilidad.problematicos[0]);
+
+      expect(error).toHaveBeenCalledWith('Odoo caído');
+      expect(component.reintentandoComprobante()).toBeNull();
+    });
+
+    it('mapea la clase de cada estado contable', () => {
+      expect(component.contabilidadEstadoClase('sincronizado')).toContain('emerald');
+      expect(component.contabilidadEstadoClase('pendiente')).toContain('amber');
+      expect(component.contabilidadEstadoClase('error')).toContain('orange');
+      expect(component.contabilidadEstadoClase('fallido')).toContain('red');
     });
   });
 });

@@ -407,4 +407,43 @@ describe('AdminService', () => {
       expect(result).toEqual([]);
     });
   });
+
+  describe('contabilidad', () => {
+    it('obtenerResumenContabilidad llama GET /contabilidad/resumen', async () => {
+      const resumen = { ordenesPagadas: 2 };
+      httpMock.get.mockReturnValue(of(resumen));
+
+      const result = await service.obtenerResumenContabilidad();
+      expect(result).toEqual(resumen);
+      expect(httpMock.get).toHaveBeenCalledWith(
+        expect.stringContaining('/contabilidad/resumen'),
+        { withCredentials: true },
+      );
+    });
+
+    it('listarComprobantesOrden llama GET /orders/:id/comprobantes', async () => {
+      const comprobantes = [{ id: 1, tipo: 'factura_venta' }];
+      httpMock.get.mockReturnValue(of(comprobantes));
+
+      const result = await service.listarComprobantesOrden(42);
+      expect(result).toEqual(comprobantes);
+      expect(httpMock.get).toHaveBeenCalledWith(
+        expect.stringContaining('/orders/42/comprobantes'),
+        { withCredentials: true },
+      );
+    });
+
+    it('reintentarComprobante llama POST /contabilidad/comprobantes/:orderId/:id/reintentar', async () => {
+      const comprobante = { id: 7, estado: 'sincronizado' };
+      httpMock.post.mockReturnValue(of(comprobante));
+
+      const result = await service.reintentarComprobante(42, 7);
+      expect(result).toEqual(comprobante);
+      expect(httpMock.post).toHaveBeenCalledWith(
+        expect.stringContaining('/contabilidad/comprobantes/42/7/reintentar'),
+        {},
+        { withCredentials: true },
+      );
+    });
+  });
 });

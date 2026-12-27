@@ -36,6 +36,47 @@ export interface ClientesKpis {
   nuevosMesAnterior: number;
 }
 
+// ── Contabilidad (comprobantes → Odoo) ──────────────────────────────
+
+export type ComprobanteEstado = 'pendiente' | 'sincronizado' | 'error' | 'fallido';
+
+export interface ComprobanteContable {
+  id: number;
+  orderId: number;
+  paymentId: number | null;
+  tipo: string;
+  estado: ComprobanteEstado;
+  monto: number;
+  moneda: string;
+  odooModel: string | null;
+  odooId: number | null;
+  odooRef: string | null;
+  intentos: number;
+  ultimoError: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ComprobanteProblematico {
+  id: number;
+  orderId: number;
+  tipo: string;
+  estado: ComprobanteEstado;
+  intentos: number;
+  ultimoError: string | null;
+  updatedAt: string | null;
+}
+
+export interface ContabilidadResumen {
+  porEstado: Record<ComprobanteEstado, number>;
+  porTipo: Array<{ tipo: string; estado: ComprobanteEstado; total: number }>;
+  ordenesPagadas: number;
+  facturasSincronizadas: number;
+  ordenesPagadasSinFactura: number[];
+  problematicos: ComprobanteProblematico[];
+  ultimaSincronizacion: string | null;
+}
+
 export interface AdminStats {
   productos: number | null;
   ordenes: number | null;
@@ -939,6 +980,34 @@ export class AdminService {
 
   async obtenerAlertasStockBajo(): Promise<LowStockAlert[]> {
     return firstValueFrom(this.http.get<LowStockAlert[]>(`${this.apiUrl}/inventory/low-stock`, { withCredentials: true }));
+  }
+
+  // ── Contabilidad (comprobantes → Odoo) ───────────────────
+
+  async obtenerResumenContabilidad(): Promise<ContabilidadResumen> {
+    return firstValueFrom(
+      this.http.get<ContabilidadResumen>(`${this.apiUrl}/contabilidad/resumen`, {
+        withCredentials: true,
+      }),
+    );
+  }
+
+  async listarComprobantesOrden(orderId: number): Promise<ComprobanteContable[]> {
+    return firstValueFrom(
+      this.http.get<ComprobanteContable[]>(`${this.apiUrl}/orders/${orderId}/comprobantes`, {
+        withCredentials: true,
+      }),
+    );
+  }
+
+  async reintentarComprobante(orderId: number, comprobanteId: number): Promise<ComprobanteContable> {
+    return firstValueFrom(
+      this.http.post<ComprobanteContable>(
+        `${this.apiUrl}/contabilidad/comprobantes/${orderId}/${comprobanteId}/reintentar`,
+        {},
+        { withCredentials: true },
+      ),
+    );
   }
 
   // ── Conciliación EnZona ──────────────────────────────────

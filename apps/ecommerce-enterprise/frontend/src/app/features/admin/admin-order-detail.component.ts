@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject, signal, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CurrencyDisplayPipe } from '../../shared/pipes/currency.pipe';
-import { AdminProduct, AdminService, AdminOrder, AdminUser, AdminOrderPayment, AdminOrderStatusHistory, AdminPickupLocation, AdminOrderDocument, TipoDocumentoOrden } from './admin.service';
+import { AdminProduct, AdminService, AdminOrder, AdminUser, AdminOrderPayment, AdminOrderStatusHistory, AdminPickupLocation, AdminOrderDocument, TipoDocumentoOrden, ComprobanteContable } from './admin.service';
 import { TransPipe, TranslationService } from '../../core/i18n';
 import { ToastrService } from '../../core/services/toastr.service';
 import {
@@ -282,6 +282,44 @@ import {
                 </ul>
               } @else {
                 <p class="mt-4 text-xs text-gray-500">{{ 'admin.order.noDocuments' | trans }}</p>
+              }
+            </div>
+
+            <!-- Comprobantes contables (Odoo) -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+              <h3 class="text-lg font-semibold text-gray-800 mb-4">{{ 'admin.order.accounting' | trans }}</h3>
+
+              @if (comprobantes().length) {
+                <ul class="divide-y divide-gray-100 text-sm">
+                  @for (c of comprobantes(); track c.id) {
+                    <li class="py-2">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-medium text-gray-800">{{ ('admin.contabilidad.tipo.' + c.tipo) | trans }}</span>
+                        <span class="text-xs font-medium px-2 py-0.5 rounded-full" [class]="estadoContableClase(c.estado)">
+                          {{ ('admin.contabilidad.estado.' + c.estado) | trans }}
+                        </span>
+                      </div>
+                      <p class="text-xs text-gray-500">
+                        {{ c.monto | currencyDisplay }} {{ c.moneda }}
+                        @if (c.odooRef) { · {{ c.odooRef }} }
+                        @if (c.intentos) { · {{ 'admin.order.accountingAttempts' | trans: { count: c.intentos } }} }
+                      </p>
+                      @if (c.ultimoError) {
+                        <p class="text-xs text-red-600 break-words">{{ c.ultimoError }}</p>
+                      }
+                      @if (c.estado !== 'sincronizado') {
+                        <button
+                          (click)="reintentarComprobante(c)"
+                          [disabled]="reintentandoComprobante() === c.id"
+                          class="mt-1 text-xs px-2 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition disabled:opacity-50">
+                          {{ (reintentandoComprobante() === c.id ? 'admin.contabilidad.retrying' : 'admin.contabilidad.retry') | trans }}
+                        </button>
+                      }
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="text-xs text-gray-500">{{ 'admin.order.noAccounting' | trans }}</p>
               }
             </div>
 
@@ -640,6 +678,9 @@ export class AdminOrderDetailComponent implements OnInit {
   generandoDocumento = signal(false);
   eliminandoDocumento = signal<string | null>(null);
 
+  comprobantes = signal<ComprobanteContable[]>([]);
+  reintentandoComprobante = signal<number | null>(null);
+
   /** Tipos de papel con su clave de traducción. */
   readonly tiposDocumento: { value: TipoDocumentoOrden; labelKey: string }[] = [
     { value: 'lista_empaque', labelKey: 'admin.order.documentType.lista_empaque' },
@@ -679,7 +720,7 @@ export class AdminOrderDetailComponent implements OnInit {
     this.cargando.set(true);
     this.error.set(null);
     try {
-      const [orden, productos, clientes, pago, historial, puntos, documentos] = await Promise.all([
+      const [orden, productos, clientes, pago, historial, puntos, documentos, comprobantes] = await Promise.all([
         this.adminService.obtenerOrdenPorId(id),
         this.adminService.obtenerProductosMapa().catch(() => new Map<number, AdminProduct>()),
         this.adminService.obtenerUsuariosMapa().catch(() => new Map<number, AdminUser>()),
@@ -687,6 +728,7 @@ export class AdminOrderDetailComponent implements OnInit {
         this.adminService.obtenerHistorialOrden(id).catch(() => [] as AdminOrderStatusHistory[]),
         this.adminService.obtenerPuntosRecogidaTodos().catch(() => [] as AdminPickupLocation[]),
         this.adminService.listarDocumentosOrden(id).catch(() => [] as AdminOrderDocument[]),
+        this.adminService.listarComprobantesOrden(id).catch(() => [] as ComprobanteContable[]),
       ]);
       this.orden.set(orden);
       this.productos.set(productos);
@@ -695,6 +737,7 @@ export class AdminOrderDetailComponent implements OnInit {
       this.historial.set(historial);
       this.puntosRecogida.set(puntos);
       this.documentos.set(documentos);
+      this.comprobantes.set(comprobantes);
       this.hidratarEnvio(orden);
       // Los datos de logística ya guardados (tracking, mensajería, costo) se
       // muestran en el formulario para que el admin los vea y ajuste al enviar.
@@ -1104,6 +1147,38 @@ export class AdminOrderDetailComponent implements OnInit {
 
   urlDescarga(doc: AdminOrderDocument): string {
     return this.adminService.urlDescargaDocumento(doc.orderId, doc.id);
+  }
+
+  // ── Comprobantes contables ──────────────────────────────────
+
+  estadoContableClase(estado: ComprobanteContable['estado']): string {
+    switch (estado) {
+      case 'sincronizado': return 'bg-emerald-100 text-emerald-700';
+      case 'pendiente': return 'bg-amber-100 text-amber-700';
+      case 'error': return 'bg-orange-100 text-orange-700';
+      default: return 'bg-red-100 text-red-700';
+    }
+  }
+
+  async cargarComprobantes(ordenId: number): Promise<void> {
+    try {
+      this.comprobantes.set(await this.adminService.listarComprobantesOrden(ordenId));
+    } catch {
+      this.comprobantes.set([]);
+    }
+  }
+
+  async reintentarComprobante(comprobante: ComprobanteContable): Promise<void> {
+    this.reintentandoComprobante.set(comprobante.id);
+    try {
+      await this.adminService.reintentarComprobante(comprobante.orderId, comprobante.id);
+      this.toastr.exito(this.t.translate('admin.order.accountingRetried'));
+      await this.cargarComprobantes(comprobante.orderId);
+    } catch (e: any) {
+      this.toastr.error(e?.message || this.t.translate('admin.order.accountingRetryError'));
+    } finally {
+      this.reintentandoComprobante.set(null);
+    }
   }
 
   // ── Devolución / Reembolso ──────────────────────────────────

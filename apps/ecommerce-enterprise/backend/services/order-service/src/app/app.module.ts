@@ -43,6 +43,7 @@ import { OrdenSaga } from './saga/orden.saga';
 import { ComprobanteContable } from './contabilidad/comprobante-contable.entity';
 import { ContabilidadSyncService } from './contabilidad/contabilidad-sync.service';
 import { ContabilidadController } from './contabilidad/contabilidad.controller';
+import { ContabilidadResumenController } from './contabilidad/contabilidad-resumen.controller';
 import { OrderPdfService } from './order-pdf.service';
 import { StatsController } from './stats.controller';
 import { StatsService } from './stats.service';
@@ -71,7 +72,7 @@ const Sagas = [OrdenSaga];
     ServiceAuthModule,
     ObservabilityModule.forRoot(),
   ],
-  controllers: [OrderController, TrackingController, CouponController, PickupLocationController, StatsController, OrderDocumentController, AnalyticsController, ContabilidadController],
+  controllers: [OrderController, TrackingController, CouponController, PickupLocationController, StatsController, OrderDocumentController, AnalyticsController, ContabilidadController, ContabilidadResumenController],
   providers: [OrderService, CouponService, PickupLocationService, OrderPdfService, OrderDocumentService, StatsService, AnalyticsService, EnvValidatorService, OutboxMetricsService, ...CommandHandlers, ...QueryHandlers, ...EventHandlers, ...Sagas, OrderEventListener, ContabilidadSyncService],
 })
 export class AppModule {}

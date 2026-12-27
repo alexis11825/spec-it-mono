@@ -37,6 +37,8 @@ describe('AdminOrderDetailComponent — cobertura de métodos', () => {
       obtenerHistorialOrden: jest.fn().mockResolvedValue([]),
       obtenerPuntosRecogidaTodos: jest.fn().mockResolvedValue([]),
       listarDocumentosOrden: jest.fn().mockResolvedValue([]),
+      listarComprobantesOrden: jest.fn().mockResolvedValue([]),
+      reintentarComprobante: jest.fn().mockResolvedValue({}),
       actualizarEstadoOrden: jest.fn().mockResolvedValue(undefined),
       descargarOrdenPdf: jest.fn().mockResolvedValue('<html></html>'),
       cancelarOrden: jest.fn().mockResolvedValue(undefined),
@@ -214,6 +216,7 @@ describe('AdminOrderDetailComponent — cobertura de métodos', () => {
       adminMock.obtenerHistorialOrden.mockRejectedValueOnce(new Error('h'));
       adminMock.obtenerPuntosRecogidaTodos.mockRejectedValueOnce(new Error('pt'));
       adminMock.listarDocumentosOrden.mockRejectedValueOnce(new Error('doc'));
+      adminMock.listarComprobantesOrden.mockRejectedValueOnce(new Error('comp'));
 
       await component.cargarOrden(1);
 
@@ -222,6 +225,7 @@ describe('AdminOrderDetailComponent — cobertura de métodos', () => {
       expect(component.historial()).toEqual([]);
       expect(component.puntosRecogida()).toEqual([]);
       expect(component.documentos()).toEqual([]);
+      expect(component.comprobantes()).toEqual([]);
 
       adminMock.obtenerOrdenPorId.mockRejectedValueOnce(new Error('orden falló'));
       await component.cargarOrden(1);
@@ -845,6 +849,40 @@ describe('AdminOrderDetailComponent — cobertura de métodos', () => {
       await component.confirmarReembolsoPago();
       expect(component.error()).toBe('admin.order.refundError');
       expect(component.reembolsando()).toBe(false);
+    });
+  });
+
+  describe('comprobantes contables', () => {
+    const base = {
+      id: 7, orderId: 1, paymentId: 10, tipo: 'cobro', estado: 'error',
+      monto: 100, moneda: 'CUP', odooModel: null, odooId: null, odooRef: null,
+      intentos: 2, ultimoError: 'Odoo caído', createdAt: '', updatedAt: '',
+    };
+
+    it('mapea la clase CSS de cada estado', () => {
+      expect(component.estadoContableClase('sincronizado')).toContain('emerald');
+      expect(component.estadoContableClase('pendiente')).toContain('amber');
+      expect(component.estadoContableClase('error')).toContain('orange');
+      expect(component.estadoContableClase('fallido')).toContain('red');
+    });
+
+    it('cargarComprobantes tolera fallos', async () => {
+      adminMock.listarComprobantesOrden.mockRejectedValueOnce(new Error('x'));
+      await component.cargarComprobantes(1);
+      expect(component.comprobantes()).toEqual([]);
+    });
+
+    it('reintentarComprobante avisa en éxito y en error', async () => {
+      adminMock.listarComprobantesOrden.mockResolvedValueOnce([{ ...base, estado: 'sincronizado' }]);
+      await component.reintentarComprobante(base as any);
+      expect(toastr.exito).toHaveBeenCalledWith('admin.order.accountingRetried');
+      expect(component.comprobantes()[0].estado).toBe('sincronizado');
+      expect(component.reintentandoComprobante()).toBeNull();
+
+      adminMock.reintentarComprobante.mockRejectedValueOnce(new Error('Odoo caído'));
+      await component.reintentarComprobante(base as any);
+      expect(toastr.error).toHaveBeenCalledWith('Odoo caído');
+      expect(component.reintentandoComprobante()).toBeNull();
     });
   });
 });

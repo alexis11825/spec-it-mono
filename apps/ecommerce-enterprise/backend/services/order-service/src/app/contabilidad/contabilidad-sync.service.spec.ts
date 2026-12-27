@@ -379,4 +379,56 @@ describe('ContabilidadSyncService', () => {
     expect(resultado.estado).toBe('sincronizado');
     expect(resultado.odooId).toBe(720);
   });
+
+  it('resumen() agrega conteos por estado/tipo, cobertura y comprobantes atascados', async () => {
+    const { service, dataSource } = crearContexto();
+    dataSource.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('GROUP BY estado')) {
+        return [{ estado: 'sincronizado', total: 4 }, { estado: 'error', total: 1 }];
+      }
+      if (sql.includes('GROUP BY tipo, estado')) {
+        return [
+          { tipo: 'factura_venta', estado: 'sincronizado', total: 1 },
+          { tipo: 'cobro', estado: 'error', total: 1 },
+        ];
+      }
+      if (sql.includes('COUNT(DISTINCT o.id)')) return [{ total: 3 }];
+      if (sql.includes('COUNT(DISTINCT c.order_id)')) return [{ total: 2 }];
+      if (sql.includes('NOT EXISTS')) return [{ id: 99 }];
+      if (sql.includes('ultimo_error AS')) {
+        return [{
+          id: 2,
+          orderId: 43,
+          tipo: 'cobro',
+          estado: 'error',
+          intentos: 2,
+          ultimoError: 'Odoo caído',
+          updatedAt: new Date('2026-12-27T11:00:00.000Z'),
+        }];
+      }
+      if (sql.includes('MAX(updated_at)')) return [{ ultima: new Date('2026-12-27T10:00:00.000Z') }];
+      return [];
+    });
+
+    const res = await service.resumen();
+
+    expect(res.porEstado).toEqual({ pendiente: 0, sincronizado: 4, error: 1, fallido: 0 });
+    expect(res.porTipo).toEqual([
+      { tipo: 'factura_venta', estado: 'sincronizado', total: 1 },
+      { tipo: 'cobro', estado: 'error', total: 1 },
+    ]);
+    expect(res.ordenesPagadas).toBe(3);
+    expect(res.facturasSincronizadas).toBe(2);
+    expect(res.ordenesPagadasSinFactura).toEqual([99]);
+    expect(res.problematicos).toEqual([{
+      id: 2,
+      orderId: 43,
+      tipo: 'cobro',
+      estado: 'error',
+      intentos: 2,
+      ultimoError: 'Odoo caído',
+      updatedAt: '2026-12-27T11:00:00.000Z',
+    }]);
+    expect(res.ultimaSincronizacion).toBe('2026-12-27T10:00:00.000Z');
+  });
 });

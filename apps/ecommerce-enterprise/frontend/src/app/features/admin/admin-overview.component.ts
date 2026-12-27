@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration, ChartOptions } from 'chart.js';
-import { AdminService, AdminStats, RevenueDataPoint, OrdersByStatus, TopProduct, TopCategory, LowStockAlert, AdminAuditEntry, MonthlyRevenuePoint, EmbudoConversion, ResumenKpis, ClientesKpis } from './admin.service';
+import { AdminService, AdminStats, RevenueDataPoint, OrdersByStatus, TopProduct, TopCategory, LowStockAlert, AdminAuditEntry, MonthlyRevenuePoint, EmbudoConversion, ResumenKpis, ClientesKpis, ContabilidadResumen, ComprobanteProblematico, ComprobanteEstado } from './admin.service';
 import { TransPipe, TranslationService } from '../../core/i18n';
 import { CurrencyDisplayPipe } from '../../shared/pipes/currency.pipe';
 import { ToastrService } from '../../core/services/toastr.service';
@@ -84,6 +84,104 @@ interface KpiCard {
           <p class="text-red-700 text-sm">{{ error() }}</p>
         </div>
       } @else {
+
+        <!-- Contabilidad → Odoo -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+            <h3 class="text-lg font-semibold text-gray-800">{{ 'admin.contabilidad.title' | trans }}</h3>
+            @if (contabilidad(); as c) {
+              <span
+                class="text-xs font-semibold px-2 py-0.5 rounded-full"
+                [class]="contabilidadAlDia() ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'">
+                @if (contabilidadAlDia()) {
+                  {{ 'admin.contabilidad.upToDate' | trans }}
+                } @else {
+                  {{ 'admin.contabilidad.pendingCount' | trans: { count: contabilidadProblematicos() } }}
+                }
+              </span>
+            }
+          </div>
+
+          @if (contabilidad(); as c) {
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+              <div class="bg-emerald-50 rounded-lg p-3">
+                <p class="text-xs text-emerald-700">{{ 'admin.contabilidad.synced' | trans }}</p>
+                <p class="text-xl font-bold text-emerald-700">{{ c.porEstado.sincronizado }}</p>
+              </div>
+              <div class="bg-amber-50 rounded-lg p-3">
+                <p class="text-xs text-amber-700">{{ 'admin.contabilidad.pending' | trans }}</p>
+                <p class="text-xl font-bold text-amber-700">{{ c.porEstado.pendiente }}</p>
+              </div>
+              <div class="bg-orange-50 rounded-lg p-3">
+                <p class="text-xs text-orange-700">{{ 'admin.contabilidad.withError' | trans }}</p>
+                <p class="text-xl font-bold text-orange-700">{{ c.porEstado.error }}</p>
+              </div>
+              <div class="bg-red-50 rounded-lg p-3">
+                <p class="text-xs text-red-700">{{ 'admin.contabilidad.failed' | trans }}</p>
+                <p class="text-xl font-bold text-red-700">{{ c.porEstado.fallido }}</p>
+              </div>
+            </div>
+
+            <p class="text-xs text-gray-500 mb-3">
+              {{ 'admin.contabilidad.coverage' | trans: { synced: c.facturasSincronizadas, paid: c.ordenesPagadas } }}
+              @if (c.ultimaSincronizacion) {
+                · {{ 'admin.contabilidad.lastSync' | trans }}: {{ tiempoRelativo(c.ultimaSincronizacion) }}
+              }
+            </p>
+
+            @if (c.ordenesPagadasSinFactura.length) {
+              <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-3">
+                {{ 'admin.contabilidad.paidWithoutInvoice' | trans: { ids: c.ordenesPagadasSinFactura.join(', ') } }}
+              </p>
+            }
+
+            @if (c.problematicos.length) {
+              <div class="overflow-x-auto">
+                <table class="min-w-full text-sm">
+                  <thead class="bg-gray-50">
+                    <tr>
+                      <th class="px-3 py-2 text-left text-gray-600">{{ 'admin.contabilidad.order' | trans }}</th>
+                      <th class="px-3 py-2 text-left text-gray-600">{{ 'admin.contabilidad.type' | trans }}</th>
+                      <th class="px-3 py-2 text-left text-gray-600">{{ 'admin.contabilidad.status' | trans }}</th>
+                      <th class="px-3 py-2 text-right text-gray-600">{{ 'admin.contabilidad.attempts' | trans }}</th>
+                      <th class="px-3 py-2 text-left text-gray-600">{{ 'admin.contabilidad.lastError' | trans }}</th>
+                      <th class="px-3 py-2"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (item of c.problematicos; track item.id) {
+                      <tr class="border-b border-gray-50 hover:bg-gray-50">
+                        <td class="px-3 py-2">
+                          <a [routerLink]="['/admin/orders', item.orderId]" class="text-blue-600 hover:underline">#{{ item.orderId }}</a>
+                        </td>
+                        <td class="px-3 py-2 text-gray-700">{{ ('admin.contabilidad.tipo.' + item.tipo) | trans }}</td>
+                        <td class="px-3 py-2">
+                          <span class="text-xs font-medium px-2 py-0.5 rounded-full" [class]="contabilidadEstadoClase(item.estado)">
+                            {{ ('admin.contabilidad.estado.' + item.estado) | trans }}
+                          </span>
+                        </td>
+                        <td class="px-3 py-2 text-right text-gray-600">{{ item.intentos }}</td>
+                        <td class="px-3 py-2 text-red-600 max-w-xs truncate" [title]="item.ultimoError || ''">{{ item.ultimoError || '—' }}</td>
+                        <td class="px-3 py-2 text-right">
+                          <button
+                            (click)="reintentarComprobante(item)"
+                            [disabled]="reintentandoComprobante() === item.id"
+                            class="text-xs px-2 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition disabled:opacity-50">
+                            {{ (reintentandoComprobante() === item.id ? 'admin.contabilidad.retrying' : 'admin.contabilidad.retry') | trans }}
+                          </button>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else if (!c.ordenesPagadasSinFactura.length) {
+              <p class="text-sm text-emerald-700">{{ 'admin.contabilidad.allSynced' | trans }}</p>
+            }
+          } @else {
+            <p class="text-sm text-gray-400">{{ 'admin.contabilidad.noData' | trans }}</p>
+          }
+        </div>
 
         <!-- Charts Row -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -353,6 +451,23 @@ export class AdminOverviewComponent implements OnInit {
   funnelData = signal<EmbudoConversion>({ visitas: 0, carrito: 0, checkout: 0, compra: 0, tasaVisitaCarrito: 0, tasaCarritoCheckout: 0, tasaCheckoutCompra: 0 });
   topCategorias = signal<TopCategory[]>([]);
 
+  // Contabilidad (comprobantes → Odoo)
+  contabilidad = signal<ContabilidadResumen | null>(null);
+  reintentandoComprobante = signal<number | null>(null);
+
+  contabilidadAlDia = computed<boolean>(() => {
+    const c = this.contabilidad();
+    if (!c) return false;
+    const atascados = c.porEstado.pendiente + c.porEstado.error + c.porEstado.fallido;
+    return atascados === 0 && c.problematicos.length === 0 && c.ordenesPagadasSinFactura.length === 0;
+  });
+
+  contabilidadProblematicos = computed<number>(() => {
+    const c = this.contabilidad();
+    if (!c) return 0;
+    return c.porEstado.pendiente + c.porEstado.error + c.porEstado.fallido + c.ordenesPagadasSinFactura.length;
+  });
+
   // revenueData contiene 2x el período seleccionado: la primera mitad es el período anterior
   datosPeriodo = computed<RevenueDataPoint[]>(() => {
     const data = this.revenueData();
@@ -501,6 +616,28 @@ export class AdminOverviewComponent implements OnInit {
       this.toastr.error(e?.message || this.t.translate('admin.export.error'));
     } finally {
       this.exportando.set(false);
+    }
+  }
+
+  contabilidadEstadoClase(estado: ComprobanteEstado): string {
+    switch (estado) {
+      case 'sincronizado': return 'bg-emerald-100 text-emerald-700';
+      case 'pendiente': return 'bg-amber-100 text-amber-700';
+      case 'error': return 'bg-orange-100 text-orange-700';
+      default: return 'bg-red-100 text-red-700';
+    }
+  }
+
+  async reintentarComprobante(item: ComprobanteProblematico): Promise<void> {
+    this.reintentandoComprobante.set(item.id);
+    try {
+      await this.adminService.reintentarComprobante(item.orderId, item.id);
+      this.toastr.exito(this.t.translate('admin.contabilidad.retryOk'));
+      this.contabilidad.set(await this.adminService.obtenerResumenContabilidad());
+    } catch (e: any) {
+      this.toastr.error(e?.message || this.t.translate('admin.contabilidad.retryError'));
+    } finally {
+      this.reintentandoComprobante.set(null);
     }
   }
 
@@ -688,7 +825,7 @@ export class AdminOverviewComponent implements OnInit {
     this.cargando.set(true);
     this.error.set(null);
     try {
-      const [stats, revenue, byStatus, topProducts, lowStock, audit, kpisData, monthlyData, funnelData, topCatsData, clientesData] = await Promise.allSettled([
+      const [stats, revenue, byStatus, topProducts, lowStock, audit, kpisData, monthlyData, funnelData, topCatsData, clientesData, contabilidadData] = await Promise.allSettled([
         this.adminService.obtenerEstadisticas(),
         this.adminService.obtenerIngresos(this.diasSeleccionados() * 2),
         this.adminService.obtenerOrdenesPorEstado(),
@@ -700,6 +837,7 @@ export class AdminOverviewComponent implements OnInit {
         this.adminService.obtenerEmbudoConversion(30),
         this.adminService.obtenerTopCategorias(10),
         this.adminService.obtenerClientesKpis(),
+        this.adminService.obtenerResumenContabilidad(),
       ]);
 
       if (stats.status === 'fulfilled') this.stats.set(stats.value);
@@ -748,6 +886,12 @@ export class AdminOverviewComponent implements OnInit {
         this.topCategorias.set(topCatsData.value);
       } else {
         console.warn('[AdminDashboard] top-categories falló:', topCatsData.reason?.message);
+      }
+
+      if (contabilidadData.status === 'fulfilled') {
+        this.contabilidad.set(contabilidadData.value);
+      } else {
+        console.warn('[AdminDashboard] contabilidad falló:', contabilidadData.reason?.message);
       }
 
     } catch (e: any) {

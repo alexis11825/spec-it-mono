@@ -366,6 +366,8 @@ Odoo es el libro contable; el ecommerce solo guarda un registro ligero en `compr
 
 Los fallos de Odoo dejan el comprobante en `error` y el cron `*/5 * * * *` reintenta hasta 5 veces (luego `fallido`); se puede reintentar a mano desde `POST /api/v1/orders/:id/comprobantes/:comprobanteId/reintentar`. Cuentas, impuesto y diarios se resuelven en Odoo por código/tipo y se pueden sobreescribir con las variables `ODOO_ACCOUNT_*`, `ODOO_TAX_ITBIS_SALE_ID` y `ODOO_JOURNAL_*_ID`.
 
+**Cómo saber que toda la contabilidad está procesada:** el Dashboard (`/admin`) muestra la tarjeta **Contabilidad → Odoo** con el estado global ("Contabilidad al día" o "N pendientes de sincronizar"), los contadores por estado (`pendiente`/`sincronizado`/`error`/`fallido`), la cobertura `facturas sincronizadas / órdenes pagadas`, las órdenes pagadas sin factura emitida y la tabla de comprobantes atascados con botón **Reintentar**. El mismo dato se expone en `GET /api/v1/contabilidad/resumen` (admin). La contabilidad está al día cuando no hay filas en `pendiente`/`error`/`fallido` y toda orden con pago `completed` (con base imponible > 0) tiene su `factura_venta` en `sincronizado`. El detalle de cada orden (`/admin/orders/:id`) lista sus comprobantes con su referencia de Odoo y permite reintentar los no sincronizados.
+
 ### Scripts de Odoo
 
 ```bash
@@ -757,6 +759,8 @@ El gateway reenvía las peticiones del frontend a cada microservicio mediante **
 | `/api/v1/orders/:id/deliver` | order-service:3002 | Marcar como entregada (admin) |
 | `/api/v1/orders/:id/comprobantes` | order-service:3002 | Listar los comprobantes contables de la orden (admin) |
 | `/api/v1/orders/:id/comprobantes/:comprobanteId/reintentar` | order-service:3002 | Reintentar la sincronización de un comprobante con Odoo (admin) |
+| `/api/v1/contabilidad/resumen` | order-service:3002 | Resumen global de contabilidad: conteos por estado/tipo, cobertura de facturas y atascados (admin) |
+| `/api/v1/contabilidad/comprobantes/:orderId/:comprobanteId/reintentar` | order-service:3002 | Reintentar un comprobante desde el panel (admin) |
 | `/api/v1/tracking/:code` | order-service:3002 | Seguimiento público por número de guía (`@Public` — sin sesión; sólo estado y fechas) |
 | `/api/v1/orders/export/csv` | order-service:3002 | Exportar órdenes a CSV — `tipo=ventas\|facturas\|todos` (admin) |
 | `/api/v1/coupons` | order-service:3002 | CRUD + validación de cupones |
