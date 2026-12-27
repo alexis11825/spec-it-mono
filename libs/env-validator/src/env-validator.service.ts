@@ -126,13 +126,18 @@ export class EnvValidatorService implements OnModuleInit {
         );
       }
 
-      // El QR estático del comercio necesita la cuenta/funding source asociada.
+      // El QR estático del comercio necesita la cuenta/funding source asociada o,
+      // si sólo se sirve el QR impreso, su contenido en ENZONA_STATIC_QR_VENDOR_ID.
       // Se exige solo si la función está activa para no romper despliegues que
       // aún no la usan.
-      if (process.env.ENZONA_STATIC_QR_ENABLED !== 'false' && !process.env.ENZONA_FUNDING_SOURCE_UUID) {
+      const tieneQrEstatico =
+        !!(process.env.ENZONA_FUNDING_SOURCE_UUID ?? '').trim() ||
+        !!(process.env.ENZONA_STATIC_QR_VENDOR_ID ?? '').trim();
+      if (process.env.ENZONA_STATIC_QR_ENABLED !== 'false' && !tieneQrEstatico) {
         throw new Error(
           'Variables de entorno faltantes para payment-service: ENZONA_FUNDING_SOURCE_UUID ' +
-          '(cuenta del comercio asociada al QR estático). Define ENZONA_STATIC_QR_ENABLED=false para desactivarlo.',
+          '(cuenta del comercio asociada al QR estático) o ENZONA_STATIC_QR_VENDOR_ID ' +
+          '(contenido del QR impreso). Define ENZONA_STATIC_QR_ENABLED=false para desactivarlo.',
         );
       }
 

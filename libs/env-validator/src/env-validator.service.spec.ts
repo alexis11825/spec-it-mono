@@ -176,6 +176,28 @@ describe('EnvValidatorService', () => {
         expect(() => service.onModuleInit()).not.toThrow();
       });
 
+      it('debe aceptar ENZONA_STATIC_QR_VENDOR_ID como alternativa a ENZONA_FUNDING_SOURCE_UUID', () => {
+        setPaymentBaseVars();
+        process.env.CONSUMER_KEY = 'key';
+        process.env.CONSUMER_SECRET = 'secret';
+        process.env.ENZONA_STATIC_QR_ENABLED = 'true';
+        delete process.env.ENZONA_FUNDING_SOURCE_UUID;
+        process.env.ENZONA_STATIC_QR_VENDOR_ID = '0424b00fca6c7a4d9e8bfe572490393c48';
+
+        expect(() => service.onModuleInit()).not.toThrow();
+      });
+
+      it('debe exigir funding source o vendor ID cuando el QR estático está activo', () => {
+        setPaymentBaseVars();
+        process.env.CONSUMER_KEY = 'key';
+        process.env.CONSUMER_SECRET = 'secret';
+        process.env.ENZONA_STATIC_QR_ENABLED = 'true';
+        delete process.env.ENZONA_FUNDING_SOURCE_UUID;
+        delete process.env.ENZONA_STATIC_QR_VENDOR_ID;
+
+        expect(() => service.onModuleInit()).toThrow(/ENZONA_STATIC_QR_VENDOR_ID/);
+      });
+
       it('debe listar todas las variables faltantes en el mensaje de error', () => {
         setPaymentBaseVars();
         process.env.ENZONA_USERNAME = 'user';

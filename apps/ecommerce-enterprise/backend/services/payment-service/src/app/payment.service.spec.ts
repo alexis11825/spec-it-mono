@@ -2769,10 +2769,28 @@ describe('PaymentService', () => {
       ).resolves.toMatchObject({ paymentId: 33, qrCode: 'qr-race', qrImageUrl: 'img' });
     });
 
-    it('convierte errores de configuración o guardado en 500', async () => {
+    it('propaga 503 con el detalle accionable si falta la configuración del QR estático', async () => {
+      delete process.env.ENZONA_FUNDING_SOURCE_UUID;
+      delete process.env.ENZONA_STATIC_QR_VENDOR_ID;
+
+      await expect(
+        service.crearPagoQRStatico({ orderId: 1, amount: 10 } as CrearPagoDto),
+      ).rejects.toThrow(ServiceUnavailableException);
+      await expect(
+        service.crearPagoQRStatico({ orderId: 1, amount: 10 } as CrearPagoDto),
+      ).rejects.toThrow(/ENZONA_STATIC_QR_VENDOR_ID/);
+    });
+
+    it('convierte errores inesperados en 500 incluyendo el detalle real', async () => {
+      process.env.ENZONA_STATIC_QR_VENDOR_ID = 'v';
+      mockPaymentRepo.save.mockRejectedValue(new Error('fallo de base de datos'));
+
       await expect(
         service.crearPagoQRStatico({ orderId: 1, amount: 10 } as CrearPagoDto),
       ).rejects.toThrow(InternalServerErrorException);
+      await expect(
+        service.crearPagoQRStatico({ orderId: 1, amount: 10 } as CrearPagoDto),
+      ).rejects.toThrow(/fallo de base de datos/);
     });
 
     it('invalida IDs de Odoo si falla el payment.transaction del QR estático', async () => {
