@@ -46,9 +46,40 @@ describe('PaymentPollingService', () => {
 
   it('debe estar definido', () => expect(service).toBeDefined());
 
+  describe('obtenerAntiguedadMs', () => {
+    it('debe calcular la antigüedad con NOW() de PostgreSQL', async () => {
+      const qb = {
+        select: jest.fn().mockReturnThis(),
+        addSelect: jest.fn().mockReturnThis(),
+        where: jest.fn().mockReturnThis(),
+        getRawMany: jest.fn().mockResolvedValue([{ id: 5, antiguedadMs: '1000' }]),
+      };
+      mockPaymentRepo.createQueryBuilder.mockReturnValueOnce(qb);
+
+      const mapa = await (service as any).obtenerAntiguedadMs([{ id: 5 }]);
+
+      expect(qb.addSelect).toHaveBeenCalledWith(
+        'EXTRACT(EPOCH FROM (NOW() - p.created_at)) * 1000',
+        'antiguedadMs',
+      );
+      expect(mapa.get(5)).toBe(1000);
+    });
+
+    it('no debe consultar la BD si no hay pagos', async () => {
+      mockPaymentRepo.createQueryBuilder.mockClear();
+      const mapa = await (service as any).obtenerAntiguedadMs([]);
+      expect(mapa.size).toBe(0);
+      expect(mockPaymentRepo.createQueryBuilder).not.toHaveBeenCalled();
+    });
+  });
+
   describe('verificarPagosPendientes', () => {
     beforeEach(() => {
       mockPaymentRepo.find.mockResolvedValue([]);
+      jest.spyOn(service as any, 'obtenerAntiguedadMs').mockImplementation(
+        async (pagos: Array<{ id: number; createdAt: Date }>) =>
+          new Map(pagos.map((pago) => [pago.id, Date.now() - pago.createdAt.getTime()])),
+      );
     });
 
     const pagoStuck = () => ({
@@ -215,6 +246,10 @@ describe('PaymentPollingService', () => {
     beforeEach(() => {
       mockVerification.verificarEstado.mockReset();
       mockVerification.finalizar.mockReset();
+      jest.spyOn(service as any, 'obtenerAntiguedadMs').mockImplementation(
+        async (pagos: Array<{ id: number; createdAt: Date }>) =>
+          new Map(pagos.map((pago) => [pago.id, Date.now() - pago.createdAt.getTime()])),
+      );
     });
 
     it('ignora pagos sin referencia de pago y los del QR estático', async () => {
@@ -293,6 +328,10 @@ describe('PaymentPollingService', () => {
     beforeEach(() => {
       mockVerification.verificarEstado.mockReset();
       mockVerification.finalizar.mockReset();
+      jest.spyOn(service as any, 'obtenerAntiguedadMs').mockImplementation(
+        async (pagos: Array<{ id: number; createdAt: Date }>) =>
+          new Map(pagos.map((pago) => [pago.id, Date.now() - pago.createdAt.getTime()])),
+      );
     });
 
     it('rechequea el pago en cada pasada de 2 min y lo finaliza si cambió', async () => {

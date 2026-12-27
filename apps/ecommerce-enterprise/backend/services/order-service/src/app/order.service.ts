@@ -1,7 +1,7 @@
 import { Injectable, Logger, NotFoundException, ConflictException, BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource, LessThan, In } from 'typeorm';
+import { Repository, DataSource, In } from 'typeorm';
 import { Cron } from '@nestjs/schedule';
 import { Order, OrderStatus } from './order.entity';
 import { OrderItem } from './order-item.entity';
@@ -859,19 +859,42 @@ export class OrderService {
    */
   @Cron('*/10 * * * *')
   async cancelarOrdenesEstancadas(): Promise<void> {
-    const hace30Min = new Date(Date.now() - 30 * 60 * 1000);
-    const estancadas = await this.orderRepo.find({
-      where: {
-        status: 'draft',
-        createdAt: LessThan(hace30Min),
-      },
-    });
+    // El corte se calcula con el reloj de PostgreSQL: `created_at` es un
+    // timestamp sin zona y la sesión de BD puede tener otra zona que el
+    // proceso Node. Comparar con un Date de JS desfasaba el corte y cancelaba
+    // órdenes recién creadas (orden #247: creada 10:24, cancelada 10:30).
+    const estancadas = await this.orderRepo
+      .createQueryBuilder('o')
+      .where('o.status = :status', { status: 'draft' })
+      .andWhere("o.created_at < NOW() - INTERVAL '30 minutes'")
+      .getMany();
 
     if (estancadas.length === 0) return;
 
-    this.logger.warn(`Se encontraron ${estancadas.length} orden(es) estancadas en draft — cancelando...`);
+    // Nunca se cancela una orden con pago completado: el dinero ya fue cobrado.
+    // Un evento perdido (p. ej. caída de Redis) no debe convertir una orden
+    // pagada en cancelada; queda para reactivación manual.
+    const ids = estancadas.map((orden) => orden.id);
+    const filasPagos: Array<{ order_id: number }> = await this.dataSource.query(
+      "SELECT DISTINCT order_id FROM payments WHERE order_id = ANY($1::int[]) AND status = 'completed'",
+      [ids],
+    );
+    const conPagoCompletado = new Set((filasPagos ?? []).map((fila) => Number(fila.order_id)));
+    const cancelables = estancadas.filter((orden) => !conPagoCompletado.has(orden.id));
 
     for (const orden of estancadas) {
+      if (conPagoCompletado.has(orden.id)) {
+        this.logger.warn(
+          `Orden #${orden.id} estancada en draft pero con pago completado — NO se cancela; requiere reactivación`,
+        );
+      }
+    }
+
+    if (cancelables.length === 0) return;
+
+    this.logger.warn(`Se encontraron ${cancelables.length} orden(es) estancadas en draft — cancelando...`);
+
+    for (const orden of cancelables) {
       try {
         await this.actualizarEstado(orden.id, 'cancelled', {
           canal: EventChannels.ORDER_CANCELLED,
