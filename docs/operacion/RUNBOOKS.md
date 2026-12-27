@@ -21,6 +21,7 @@ Contexto adicional:
 - [Backup y restauración](./BACKUP_RESTORE.md) — restauración verificada y registro de pruebas.
 - [Conciliación EnZona](./CONCILIACION_ENZONA.md) — cuadre de pagos.
 - [Problemas comunes](./PROBLEMAS_COMUNES.md) — catálogo de síntomas, causas y soluciones por dominio, con los casos ya vividos en este proyecto.
+- [Problemas comunes de clientes](./PROBLEMAS_COMUNES_CLIENTES.md) — el mismo catálogo desde la perspectiva de soporte y reclamaciones: qué dice el cliente, qué hacer en primera línea y cuándo escalar.
 
 ## Reglas generales
 

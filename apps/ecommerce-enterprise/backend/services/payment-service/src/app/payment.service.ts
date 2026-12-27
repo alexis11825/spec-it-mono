@@ -1,4 +1,4 @@
-import { Injectable, Logger, InternalServerErrorException, NotFoundException, BadRequestException, ConflictException, BadGatewayException, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
+import { Injectable, Logger, InternalServerErrorException, NotFoundException, BadRequestException, ConflictException, BadGatewayException, ServiceUnavailableException, UnauthorizedException, HttpException } from '@nestjs/common';
 import * as crypto from 'crypto';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -2213,8 +2213,15 @@ export class PaymentService {
         status: pago.status,
       };
     } catch (error) {
-      this.logger.error('Error al crear pago QR estático', error);
-      throw new InternalServerErrorException('No se pudo crear el pago con el QR estático');
+      if (error instanceof HttpException) {
+        this.logger.error(`Error al crear pago QR estático: ${error.message}`, error);
+        throw error;
+      }
+      const detalle = error instanceof Error ? error.message : 'error desconocido';
+      this.logger.error(`Error al crear pago QR estático: ${detalle}`, error);
+      throw new InternalServerErrorException(
+        `No se pudo crear el pago con el QR estático: ${detalle}`,
+      );
     }
   }
 
