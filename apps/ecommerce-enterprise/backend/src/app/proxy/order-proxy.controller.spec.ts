@@ -367,4 +367,20 @@ describe('OrderProxyController', () => {
       );
     });
   });
+
+  describe('comprobantes contables', () => {
+    it('debe listar los comprobantes de la orden', async () => {
+      await controller.listarComprobantes('12');
+      expect(proxyService.forward).toHaveBeenCalledWith('orders', 'orders/12/comprobantes', 'GET');
+    });
+
+    it('debe reintentar la sincronización de un comprobante', async () => {
+      await controller.reintentarComprobante('12', '7');
+      expect(proxyService.forward).toHaveBeenCalledWith(
+        'orders',
+        'orders/12/comprobantes/7/reintentar',
+        'POST',
+      );
+    });
+  });
 });

@@ -75,6 +75,40 @@ describe('OdooService', () => {
     }));
   });
 
+  it('createRecord con contexto envía kwargs.context en execute_kw', async () => {
+    mockAxiosInstance.post.mockResolvedValueOnce({ data: { result: 99, error: null } }); // Auth
+    mockAxiosInstance.post.mockResolvedValueOnce({ data: { result: 456, error: null } }); // Create
+
+    await service.onModuleInit();
+    const context = { active_model: 'account.move', active_ids: [10] };
+    const result = await service.createRecord('account.payment.register', { amount: 100 }, context);
+
+    expect(result).toEqual({ id: 456 });
+    expect(mockAxiosInstance.post).toHaveBeenLastCalledWith('/jsonrpc', expect.objectContaining({
+      params: expect.objectContaining({
+        method: 'execute_kw',
+        args: ['test_db', 99, 'api_key_123', 'account.payment.register', 'create', [{ amount: 100 }], { context }],
+      }),
+    }));
+  });
+
+  it('executeMethod fusiona el contexto en kwargs', async () => {
+    mockAxiosInstance.post.mockResolvedValueOnce({ data: { result: 99, error: null } }); // Auth
+    mockAxiosInstance.post.mockResolvedValueOnce({ data: { result: true, error: null } });
+
+    await service.onModuleInit();
+    const context = { active_model: 'account.move', active_ids: [10] };
+    const result = await service.executeMethod('account.move.reversal', 'refund_moves', [5], { foo: 1 }, context);
+
+    expect(result).toBe(true);
+    expect(mockAxiosInstance.post).toHaveBeenLastCalledWith('/jsonrpc', expect.objectContaining({
+      params: expect.objectContaining({
+        method: 'execute_kw',
+        args: ['test_db', 99, 'api_key_123', 'account.move.reversal', 'refund_moves', [5], { foo: 1, context }],
+      }),
+    }));
+  });
+
   it('searchRead debería retornar un array de resultados', async () => {
     mockAxiosInstance.post.mockResolvedValueOnce({ data: { result: 99, error: null } }); // Auth
     mockAxiosInstance.post.mockResolvedValueOnce({ data: { result: [{ id: 1, name: 'Product 1' }], error: null } });
