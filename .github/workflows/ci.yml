@@ -13,6 +13,10 @@ on:
         description: 'Ambiente de deploy (staging o production)'
         required: false
         default: ''
+      smoke_url:
+        description: 'URL base pública (sin /api/v1) para el smoke E2E remoto; vacío = no ejecutar'
+        required: false
+        default: ''
 
 env:
   NODE_VERSION: '24'
@@ -485,6 +489,10 @@ jobs:
           output: 'trivy-${{ matrix.service }}.sarif'
           exit-code: '1'
           severity: 'CRITICAL'
+          # node_modules de la imagen es la instalación del yarn.lock del repo, ya
+          # auditada por el job Dependency Audit (yarn audit --level critical).
+          # Aquí se custodian SO, binarios y secretos de la imagen.
+          skip-dirs: 'app/node_modules'
       - name: Upload Trivy scan results
         uses: github/codeql-action/upload-sarif@v4
         if: always()
@@ -640,3 +648,25 @@ jobs:
             docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.production pull
             docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.production up -d --remove-orphans
             docker system prune -f
+
+  # ─────────────── Smoke E2E Remoto ───────────────
+  # Se dispara a mano con workflow_dispatch indicando smoke_url (p. ej. un túnel
+  # público al gateway local). No depende de deploy-staging ni de environment.
+  smoke-remoto:
+    name: Smoke E2E Remoto
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.smoke_url != ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - name: Smoke E2E (URL remota)
+        run: yarn smoke:e2e
+        env:
+          SMOKE_BASE_URL: ${{ github.event.inputs.smoke_url }}
+          SMOKE_EMAIL: ${{ secrets.SMOKE_EMAIL }}
+          SMOKE_PASSWORD: ${{ secrets.SMOKE_PASSWORD }}
+          SMOKE_TIMEOUT_MS: '45000'

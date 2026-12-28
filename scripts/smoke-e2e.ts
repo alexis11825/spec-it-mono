@@ -83,14 +83,30 @@ async function request<T = unknown>(method: string, url: string, opts: RequestOp
   }
   if (cookies.size > 0) headers.Cookie = cookieHeader();
 
-  const res = await fetch(url, {
-    method,
-    headers,
-    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-  });
+  // Un túnel o proxy puede cerrar una conexión keep-alive ociosa (fetch falla al
+  // instante con «fetch failed»). Se reintenta la petición completa: las lecturas
+  // son idempotentes y las escrituras llevan x-idempotency-key.
+  let res: Response | null = null;
+  let text = '';
+  let lastErr: unknown;
+  for (let intento = 0; intento < 3; intento++) {
+    try {
+      res = await fetch(url, {
+        method,
+        headers,
+        body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+      });
+      text = await res.text();
+      break;
+    } catch (err) {
+      res = null;
+      lastErr = err;
+      if (intento < 2) await sleep(400 * (intento + 1));
+    }
+  }
+  if (!res) throw lastErr;
   captureCookies(res);
 
-  const text = await res.text();
   let data: unknown = null;
   try {
     data = text ? JSON.parse(text) : null;
