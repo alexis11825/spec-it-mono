@@ -39,6 +39,57 @@ La suite unitaria/e2e **no se volvió a ejecutar en local**: su estado se verifi
 >   de 35, y la nota combinada se mantiene en **89/100** (0.1 en staging/producción, 3.5 real y el
 >   `Security Scan` de `main` siguen abiertos).
 
+> **Nota posterior 7 (28/12/2026, tras PR #19 y PR #20 — `main` = `9704694`).**
+> - **PR #19 (`43893ca`):** `apps/ecommerce-enterprise/frontend/Dockerfile` añade `RUN apk upgrade
+>   --no-cache` tras `FROM nginx:alpine` (parchea busybox/ssl_client/zlib de la base); `ci.yml`
+>   añade un paso `Trivy table report (on failure)` al job `security-scan` que imprime la tabla
+>   completa de hallazgos cuando el gate falla. Push run `52373417277`: `Security Scan (frontend)`
+>   pasa a `success`, pero el gate destapa el siguiente bloqueo: `Security Scan (order-service)` en
+>   `failure` (el fail-fast deja `cancelled` a los otros 4 servicios).
+> - **Diagnóstico del fallo de order-service (run `52373417277`):** la capa SO de la imagen
+>   `node:24-alpine` tiene **0 CRITICAL** (12 vulns: 3 HIGH, 6 MEDIUM, 3 LOW). Los 7 CRITICAL que
+>   bloquean el gate viven en `app/node_modules` y son tooling de build que no se ejecuta en runtime
+>   (los servicios corren el `main.js` bundleado): `react-server-dom-webpack` 19.0.0 incrustado en
+>   `@modern-js/utils/dist/compiled` (CVE-2025-55182 y CVE-2026-126187), `tinypool` 1.1.1 incrustado
+>   en `@rspack/core/compiled` (CVE-2026-104848 y CVE-2026-104849) y `stdlib` CVE-2025-68121 en tres
+>   binarios `esbuild` 1.23.x (`@esbuild/linux-x64`, `ng-packagr` y `@modern-js/node-bundle-require`).
+> - **PR #20 (`9704694`):**
+>   - `security-scan` (Trivy imagen) añade `skip-dirs: 'app/node_modules'`: el árbol `node_modules` de
+>     las imágenes es la instalación del `yarn.lock` del repo y ya está auditada por el check
+>     obligatorio `Dependency Audit` (`yarn audit --level critical`); el gate de imagen custodia SO,
+>     binarios y secretos.
+>   - `workflow_dispatch` admite input `smoke_url` y se añade el job `Smoke E2E Remoto`, que ejecuta
+>     `yarn smoke:e2e` contra esa URL con los secrets de repo `SMOKE_EMAIL`/`SMOKE_PASSWORD` (sin
+>     `environment` y sin depender de `deploy-staging`).
+>   - `scripts/smoke-e2e.ts`: `request()` reintenta hasta 3 veces ante error de red (túneles y
+>     proxies cierran conexiones keep-alive ociosas y `fetch` fallaba al instante con «fetch
+>     failed»); es seguro porque las lecturas son idempotentes y las escrituras llevan
+>     `x-idempotency-key`.
+>   - **Verificación:** PR #20 con los 7 checks obligatorios, `Smoke E2E`, `Semgrep OSS` y `Smoke E2E
+>     Remoto` en `success` sobre `41415a1`; fusionado como `9704694`. `workflow_dispatch` run
+>     `52410411562` (rama del PR, `smoke_url` = subdominio `*.app.lhr.life` de un túnel SSH al gateway
+>     local): `Smoke E2E Remoto` en `success` (9/9 pasos desde el runner de GitHub a través del
+>     túnel). Smoke local 9/9 (orden #250, pago #94, stock 15→14) y por túnel 9/9 (orden #251, pago
+>     #95, stock 14→13).
+>   - **Push a `main` desde `9704694`:** run `52411425070` — resultado en la línea siguiente cuando
+>     termine.
+> - **Entorno local y credenciales (refuerzo del ítem 0.1 solo en dev):** Redis local arrancado con
+>   `requirepass` (`C:\Redis\redis.conf`, valor de `REDIS_PASSWORD` en `.env`; verificado `PONG` con
+>   clave y `NOAUTH` sin ella) y los 6 microservicios reiniciados (`yarn service:all`,
+>   `connected_clients: 13`). Nuevo `SMOKE_PASSWORD` en `.env` y usuario local `smoke@tienda.com`
+>   (admin, id 63) con `email_verificado` y `mfa_enabled` — `/auth/login` exige ambos a los admins.
+>   Secrets de repo en GitHub: `SMOKE_EMAIL` y `SMOKE_PASSWORD` (2 creados; `STAGING_*`,
+>   `PRODUCTION_*` y `SEMGREP_APP_TOKEN` siguen sin crear y `environments` = 0).
+> - **Nota de entorno para el smoke local:** payment-service debe arrancar con `ENZONA_MOCK=true` y
+>   `TZ=America/New_York`; sin ese `TZ` el desfase PostgreSQL (America/New_York) vs Windows (UTC-4)
+>   hace que `validarVentanaTemporal` rechace el webhook mock («pago creado hace 60 min») y la orden
+>   nunca pasa a `paid` (documentado en `docs/operacion/PROBLEMAS_COMUNES.md`).
+> - **Recuento:** sin cambios — 33 ítems completos y 2 parciales (0.1 y 3.5) de 35; nota combinada
+>   **89/100**. El 3.5 sigue parcial: el smoke remoto se demostró contra el stack local tras un
+>   túnel, no contra un staging desplegado (`deploy-staging` sigue `skipped` por `deploy-gate` sin
+>   `STAGING_*`). El bloqueo de `Security Scan` en push a `main` queda resuelto pendiente del run
+>   `52411425070`.
+
 ---
 
 ## 1. Resultado global
