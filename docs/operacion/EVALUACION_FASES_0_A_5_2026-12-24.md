@@ -71,8 +71,27 @@ La suite unitaria/e2e **no se volvió a ejecutar en local**: su estado se verifi
 >     local): `Smoke E2E Remoto` en `success` (9/9 pasos desde el runner de GitHub a través del
 >     túnel). Smoke local 9/9 (orden #250, pago #94, stock 15→14) y por túnel 9/9 (orden #251, pago
 >     #95, stock 14→13).
->   - **Push a `main` desde `9704694`:** run `52411425070` — resultado en la línea siguiente cuando
->     termine.
+>   - **Push a `main` desde `9704694` (run `52411425070`):** `Security Scan (frontend)` volvió a pasar,
+>     pero `Security Scan (order-service)` falló otra vez: el `skip-dirs: app/node_modules` del PR #20
+>     no coincidió con las rutas del rootfs (los totales del scan quedaron idénticos: 855/66/71/66 con
+>     CRITICAL 4+1+1+1). En scans de imagen Trivy espera rutas con prefijo (`/app/...`, `./app/...`) o
+>     globs doublestar (`**/node_modules`).
+>   - **PR #22 (`b11e95d`):** gate Trivy de imagen con `vuln-type: 'os'` (solo paquetes del SO y
+>     secretos; el árbol npm sale del `yarn.lock` y lo audita Dependency Audit) y
+>     `skip-dirs: '/app/node_modules,./app/node_modules,app/node_modules,**/node_modules'`. Su push run
+>     `52415320946` falló en **`Security Scan (notification-service)`** (fail-fast; el resto `cancelled`).
+>   - **Causa raíz de todos los fallos de `Security Scan`:** el log del job muestra `Building SARIF
+>     report with all severities` — con `format: sarif`, `trivy-action` ignora `severity` por defecto
+>     (`limit-severities-for-sarif: false`) y exporta **todas** las severidades, así que `exit-code: 1`
+>     saltaba con cualquier hallazgo (LOW/MEDIUM/HIGH de Alpine incluidos). Eso explica por qué el gate
+>     «CRITICAL» fallaba en imágenes sin ningún CRITICAL (frontend antes del PR #19, order-service en
+>     #19/#20/#22 y notification-service en `52415320946`).
+>   - **PR #23 (`f1ac2a2`):** añade `limit-severities-for-sarif: 'true'` al paso `Scan ${{ matrix.service }}`
+>     (el filtro `severity: CRITICAL` pasa a aplicar también al SARIF y al código de salida). Con
+>     `vuln-type: 'os'` el gate queda en CRITICAL de paquetes del SO + secretos: Alpine 3.25.1 de
+>     `node:24-alpine` tiene 0 CRITICAL (12 vulns: 3 HIGH, 6 MEDIUM, 3 LOW). **Push a `main` desde
+>     `f1ac2a2`:** run `52419371259` → **`success`** (los 7 legs `Security Scan` en verde,
+>     Docker 7/7 y todos los checks obligatorios).
 > - **Entorno local y credenciales (refuerzo del ítem 0.1 solo en dev):** Redis local arrancado con
 >   `requirepass` (`C:\Redis\redis.conf`, valor de `REDIS_PASSWORD` en `.env`; verificado `PONG` con
 >   clave y `NOAUTH` sin ella) y los 6 microservicios reiniciados (`yarn service:all`,
@@ -87,8 +106,8 @@ La suite unitaria/e2e **no se volvió a ejecutar en local**: su estado se verifi
 > - **Recuento:** sin cambios — 33 ítems completos y 2 parciales (0.1 y 3.5) de 35; nota combinada
 >   **89/100**. El 3.5 sigue parcial: el smoke remoto se demostró contra el stack local tras un
 >   túnel, no contra un staging desplegado (`deploy-staging` sigue `skipped` por `deploy-gate` sin
->   `STAGING_*`). El bloqueo de `Security Scan` en push a `main` queda resuelto pendiente del run
->   `52411425070`.
+>   `STAGING_*`). El bloqueo de `Security Scan` en push a `main` queda resuelto con el run
+>   `52419371259` en `success` (los 7 `Security Scan` en verde).
 
 ---
 
