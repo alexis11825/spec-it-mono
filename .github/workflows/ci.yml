@@ -489,6 +489,11 @@ jobs:
           output: 'trivy-${{ matrix.service }}.sarif'
           exit-code: '1'
           severity: 'CRITICAL'
+          # Por defecto (false) el action ignora `severity` cuando format es sarif y
+          # exporta TODAS las severidades, asi que exit-code 1 saltaba con cualquier
+          # hallazgo (causa real de los fallos previos de Security Scan). Con true
+          # el filtro CRITICAL aplica tambien al SARIF y al codigo de salida.
+          limit-severities-for-sarif: 'true'
           # Gate de imagen: solo vulnerabilidades de paquetes del SO (alpine) y
           # secretos. Las dependencias npm (node_modules) salen del yarn.lock del
           # repo y las audita el job Dependency Audit (yarn audit --level critical);
