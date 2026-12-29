@@ -39,7 +39,7 @@ La suite unitaria/e2e **no se volvió a ejecutar en local**: su estado se verifi
 >   de 35, y la nota combinada se mantiene en **89/100** (0.1 en staging/producción, 3.5 real y el
 >   `Security Scan` de `main` siguen abiertos).
 
-> **Nota posterior 7 (28/12/2026, tras PR #19 y PR #20 — `main` = `9704694`).**
+> **Nota posterior 7 (28/12/2026, tras PR #19 a #23 — `main` = `f1ac2a2`).**
 > - **PR #19 (`43893ca`):** `apps/ecommerce-enterprise/frontend/Dockerfile` añade `RUN apk upgrade
 >   --no-cache` tras `FROM nginx:alpine` (parchea busybox/ssl_client/zlib de la base); `ci.yml`
 >   añade un paso `Trivy table report (on failure)` al job `security-scan` que imprime la tabla
