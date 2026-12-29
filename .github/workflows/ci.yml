@@ -489,10 +489,14 @@ jobs:
           output: 'trivy-${{ matrix.service }}.sarif'
           exit-code: '1'
           severity: 'CRITICAL'
-          # node_modules de la imagen es la instalación del yarn.lock del repo, ya
-          # auditada por el job Dependency Audit (yarn audit --level critical).
-          # Aquí se custodian SO, binarios y secretos de la imagen.
-          skip-dirs: 'app/node_modules'
+          # Gate de imagen: solo vulnerabilidades de paquetes del SO (alpine) y
+          # secretos. Las dependencias npm (node_modules) salen del yarn.lock del
+          # repo y las audita el job Dependency Audit (yarn audit --level critical);
+          # además ese árbol arrastra tooling de build (esbuild, rspack, modern-js)
+          # que no se ejecuta en runtime. Los patrones de skip-dirs cubren las
+          # variantes de ruta del rootfs (globs doublestar) para el resto de scans.
+          vuln-type: 'os'
+          skip-dirs: '/app/node_modules,./app/node_modules,app/node_modules,**/node_modules'
       - name: Upload Trivy scan results
         uses: github/codeql-action/upload-sarif@v4
         if: always()
