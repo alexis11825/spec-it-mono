@@ -861,6 +861,63 @@ describe('OrderService', () => {
     });
   });
 
+  describe('cancelarOrdenesEstancadas', () => {
+    const crearMockQbEstancadas = (ordenes: Array<{ id: number }>) => ({
+      where: jest.fn().mockReturnThis(),
+      andWhere: jest.fn().mockReturnThis(),
+      getMany: jest.fn().mockResolvedValue(ordenes),
+    });
+
+    it('debería usar el reloj de PostgreSQL y no cancelar órdenes con pago completado', async () => {
+      const ordenes = [{ id: 246 }, { id: 247 }];
+      const qb = crearMockQbEstancadas(ordenes);
+      mockOrderRepo.createQueryBuilder.mockReturnValue(qb);
+      mockDataSource.query.mockResolvedValueOnce([{ order_id: 247 }]);
+      const actualizarEstado = jest
+        .spyOn(service, 'actualizarEstado')
+        .mockResolvedValue({} as any);
+
+      await service.cancelarOrdenesEstancadas();
+
+      expect(qb.where).toHaveBeenCalledWith('o.status = :status', { status: 'draft' });
+      expect(qb.andWhere).toHaveBeenCalledWith(
+        "o.created_at < NOW() - INTERVAL '30 minutes'",
+      );
+      expect(mockDataSource.query).toHaveBeenCalledWith(
+        expect.stringContaining('payments'),
+        [[246, 247]],
+      );
+      expect(actualizarEstado).toHaveBeenCalledTimes(1);
+      expect(actualizarEstado).toHaveBeenCalledWith(
+        246,
+        'cancelled',
+        expect.objectContaining({ canal: 'order.cancelled' }),
+      );
+    });
+
+    it('no debería consultar pagos ni cancelar si no hay órdenes estancadas', async () => {
+      const qb = crearMockQbEstancadas([]);
+      mockOrderRepo.createQueryBuilder.mockReturnValue(qb);
+      const actualizarEstado = jest.spyOn(service, 'actualizarEstado');
+
+      await service.cancelarOrdenesEstancadas();
+
+      expect(mockDataSource.query).not.toHaveBeenCalled();
+      expect(actualizarEstado).not.toHaveBeenCalled();
+    });
+
+    it('no debería cancelar ninguna orden si todas tienen pago completado', async () => {
+      const qb = crearMockQbEstancadas([{ id: 247 }]);
+      mockOrderRepo.createQueryBuilder.mockReturnValue(qb);
+      mockDataSource.query.mockResolvedValueOnce([{ order_id: 247 }]);
+      const actualizarEstado = jest.spyOn(service, 'actualizarEstado');
+
+      await service.cancelarOrdenesEstancadas();
+
+      expect(actualizarEstado).not.toHaveBeenCalled();
+    });
+  });
+
   describe('entregarOrden', () => {
     it('debería pasar una orden shipped a delivered', async () => {
       const orden = { id: 4, status: 'shipped', userId: 9, trackingNumber: 'CUP-9' };

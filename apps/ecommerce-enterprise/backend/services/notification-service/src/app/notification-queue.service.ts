@@ -200,6 +200,18 @@ export class NotificationQueueService implements OnModuleInit, OnModuleDestroy {
         dedupKey: `order_paid:${payload.orderId}`,
       });
     }
+
+    // Confirmación al cliente: un solo correo por orden (la dedupKey protege
+    // contra webhooks/polling duplicados) y se respeta la preferencia del usuario.
+    if (payload.email && payload.notificacionesEmail !== false) {
+      this.encolarNotificacion({
+        tipo: 'email',
+        destinatario: payload.email,
+        asunto: `Pago confirmado — orden #${payload.orderId}`,
+        cuerpo: `Tu pago fue procesado exitosamente. Orden #${payload.orderId}.`,
+        dedupKey: `order_paid_email:${payload.orderId}`,
+      });
+    }
   }
 
   /**

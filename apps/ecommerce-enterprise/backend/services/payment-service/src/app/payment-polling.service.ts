@@ -58,14 +58,24 @@ export class PaymentPollingService {
    */
   @Cron('*/2 * * * *')
   async verificarPagosPendientes(): Promise<void> {
-    const cutoff10 = new Date(Date.now() - PENDING_TIMEOUT_MS);
-    const cutoff60 = new Date(Date.now() - FAILED_TIMEOUT_MS);
-
     const pagosStuck = await this.paymentRepo.find({
       where: {
         status: In(['pending', 'pending_verification'] as PaymentStatus[]),
       },
     });
+    if (pagosStuck.length === 0) return;
+
+    // La antigüedad se calcula en PostgreSQL: `created_at` es timestamp sin
+    // zona y la zona de la sesión de BD puede no coincidir con la del proceso
+    // Node. Comparar contra un Date de JS marcó failed el pago #90 a los 53 s
+    // de crearse con origen `polling_60min_failed`.
+    const pendientes = pagosStuck.filter(
+      (pago) =>
+        pago.status === 'pending' &&
+        (pago.enzonaTransactionId || pago.qrCode) &&
+        pago.method !== 'enzona_qr_statico',
+    );
+    const antiguedadPorPago = await this.obtenerAntiguedadMs(pendientes);
 
     for (const pago of pagosStuck) {
       if (!pago.enzonaTransactionId && !pago.qrCode) continue;
@@ -93,8 +103,11 @@ export class PaymentPollingService {
         continue;
       }
 
+      const antiguedadMs = antiguedadPorPago.get(pago.id);
+      if (antiguedadMs === undefined) continue;
+
       // Si es mayor a 60 min, decidir si marcar failed o pending_verification
-      if (pago.createdAt < cutoff60) {
+      if (antiguedadMs > FAILED_TIMEOUT_MS) {
         try {
           const nuevoStatus = await this.verificationService.verificarEstado(pago);
           if (nuevoStatus === null) {
@@ -125,7 +138,7 @@ export class PaymentPollingService {
       }
 
       // Si es mayor a 10 min pero menor a 60 min, solo verificar (sin finalizar si null)
-      if (pago.createdAt < cutoff10) {
+      if (antiguedadMs > PENDING_TIMEOUT_MS) {
         try {
           const nuevoStatus = await this.verificationService.verificarEstado(pago);
           if (nuevoStatus && nuevoStatus !== pago.status) {
@@ -141,6 +154,22 @@ export class PaymentPollingService {
         }
       }
     }
+  }
+
+  /** Antigüedad en milisegundos de cada pago, calculada por PostgreSQL. */
+  private async obtenerAntiguedadMs(pagos: Payment[]): Promise<Map<number, number>> {
+    const ids = pagos.map((pago) => pago.id);
+    if (ids.length === 0) return new Map();
+    const filas: Array<{ id: number; antiguedadMs: string | number }> =
+      await this.paymentRepo
+        .createQueryBuilder('p')
+        .select('p.id', 'id')
+        .addSelect('EXTRACT(EPOCH FROM (NOW() - p.created_at)) * 1000', 'antiguedadMs')
+        .where('p.id IN (:...ids)', { ids })
+        .getRawMany();
+    return new Map(
+      (filas ?? []).map((fila) => [Number(fila.id), Number(fila.antiguedadMs)]),
+    );
   }
 
   /**

@@ -1,7 +1,7 @@
 # Reevaluación del plan de mejora — Fases 0 a 5 (tercera revisión)
 
 **Fecha de la evaluación:** 24 de diciembre de 2026
-**Última actualización:** 24 de diciembre de 2026, tras los PR #11 y #12 (`main` = `ddbf8bd`)
+**Última actualización:** 28 de diciembre de 2026, tras los PR #19 a #23 (`main` = `f1ac2a2`)
 **Plan de referencia:** [`PLAN_MEJORA_ECOMMERCE_ENTERPRISE.md`](./PLAN_MEJORA_ECOMMERCE_ENTERPRISE.md) (16/12/2026)
 **Evaluación anterior:** [`EVALUACION_FASES_0_A_5_2026-12-22.md`](./EVALUACION_FASES_0_A_5_2026-12-22.md) (85/100)
 **Método:** contraste ítem por ítem contra el plan, con verificación directa del repositorio
@@ -39,7 +39,49 @@ La suite unitaria/e2e **no se volvió a ejecutar en local**: su estado se verifi
 >   de 35, y la nota combinada se mantiene en **89/100** (0.1 en staging/producción, 3.5 real y el
 >   `Security Scan` de `main` siguen abiertos).
 
-> **Nota posterior 7 (28/12/2026, tras PR #19 a #23 — `main` = `f1ac2a2`).**
+> **Nota posterior 7 (27/12/2026, tras PR #13 a #18 — `main` = `b9c3d52`).**
+> - **PR #13 (`d67a6a9`, `be38a7e`):** catálogo de problemas comunes con causas y soluciones
+>   (`docs/operacion/PROBLEMAS_COMUNES.md`, 544 líneas).
+> - **PR #14 (`9a421dc`; `762b849`, `2b4b27c`, `d13c402`):** pago con QR estático sin webhook —
+>   detección del QR pagado y conciliación con `GET /payments` (el cron de 2 min también rechequea
+>   `pending_verification`), envío de `X-Idempotency-Key` en la creación del pago, propagación del
+>   error real de EnZona/QR y tests de payment-service.
+> - **PR #15 (`26f3371`, `1327d14`):** `plan-contable-cuba/l10n_cu` migrado al formato de Odoo 18
+>   (plantilla `cu`, 36 cuentas, ITBIS 10% venta/compra) y `setup-odoo18-linux.sh` con
+>   `INSTALACION_ODOO18_LINUX.md` y `LEEME.md`. En la base Odoo local `odoo` quedaron instalados los
+>   29 módulos OCA y `l10n_cu`, con la plantilla `cu` aplicada a la empresa 1.
+> - **PR #16 (`20b0e36`; `a6c9652`, `bf27520`):** el QR estático propaga el error real y acepta
+>   `ENZONA_STATIC_QR_VENDOR_ID`; se añaden `FLUJO_QR_ESTATICO.md`, `PLAN_QR_ESTATICO_SIN_QRAPI.md`,
+>   `ENZONA_PAYMENT_FLOW_DEBUG.md` y `PROBLEMAS_COMUNES_CLIENTES.md` (1 545 líneas), enlazados desde
+>   `docs/README.md` y `RUNBOOKS.md`, y se incorpora la actualización de esta evaluación con los
+>   PR #11 y #12 (nota posterior 6).
+> - **PR #17 (`16a26a4`; `fee39be`, `adc9a6b`):** comprobantes contables del ecommerce en Odoo por
+>   JSON-RPC — tabla `comprobantes_contables` (migración `1785950000000`), `ContabilidadSyncService`
+>   (consumer group `contabilidad-sync` sobre `payment.completed`/`payment.refunded`; factura de venta
+>   con ITBIS 10% por encima del precio neto, cobro, ingreso de envío a 7900, costo de venta
+>   5100/1300, nota de crédito y reversos; cron de reintento cada 5 min hasta 5 intentos), endpoints
+>   `GET /orders/:id/comprobantes` y `POST /orders/:id/comprobantes/:comprobanteId/reintentar`, y
+>   specs del servicio y controlador. `adc9a6b` amplía la cobertura de ramas y trata `ODOO_ITBIS_RATE`
+>   vacío como 10.
+> - **PR #18 (`b9c3d52`; `fb158f6`):** visibilidad global de la contabilidad — `GET
+>   /api/v1/contabilidad/resumen` en order-service (`resumen()` con conteos por estado/tipo,
+>   cobertura de facturas sobre órdenes pagadas, órdenes pagadas sin factura, hasta 50 comprobantes
+>   atascados y última sincronización), proxy del gateway con permisos `pedidos`, tarjeta
+>   «Contabilidad → Odoo» en el Dashboard admin (estado al día / pendientes, contadores, cobertura y
+>   reintento desde la tabla), sección «Comprobantes contables» en el detalle de orden, i18n, README
+>   y tests de servicio, proxies, Dashboard y detalle.
+> - **Verificación:** los PR #15–#18 tienen los 7 checks obligatorios (`Dependency Audit`, `Lint`,
+>   `SAST Scan`, `Test`, `E2E Tests`, `Build`, `Smoke E2E`) en `success` y se fusionaron como
+>   `26f3371`, `20b0e36`, `16a26a4` y `b9c3d52`. En local pasaron `lint` y `build` de
+>   `order-service`, `ecommerce-backend` y `ecommerce-frontend`; tras reiniciar el stack,
+>   `GET /api/v1/contabilidad/resumen` responde 401 sin sesión (ruta registrada).
+> - **Repositorio:** `git ls-files` → **1 964 archivos versionados**; `main` = `origin/main` =
+>   `b9c3d52`; `feat/contabilidad-comprobantes-odoo` borrada en local y remoto; sin PR abiertos.
+> - **Sin cambio en el recuento ni en la nota:** siguen 33 ítems completos y 2 parciales (0.1 y 3.5)
+>   de 35, y la nota combinada se mantiene en **89/100**. La contabilidad en Odoo y el catálogo de
+>   soporte son funcionalidad y documentación nuevas, no ítems del plan; 0.1, 3.5 real y el
+>   `Security Scan` del pipeline de `main` siguen abiertos.
+> **Nota posterior 8 (28/12/2026, tras PR #19 a #23 — `main` = `f1ac2a2`).**
 > - **PR #19 (`43893ca`):** `apps/ecommerce-enterprise/frontend/Dockerfile` añade `RUN apk upgrade
 >   --no-cache` tras `FROM nginx:alpine` (parchea busybox/ssl_client/zlib de la base); `ci.yml`
 >   añade un paso `Trivy table report (on failure)` al job `security-scan` que imprime la tabla

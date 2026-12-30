@@ -1525,7 +1525,7 @@ flowchart LR
 | inventory-service | 3004 | custom (Dockerfile) | Inventario + Odoo stock |
 | notification-service | 3005 | custom (Dockerfile) | Notificaciones multi-canal |
 | gateway | 3000 | custom (Dockerfile) | API Gateway NestJS |
-| frontend | 4200→80 | custom (Dockerfile) | Angular + Nginx |
+| frontend | 4200→8080 | custom (Dockerfile) | Angular + Nginx |
 | backup | — | postgres:15-alpine | Backup automático cada 6h (pg_dump + Redis BGSAVE + Odoo zip) |
 
 ### Comandos

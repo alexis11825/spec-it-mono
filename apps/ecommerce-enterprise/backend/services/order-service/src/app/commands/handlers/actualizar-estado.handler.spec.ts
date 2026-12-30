@@ -59,7 +59,24 @@ describe('ActualizarEstadoHandler', () => {
         userId: 5,
         email: 'cliente@test.cu',
         nombre: 'Cliente',
+        notificacionesEmail: true,
       });
+    });
+
+    it('draft → paid: propaga notificacionesEmail=false del cliente en el payload', async () => {
+      (orderService.obtenerDatosCliente as jest.Mock).mockResolvedValueOnce({
+        email: 'cliente@test.cu',
+        nombre: 'Cliente',
+        notificacionesEmail: false,
+      });
+      const ordenPrevia = { id: 8, status: 'draft', items: [], total: 100, currency: 'CUP', userId: 5 } as any;
+      (orderService.obtenerPorId as jest.Mock).mockResolvedValue(ordenPrevia);
+      (orderService.actualizarEstado as jest.Mock).mockResolvedValue({ ...ordenPrevia, status: 'paid' });
+
+      await handler.execute(new ActualizarEstadoCommand(8, 'paid'));
+
+      const outboxEvent = (orderService.actualizarEstado as jest.Mock).mock.calls[0][2];
+      expect(outboxEvent.payload.notificacionesEmail).toBe(false);
     });
 
     it('confirmed → paid: publica ORDER_PAID', async () => {

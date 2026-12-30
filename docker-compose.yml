@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # ─────────────── Infraestructura ───────────────
   postgres:
@@ -334,9 +332,8 @@ services:
       context: .
       dockerfile: apps/ecommerce-enterprise/frontend/Dockerfile
     container_name: ecommerce-frontend
-    user: "1000:1000"
     ports:
-      - "4200:80"
+      - "4200:8080"
     environment:
       BACKEND_URL: http://gateway:3000
     depends_on:

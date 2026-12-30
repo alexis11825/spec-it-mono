@@ -2,8 +2,6 @@
 # Usar: docker compose -f docker-compose.yml -f docker-compose.staging.yml up -d
 # Override para ambiente de staging con monitoring y resource limits
 
-version: '3.8'
-
 services:
   gateway:
     environment:
