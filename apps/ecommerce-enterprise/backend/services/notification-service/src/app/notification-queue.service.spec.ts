@@ -199,6 +199,44 @@ describe('NotificationQueueService', () => {
 
       expect(spy).not.toHaveBeenCalled();
     });
+
+    it('debería encolar la confirmación de pago por email al cliente', async () => {
+      const spy = jest.spyOn(service, 'encolarNotificacion').mockResolvedValue({} as any);
+
+      await (service as any).handleOrderPaid(
+        mensaje({ orderId: 20, email: 'cliente@test.cu', nombre: 'Ana', notificacionesEmail: true }),
+      );
+
+      expect(spy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tipo: 'email',
+          destinatario: 'cliente@test.cu',
+          asunto: expect.stringContaining('#20'),
+          dedupKey: 'order_paid_email:20',
+        }),
+      );
+    });
+
+    it('no debería encolar el email al cliente si desactivó las notificaciones (pero sí el aviso al admin)', async () => {
+      const spy = jest.spyOn(service, 'encolarNotificacion').mockResolvedValue({} as any);
+
+      await (service as any).handleOrderPaid(
+        mensaje({ orderId: 21, email: 'cliente@test.cu', notificacionesEmail: false }),
+      );
+
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).toHaveBeenCalledWith(
+        expect.objectContaining({ tipo: 'in_app', destinatario: 'admin' }),
+      );
+    });
+
+    it('no debería encolar nada del order.paid si el evento no trae email', async () => {
+      const spy = jest.spyOn(service, 'encolarNotificacion').mockResolvedValue({} as any);
+
+      await (service as any).handleOrderPaid(mensaje({ orderId: 22 }));
+
+      expect(spy).not.toHaveBeenCalled();
+    });
   });
 
   describe('encolarNotificacion', () => {
