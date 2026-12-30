@@ -2,8 +2,6 @@
 # Usar: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 # Override para ambiente de producción con resource limits y sin exposición de puertos internos
 
-version: '3.8'
-
 services:
   gateway:
     environment:

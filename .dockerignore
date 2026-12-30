@@ -1,0 +1,29 @@
+# Build context = raíz del monorepo (los Dockerfile hacen COPY . .)
+# Evita enviar node_modules/.git/dist al daemon y copiar .env a la capa builder.
+node_modules
+**/node_modules
+dist
+**/dist
+.nx
+**/.nx
+tmp
+coverage
+**/coverage
+.git
+.github
+.gitignore
+.gitattributes
+.env
+.env.*
+!.env.example
+*.log
+*.md
+backups
+docs
+k8s
+odoo
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+.vscode
+.idea
