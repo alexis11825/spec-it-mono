@@ -218,6 +218,25 @@ El workflow `.github/workflows/ci.yml` en el PR de la rama `004-web-user-dashboa
   commit; solo `Docker` y los deploys conservan dependencias. La branch protection sigue exigiendo
   los 6 checks en verde.
 
+**Actualización 28/12/2026 — smoke E2E local y remoto por túnel:**
+
+- **Local (gateway temporal `:3100`, payment-service `:3103` con `ENZONA_MOCK=true` y
+  `TZ=America/New_York`):** `yarn smoke:e2e` **9/9** — orden #250 → `paid`, pago #94, stock 15→14.
+- **Por túnel SSH reversible** (`ssh -R 80:127.0.0.1:3100 nokey@localhost.run` a través del proxy
+  Psiphon con `ProxyCommand` Node/HTTP CONNECT): **9/9** — orden #251 → `paid`, pago #95, stock
+  14→13.
+- **CI `workflow_dispatch` con `smoke_url`:** run `52410411562`, job `Smoke E2E Remoto` **success**
+  (9/9 desde el runner de GitHub a través del túnel al gateway local). El primer intento (run
+  `52409554722`) falló en el paso 5 con `fetch failed` instantáneo: socket keep-alive cerrado por el
+  túnel; `request()` en `scripts/smoke-e2e.ts` ahora reintenta hasta 3 veces ante error de red
+  (PR #20).
+- **Trampa de husos (payment-service):** sin `TZ=America/New_York` el webhook mock se rechaza con
+  `Webhook fuera de ventana temporal: pago #93 creado hace 60 min (máximo 60 min)` y la orden nunca
+  pasa a `paid` (PostgreSQL en America/New_York vs Windows en UTC-4; ver `PROBLEMAS_COMUNES.md`).
+- **Túnel:** el túnel de `localhost.run` (tier gratuito) **rota de subdominio** y estrangula el
+  ancho de banda; para CI conviene disparar el `workflow_dispatch` justo después de verificar
+  `GET <url>/health` → 200.
+
 ---
 
 ## Cómo reproducir todo
@@ -233,7 +252,7 @@ powershell -ExecutionPolicy Bypass -File scripts/coverage-summary.ps1
 cd apps/ecommerce-enterprise/backend
 npx jest --config jest.config.ts src/app/contracts/gateway-contracts.spec.ts
 
-# 4. Smoke E2E (staging o local con los servicios arriba; en local el payment-service debe correr con ENZONA_MOCK=true)
+# 4. Smoke E2E (staging o local con los servicios arriba; en local el payment-service debe correr con ENZONA_MOCK=true y TZ=America/New_York)
 SMOKE_BASE_URL=http://localhost:3000 SMOKE_EMAIL=admin@tienda.com SMOKE_PASSWORD=... yarn smoke:e2e
 
 # 5. Suite e2e del gateway (13 suites / 119 tests)

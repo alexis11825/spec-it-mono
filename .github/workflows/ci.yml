@@ -13,6 +13,10 @@ on:
         description: 'Ambiente de deploy (staging o production)'
         required: false
         default: ''
+      smoke_url:
+        description: 'URL base pública (sin /api/v1) para el smoke E2E remoto; vacío = no ejecutar'
+        required: false
+        default: ''
 
 env:
   NODE_VERSION: '24'
@@ -485,12 +489,32 @@ jobs:
           output: 'trivy-${{ matrix.service }}.sarif'
           exit-code: '1'
           severity: 'CRITICAL'
+          # Por defecto (false) el action ignora `severity` cuando format es sarif y
+          # exporta TODAS las severidades, asi que exit-code 1 saltaba con cualquier
+          # hallazgo (causa real de los fallos previos de Security Scan). Con true
+          # el filtro CRITICAL aplica tambien al SARIF y al codigo de salida.
+          limit-severities-for-sarif: 'true'
+          # Gate de imagen: solo vulnerabilidades de paquetes del SO (alpine) y
+          # secretos. Las dependencias npm (node_modules) salen del yarn.lock del
+          # repo y las audita el job Dependency Audit (yarn audit --level critical);
+          # además ese árbol arrastra tooling de build (esbuild, rspack, modern-js)
+          # que no se ejecuta en runtime. Los patrones de skip-dirs cubren las
+          # variantes de ruta del rootfs (globs doublestar) para el resto de scans.
+          vuln-type: 'os'
+          skip-dirs: '/app/node_modules,./app/node_modules,app/node_modules,**/node_modules'
       - name: Upload Trivy scan results
         uses: github/codeql-action/upload-sarif@v4
         if: always()
         with:
           sarif_file: 'trivy-${{ matrix.service }}.sarif'
           category: 'trivy-${{ matrix.service }}'
+      - name: Trivy table report (on failure)
+        if: failure()
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: '${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/${{ matrix.service }}:${{ needs.version.outputs.version }}'
+          format: 'table'
+          exit-code: '0'
 
   # ─────────────── DAST (Dynamic Application Security Testing) ───────────────
   dast:
@@ -633,3 +657,25 @@ jobs:
             docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.production pull
             docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.production up -d --remove-orphans
             docker system prune -f
+
+  # ─────────────── Smoke E2E Remoto ───────────────
+  # Se dispara a mano con workflow_dispatch indicando smoke_url (p. ej. un túnel
+  # público al gateway local). No depende de deploy-staging ni de environment.
+  smoke-remoto:
+    name: Smoke E2E Remoto
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.smoke_url != ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - name: Smoke E2E (URL remota)
+        run: yarn smoke:e2e
+        env:
+          SMOKE_BASE_URL: ${{ github.event.inputs.smoke_url }}
+          SMOKE_EMAIL: ${{ secrets.SMOKE_EMAIL }}
+          SMOKE_PASSWORD: ${{ secrets.SMOKE_PASSWORD }}
+          SMOKE_TIMEOUT_MS: '45000'

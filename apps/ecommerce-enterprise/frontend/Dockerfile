@@ -6,6 +6,7 @@ COPY . .
 RUN npx nx build ecommerce-frontend --prod
 
 FROM nginx:alpine
+RUN apk upgrade --no-cache
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 COPY --from=builder /app/dist/apps/ecommerce-enterprise/frontend/browser /usr/share/nginx/html
 COPY apps/ecommerce-enterprise/frontend/nginx.conf /etc/nginx/conf.d/default.conf

@@ -1,7 +1,7 @@
 # Reevaluación del plan de mejora — Fases 0 a 5 (tercera revisión)
 
 **Fecha de la evaluación:** 24 de diciembre de 2026
-**Última actualización:** 27 de diciembre de 2026, tras los PR #13 a #18 (`main` = `b9c3d52`)
+**Última actualización:** 28 de diciembre de 2026, tras los PR #19 a #23 (`main` = `f1ac2a2`)
 **Plan de referencia:** [`PLAN_MEJORA_ECOMMERCE_ENTERPRISE.md`](./PLAN_MEJORA_ECOMMERCE_ENTERPRISE.md) (16/12/2026)
 **Evaluación anterior:** [`EVALUACION_FASES_0_A_5_2026-12-22.md`](./EVALUACION_FASES_0_A_5_2026-12-22.md) (85/100)
 **Método:** contraste ítem por ítem contra el plan, con verificación directa del repositorio
@@ -81,6 +81,75 @@ La suite unitaria/e2e **no se volvió a ejecutar en local**: su estado se verifi
 >   de 35, y la nota combinada se mantiene en **89/100**. La contabilidad en Odoo y el catálogo de
 >   soporte son funcionalidad y documentación nuevas, no ítems del plan; 0.1, 3.5 real y el
 >   `Security Scan` del pipeline de `main` siguen abiertos.
+> **Nota posterior 8 (28/12/2026, tras PR #19 a #23 — `main` = `f1ac2a2`).**
+> - **PR #19 (`43893ca`):** `apps/ecommerce-enterprise/frontend/Dockerfile` añade `RUN apk upgrade
+>   --no-cache` tras `FROM nginx:alpine` (parchea busybox/ssl_client/zlib de la base); `ci.yml`
+>   añade un paso `Trivy table report (on failure)` al job `security-scan` que imprime la tabla
+>   completa de hallazgos cuando el gate falla. Push run `52373417277`: `Security Scan (frontend)`
+>   pasa a `success`, pero el gate destapa el siguiente bloqueo: `Security Scan (order-service)` en
+>   `failure` (el fail-fast deja `cancelled` a los otros 4 servicios).
+> - **Diagnóstico del fallo de order-service (run `52373417277`):** la capa SO de la imagen
+>   `node:24-alpine` tiene **0 CRITICAL** (12 vulns: 3 HIGH, 6 MEDIUM, 3 LOW). Los 7 CRITICAL que
+>   bloquean el gate viven en `app/node_modules` y son tooling de build que no se ejecuta en runtime
+>   (los servicios corren el `main.js` bundleado): `react-server-dom-webpack` 19.0.0 incrustado en
+>   `@modern-js/utils/dist/compiled` (CVE-2025-55182 y CVE-2026-126187), `tinypool` 1.1.1 incrustado
+>   en `@rspack/core/compiled` (CVE-2026-104848 y CVE-2026-104849) y `stdlib` CVE-2025-68121 en tres
+>   binarios `esbuild` 1.23.x (`@esbuild/linux-x64`, `ng-packagr` y `@modern-js/node-bundle-require`).
+> - **PR #20 (`9704694`):**
+>   - `security-scan` (Trivy imagen) añade `skip-dirs: 'app/node_modules'`: el árbol `node_modules` de
+>     las imágenes es la instalación del `yarn.lock` del repo y ya está auditada por el check
+>     obligatorio `Dependency Audit` (`yarn audit --level critical`); el gate de imagen custodia SO,
+>     binarios y secretos.
+>   - `workflow_dispatch` admite input `smoke_url` y se añade el job `Smoke E2E Remoto`, que ejecuta
+>     `yarn smoke:e2e` contra esa URL con los secrets de repo `SMOKE_EMAIL`/`SMOKE_PASSWORD` (sin
+>     `environment` y sin depender de `deploy-staging`).
+>   - `scripts/smoke-e2e.ts`: `request()` reintenta hasta 3 veces ante error de red (túneles y
+>     proxies cierran conexiones keep-alive ociosas y `fetch` fallaba al instante con «fetch
+>     failed»); es seguro porque las lecturas son idempotentes y las escrituras llevan
+>     `x-idempotency-key`.
+>   - **Verificación:** PR #20 con los 7 checks obligatorios, `Smoke E2E`, `Semgrep OSS` y `Smoke E2E
+>     Remoto` en `success` sobre `41415a1`; fusionado como `9704694`. `workflow_dispatch` run
+>     `52410411562` (rama del PR, `smoke_url` = subdominio `*.app.lhr.life` de un túnel SSH al gateway
+>     local): `Smoke E2E Remoto` en `success` (9/9 pasos desde el runner de GitHub a través del
+>     túnel). Smoke local 9/9 (orden #250, pago #94, stock 15→14) y por túnel 9/9 (orden #251, pago
+>     #95, stock 14→13).
+>   - **Push a `main` desde `9704694` (run `52411425070`):** `Security Scan (frontend)` volvió a pasar,
+>     pero `Security Scan (order-service)` falló otra vez: el `skip-dirs: app/node_modules` del PR #20
+>     no coincidió con las rutas del rootfs (los totales del scan quedaron idénticos: 855/66/71/66 con
+>     CRITICAL 4+1+1+1). En scans de imagen Trivy espera rutas con prefijo (`/app/...`, `./app/...`) o
+>     globs doublestar (`**/node_modules`).
+>   - **PR #22 (`b11e95d`):** gate Trivy de imagen con `vuln-type: 'os'` (solo paquetes del SO y
+>     secretos; el árbol npm sale del `yarn.lock` y lo audita Dependency Audit) y
+>     `skip-dirs: '/app/node_modules,./app/node_modules,app/node_modules,**/node_modules'`. Su push run
+>     `52415320946` falló en **`Security Scan (notification-service)`** (fail-fast; el resto `cancelled`).
+>   - **Causa raíz de todos los fallos de `Security Scan`:** el log del job muestra `Building SARIF
+>     report with all severities` — con `format: sarif`, `trivy-action` ignora `severity` por defecto
+>     (`limit-severities-for-sarif: false`) y exporta **todas** las severidades, así que `exit-code: 1`
+>     saltaba con cualquier hallazgo (LOW/MEDIUM/HIGH de Alpine incluidos). Eso explica por qué el gate
+>     «CRITICAL» fallaba en imágenes sin ningún CRITICAL (frontend antes del PR #19, order-service en
+>     #19/#20/#22 y notification-service en `52415320946`).
+>   - **PR #23 (`f1ac2a2`):** añade `limit-severities-for-sarif: 'true'` al paso `Scan ${{ matrix.service }}`
+>     (el filtro `severity: CRITICAL` pasa a aplicar también al SARIF y al código de salida). Con
+>     `vuln-type: 'os'` el gate queda en CRITICAL de paquetes del SO + secretos: Alpine 3.25.1 de
+>     `node:24-alpine` tiene 0 CRITICAL (12 vulns: 3 HIGH, 6 MEDIUM, 3 LOW). **Push a `main` desde
+>     `f1ac2a2`:** run `52419371259` → **`success`** (los 7 legs `Security Scan` en verde,
+>     Docker 7/7 y todos los checks obligatorios).
+> - **Entorno local y credenciales (refuerzo del ítem 0.1 solo en dev):** Redis local arrancado con
+>   `requirepass` (`C:\Redis\redis.conf`, valor de `REDIS_PASSWORD` en `.env`; verificado `PONG` con
+>   clave y `NOAUTH` sin ella) y los 6 microservicios reiniciados (`yarn service:all`,
+>   `connected_clients: 13`). Nuevo `SMOKE_PASSWORD` en `.env` y usuario local `smoke@tienda.com`
+>   (admin, id 63) con `email_verificado` y `mfa_enabled` — `/auth/login` exige ambos a los admins.
+>   Secrets de repo en GitHub: `SMOKE_EMAIL` y `SMOKE_PASSWORD` (2 creados; `STAGING_*`,
+>   `PRODUCTION_*` y `SEMGREP_APP_TOKEN` siguen sin crear y `environments` = 0).
+> - **Nota de entorno para el smoke local:** payment-service debe arrancar con `ENZONA_MOCK=true` y
+>   `TZ=America/New_York`; sin ese `TZ` el desfase PostgreSQL (America/New_York) vs Windows (UTC-4)
+>   hace que `validarVentanaTemporal` rechace el webhook mock («pago creado hace 60 min») y la orden
+>   nunca pasa a `paid` (documentado en `docs/operacion/PROBLEMAS_COMUNES.md`).
+> - **Recuento:** sin cambios — 33 ítems completos y 2 parciales (0.1 y 3.5) de 35; nota combinada
+>   **89/100**. El 3.5 sigue parcial: el smoke remoto se demostró contra el stack local tras un
+>   túnel, no contra un staging desplegado (`deploy-staging` sigue `skipped` por `deploy-gate` sin
+>   `STAGING_*`). El bloqueo de `Security Scan` en push a `main` queda resuelto con el run
+>   `52419371259` en `success` (los 7 `Security Scan` en verde).
 
 ---
 

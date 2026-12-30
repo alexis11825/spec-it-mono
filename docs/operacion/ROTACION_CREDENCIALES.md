@@ -181,7 +181,7 @@ Marcar cada fila al terminar y anotar la fecha; no escribir valores.
 | 10 | PostgreSQL `DB_PASSWORD` — staging y producción | ☐ | ☐ | ☐ | |
 | 11 | Redis `REDIS_PASSWORD` — staging y producción | ☐ | ☐ | ☐ | |
 | 12 | `OPENROUTER_API_KEY` y `SEED_USER_PASSWORD` si aplica | ☐ | ☐ | ☐ | |
-| 13 | Secretos de CI/CD (`STAGING_*`, `PRODUCTION_*`, `SMOKE_*`, `SEMGREP_APP_TOKEN`) | ☐ | ☐ | ☐ | |
+| 13 | Secretos de CI/CD (`STAGING_*`, `PRODUCTION_*`, `SMOKE_*`, `SEMGREP_APP_TOKEN`) | ⚠️ parcial | ⚠️ parcial | ⚠️ parcial | 28/12/2026 — `SMOKE_EMAIL` y `SMOKE_PASSWORD` creados como repo secrets y usados por `Smoke E2E Remoto` (run `52410411562` en verde); `STAGING_*`, `PRODUCTION_*` y `SEMGREP_APP_TOKEN` pendientes |
 | 14 | Limpiar el `.env` local (quitar línea suelta `U6TbRw=…` y dejar solo dev si se usa) | ✅ | ✅ | — | 24/12/2026 — línea suelta ya inexistente en el `.env` |
 | 15 | Rotación local (dev): `JWT_SECRET`/`JWT_REFRESH_SECRET` + `DB_PASSWORD` + `REDIS_PASSWORD` + `SEED_USER_PASSWORD` (ver §4.1) | ✅ | ✅ | ✅ | 24/12/2026 / Alexis (asistido por Qwen Code) |
 
