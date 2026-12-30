@@ -42,6 +42,7 @@ export class ActualizarEstadoHandler implements ICommandHandler<ActualizarEstado
           userId: ordenPrevia?.userId,
           email: cliente?.email,
           nombre: cliente?.nombre,
+          notificacionesEmail: cliente?.notificacionesEmail,
         },
       };
     }
